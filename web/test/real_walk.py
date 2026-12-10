@@ -175,7 +175,7 @@ def run(base, data_dir, out, resume=False, resume_beta=False):
             route("/chat")
             wait_until(lambda:get("", "B")[1]["searchableVersion"]==1,240,"v1 ready")
             expect(page.locator("#chat-question")).to_be_enabled(timeout=15000)
-            normal,last=ask("장비 수량은?","quantity_answer")
+            normal,last=ask("PJ-018 장비의 변경 후 확정 수량은 몇 대인가요? 승인본에서 근거 문서를 찾아 주세요.","quantity_answer")
             mark("04-answer",4)
             if not normal or normal["status"]!="ok" or "6" not in (normal.get("text") or "") or not normal["trace"]["autorag"]["called"] or not normal["trace"]["qwen"]["called"]:raise RuntimeError("normal Agent/Qwen answer did not pass")
             unknown,last=ask("유지보수 계약 체결 여부","maintenance_unknown")
