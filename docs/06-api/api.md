@@ -1,6 +1,8 @@
 # API 계약 (오늘 범위)
 
-상태: 초안(2026-12-10). 서버·화면 작업자가 같이 맞추는 기준. 바꿀 때는 이 문서를 먼저 고치고 두 작업자에게 알림. 근거: [기능 명세](../04-functional-spec/spec.md).
+> 상태: 초안(체크포인트 전)
+
+상태: 초안(2026-12-10). 서버·화면 작업자가 같이 맞추는 기준. 바꿀 때는 이 문서를 먼저 고치고 두 작업자에게 알림. 입력: [ERD](../05-erd/erd.md), [화면](../05-wireframe/README.md), [흐름](../03-user-flow/flows.md). SPEC 번호는 참고 초안이며 08에서 확정.
 
 ## 공통
 
@@ -27,26 +29,36 @@
 | API-09 | `PATCH /api/cases/:caseId/draft/items/:key` | A | `{value}`(직접 고침, 출처 'A 작성') 또는 `{candidateId}`(최신 후보 확인, 출처는 그 자료) | `Draft` | 409 `LOCKED` | SPEC-06 |
 | API-10 | `POST /api/cases/:caseId/questions/:questionId/answer` | A | `{answer}` 또는 `{unknown: true}` | `Draft` | 404, 409 | SPEC-05 |
 | API-11 | `POST /api/cases/:caseId/submit` | A | - | `Draft` (`status: "pending"`) | 422 `MISSING_ITEMS` + `items: [key]`, 409 | SPEC-07 |
-| API-12 | `POST /api/cases/:caseId/approve` | C | `{reviewId}` | `Version` (`packageStatus: "building"`) | 403, 409(대기 중이 아니거나 가장 최근 요청이 아님) | SPEC-08 |
-| API-13 | `POST /api/cases/:caseId/reject` | C | `{reason}` | `Draft` (`status: "draft"`, `rejectReason`) | 400, 403, 409 | SPEC-08 |
+| API-12 | `POST /api/cases/:caseId/approve` | C | `{reviewId}` | `Version` (`indexStatus: "building" | "ready" | "failed"; packageStatus: "building"`) | 403, 409(대기 중이 아니거나 가장 최근 요청이 아님) | SPEC-08 |
+| API-13 | `POST /api/cases/:caseId/reject` | C | `{reviewId, reason}` | `Draft` (`status: "draft"`, `rejectReason`) | 400, 403, 409 | SPEC-08 |
 | API-14 | `GET /api/cases/:caseId/versions/latest` | 모두 | - | `Version` | 403 `NOT_APPROVED`(B), 404 | SPEC-09 |
 | API-15 | `GET /api/cases/:caseId/versions` | 모두 | - | `[{version, approvedAt, cause, packageStatus, packageError?}]` (`packageError`는 실패 사유 한 줄 요약, 키·원문 없음) | 403 `NOT_APPROVED`(B) | SPEC-09, SPEC-13 |
 | API-16 | `POST /api/cases/:caseId/ask` | B | `{question}` | `Answer` | 403 `NOT_APPROVED` | SPEC-10, SPEC-14 |
-| API-17 | `POST /api/cases/:caseId/inquiries` | B | `{answerId}` | `Inquiry` (Qwen이 채운 문의 초안 포함. 같은 답의 `open` 문의가 있으면 그것) | 400(`unknown` 답이 아님) | SPEC-11 |
+| API-17 | `POST /api/cases/:caseId/inquiries` | B | `{answerId}` | `Inquiry` (Qwen이 채운 문의 초안 포함. 같은 답의 문의가 있으면 그것) | 400(`unknown` 답이 아님) | SPEC-11 |
 | API-18 | `GET /api/cases/:caseId/inquiries?status=open\|answered` | C·B | - | `Inquiry[]` | - | SPEC-11 |
-| API-19 | `POST /api/cases/:caseId/inquiries/:inquiryId/answer` | C | `{answer, itemKey?}` | `{inquiry: Inquiry, version: Version}` (답변 완료 = 승인, 새 버전. 이미 답변된 문의면 같은 결과를 다시 돌려줌) | 400, 403 | SPEC-12 |
+| API-19 | `POST /api/cases/:caseId/inquiries/:inquiryId/answer` | C | `{answer, itemKey?, reason?}` | `{inquiry: Inquiry, version: Version}` (답변 완료 = 승인, 새 버전. 이미 답변된 문의면 같은 결과를 다시 돌려줌) | 400, 403 | SPEC-12 |
 | API-20 | `GET /api/cases/:caseId/package?version=N` | B·C | - | zip (`handover-v{N}.zip`, 7개 파일) | 403 `NOT_APPROVED`, 409 `PACKAGE_NOT_READY` | SPEC-13 |
 | API-21 | `GET /api/cases/:caseId/notifications` | B | - | `[{id, type: "knowledge_updated", version, read}]` | - | SPEC-15 |
 | API-22 | `POST /api/cases/:caseId/notifications/:id/read` | B | - | `{ok: true}` | 404 | SPEC-15 |
 | API-23 | `GET /api/cases/:caseId/handover.md?version=N` | B·C | - | 마크다운 파일 | 403 `NOT_APPROVED` | SPEC-17 |
 | API-24 | `GET /api/cases/:caseId/audit` | C | - | `[{at, role, action: "edit_item"\|"submit"\|"approve"\|"reject"\|"answer_inquiry", targetId}]` | 403 | SPEC-18 |
-| API-25 | `POST /api/cases/:caseId/versions/:version/package/retry` | C | - | `Version` (`packageStatus: "building"`). 승인본·승인 상태는 그대로 | 403(C가 아님), 404, 409 `INVALID_STATE`(`packageStatus`가 `failed`가 아님) | SPEC-13 |
+| API-25 | `POST /api/cases/:caseId/versions/:version/package/retry` | C | - | `Version` (`indexStatus: "building" | "ready" | "failed"; packageStatus: "building"`). 승인본·승인 상태는 그대로 | 403(C가 아님), 404, 409 `INVALID_STATE`(`packageStatus`가 `failed`가 아님) | SPEC-13 |
+
+| API-26 | `POST /api/cases/:caseId/files/:fileId/retry` | A | - | `File` | 409 | SPEC-01 |
+| API-27 | `POST /api/cases/:caseId/versions/:version/index/retry` | C | - | `Version` | 409 | SPEC-14 |
+
+## 검색 경계와 병렬 개발 계약
+
+- 승인본 및 C 답변 완료는 즉시 버전을 만들고 색인·패키지는 독립 처리한다. 새 색인 준비 중/실패 시 직전 ready 버전만 검색하고 Answer.version(실제)과 latestVersion(최신)을 표시한다. 초기 ready 색인이 없으면 failed(index_building/index_failed), 문의 불가.
+- 검색 도구 호출 상한은 초안 3회/질문(재시도 포함), 근거 없음 확인 시 즉시 unknown. 범위 밖은 검색 생략. 상한까지 근거가 없으면 unknown, 통신/시간 오류는 failed. API와 08 SPEC에서 같은 수치 사용. 제안 시간 제한: Qwen 30초, Agent 전체 45초, 색인 120초, 일시적 오류 재시도 1회(상한 내). 
+- A 자료/초안, B 질문/문의 초안, C 승인본 색인/패키지 실패에 각각 다시 하기. 동일 승인/문의 완료 재전송은 첫 결과 반환, 다른 오래된 검토 ID는 409. 문의는 unknown answerId에 한해 하나만 등록. 문의 초안 실패 시 등록하지 않는다.
+- OpenAPI: [openapi.json](openapi.json). 응답 examples를 화면 mock으로 사용한다. 버전 표시와 오류 분기 동일. 
 
 ## 자료형
 
 ```ts
 type Role = "A" | "C" | "B";
-type Case = { id: string; title: string; status: "collecting" | "processing" | "draft" | "pending" | "approved"; collectionClosed: boolean; latestVersion: number | null; members: { A: string; C: string; B: string } };
+type Case = { id: string; title: string; status: "collecting" | "processing" | "draft" | "pending" | "approved"; collectionClosed: boolean; latestVersion: number | null; searchableVersion: number | null; members: { A: string; C: string; B: string } };
 type File = { id: string; name: string; type: string; stage: "uploaded" | "masked" | "indexed" | "extracted"; status: "queued" | "processing" | "done" | "failed"; error?: string };
 type KnowledgeItem = {
   key: string;            // 고정 양식 키(customer, po_number, spec, quantity, delivery_date, delivery_site, unit_cost, open_issues) 또는 C 답변으로 추가된 키
@@ -61,18 +73,19 @@ type KnowledgeItem = {
   confirmedByA: boolean;  // A가 최신본으로 확인함
 };
 type DraftItem = { key: string; label: string; value: string | null; source: KnowledgeItem["source"] | null; state: "filled" | "empty" | "unknown"; fileValue?: string | null; candidates?: KnowledgeItem[] };  // fileValue: A 값과 다른 자료 값, candidates: 최신 후보 확인용
-type Question = { id: string; itemKey: string; text: string; state: "open" | "answered" | "unknown" };
+type Question = { id: string; itemKey: string; text: string; state: "resolved" | "open" | "answered" | "unknown" };
 type Draft = { status: "draft" | "pending" | "approved"; reviewId: string | null; items: DraftItem[]; markdown: string; questions: Question[]; rejectReason?: string; basedOnVersion: number | null; canSubmit: boolean; missingItems: string[] };
-type Version = { version: number; approvedAt: string; cause: "approval" | "inquiry"; markdown: string; items: DraftItem[]; packageStatus: "building" | "ready" | "failed"; packageError?: string; packageUrl: string | null };
-type Evidence = { itemKey?: string; file?: string; locator?: string; snippet: string };
+type Version = { version: number; approvedAt: string; cause: "approval" | "inquiry"; markdown: string; items: DraftItem[]; indexStatus: "building" | "ready" | "failed"; packageStatus: "building" | "ready" | "failed"; packageError?: string; packageUrl: string | null };
+type Evidence = { id: string; date?: string; sourceKind: "file" | "C"; itemKey?: string; file?: string; locator?: string; snippet: string };
 type Answer = {
   id: string;
   status: "ok" | "unknown" | "out_of_scope" | "failed";
   text: string | null;
   evidence: Evidence[];
   version: number;
-  reason?: "timeout" | "error";
-  trace: { autorag: { called: boolean; ok: boolean; query: string; ms: number; hits: number; evidenceIds: string[] }; qwen: { called: boolean; model: string; ms: number }; fallback?: string };  // fallback: Agent 대신 다른 검색을 썼을 때 그 경로 이름
+  latestVersion: number;
+  reason?: "timeout" | "error" | "index_building" | "index_failed";
+  trace: { autorag: { called: boolean; ok: boolean; query: string; ms: number; hits: number; toolCalls: number; evidenceIds: string[] }; qwen: { called: boolean; model: string; ms: number }; fallback?: string };  // fallback: Agent 대신 다른 검색을 썼을 때 그 경로 이름
 };
 type Inquiry = { id: string; question: string; draft: string; answerId: string; status: "open" | "answered"; answer?: string; answeredAt?: string; version?: number };  // draft: Qwen이 채운 문의 초안
 ```

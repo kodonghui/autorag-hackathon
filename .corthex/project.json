@@ -7,19 +7,72 @@
     "kind": "notion",
     "location": "https://app.notion.com/p/432bf16cc3ec81dbb2d6ee55f6581f65"
   },
+  "note": "해커톤용 변형 순서, docs/ORDER.md 참고",
   "stages": {
-    "01-domain": { "human": "github", "source": "docs/01-domain/", "truth": "source", "note": "오늘 범위만 한 장. Miro 보드 없이 저장소 문서로 봄(시간 제약, 12/10)" },
-    "02-prd": { "human": "notion", "source": "docs/02-prd/requirements.md", "policies": "docs/02-prd/policies.md", "truth": "source", "note": "노션 「본선 디벨롭 버전 문서」의 기획서·정책 정의서를 옮겨 REQ·POL ID로 정리" },
-    "03-user-flow": { "human": "github", "source": "docs/03-user-flow/", "truth": "source" },
-    "04-functional-spec": { "human": "github", "source": "docs/04-functional-spec/spec.md", "truth": "source" },
-    "05-erd": { "human": "github", "source": "docs/05-erd/erd.md", "truth": "source", "note": "가볍게: 테이블 몇 개" },
-    "06-api": { "human": "github", "source": "docs/06-api/api.md", "truth": "source", "note": "서버·화면 작업자가 맞추는 계약" },
-    "07-sitemap": { "skip": true, "note": "오늘 범위에서 생략, 화면 작업자가 04·06 기준으로 만듦" },
-    "08-screen-states": { "skip": true },
-    "09-mockup": { "skip": true },
-    "10-wbs": { "human": "github", "source": "docs/10-wbs/wbs.md", "truth": "source" },
-    "11-development": { "human": "github", "truth": "source" },
-    "12-qa": { "human": "github", "source": "docs/12-qa/", "truth": "source" },
-    "13-presentation": { "human": "github", "source": "docs/13-presentation/script.md", "truth": "source" }
+    "01-domain": {
+      "human": "miro",
+      "source": "docs/01-domain/",
+      "truth": "source",
+      "note": "Miro 보드 「해커톤_나갈게 디벨롭 DDD」에서 스텝 0부터 진행. 초안 쓰고 고치기, 매 스텝마다 멈춤, 다음 프레임은 앞 프레임 복사 후 오른쪽(동희님 12/10 13:33·13:43)",
+      "link": "https://miro.com/app/board/uXjVEEA7Uew=/"
+    },
+    "02-prd": {
+      "human": "notion",
+      "source": "docs/02-prd/requirements.md",
+      "policies": "docs/02-prd/policies.md",
+      "truth": "source",
+      "note": "노션 「본선 디벨롭 버전 문서」의 기획서·정책 정의서를 옮겨 REQ·POL ID로 정리"
+    },
+    "03-user-flow": {
+      "human": "github",
+      "source": "docs/03-user-flow/",
+      "truth": "source"
+    },
+    "04-functional-spec": {
+      "human": "github",
+      "source": "docs/04-functional-spec/spec.md",
+      "truth": "source"
+    },
+    "05-erd": {
+      "human": "github",
+      "source": "docs/05-erd/erd.md",
+      "truth": "source",
+      "note": "가볍게: 테이블 몇 개"
+    },
+    "06-api": {
+      "human": "github",
+      "source": "docs/06-api/api.md",
+      "truth": "source",
+      "note": "서버·화면 작업자가 맞추는 계약"
+    },
+    "07-sitemap": {
+      "skip": true,
+      "note": "오늘 범위에서 생략, 화면 작업자가 04·06 기준으로 만듦"
+    },
+    "08-screen-states": {
+      "skip": true
+    },
+    "09-mockup": {
+      "skip": true
+    },
+    "10-wbs": {
+      "human": "github",
+      "source": "docs/10-wbs/wbs.md",
+      "truth": "source"
+    },
+    "11-development": {
+      "human": "github",
+      "truth": "source"
+    },
+    "12-qa": {
+      "human": "github",
+      "source": "docs/12-qa/",
+      "truth": "source"
+    },
+    "13-presentation": {
+      "human": "github",
+      "source": "docs/13-presentation/script.md",
+      "truth": "source"
+    }
   }
 }
