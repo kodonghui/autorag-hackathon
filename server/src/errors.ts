@@ -14,6 +14,7 @@ export class ServiceError extends Error {
 export class ModelError extends Error {
   readonly reason: 'timeout' | 'error';
   readonly retryable: boolean;
+  agentStats?: {toolCalls:number;ms:number;stopReason:string};
   constructor(reason: 'timeout' | 'error', message: string, retryable = true) {
     super(message);
     this.name = 'ModelError';

@@ -1,3 +1,4 @@
+import {contractFetch} from './contract.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {makeApplication} from '../src/app.ts';import {settings} from '../src/settings.ts';
@@ -21,7 +22,7 @@ test('API-11–15/27: snapshot lock, reject, idempotent approval, ready retry an
   saveDraft(db,items.map(i=>i.key==='open_issues'?blank(i.key):i));
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const addr=server.address();assert(addr&&typeof addr!=='string');
   const base='http://127.0.0.1:'+addr.port+'/api/cases/case-1';
-  const call=(p:string,role='A',method='GET',body?:unknown)=>fetch(base+p,{method,headers:{'X-Role':role,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const call=(p:string,role='A',method='GET',body?:unknown)=>contractFetch(base+p,{method,headers:{'X-Role':role,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   for(const p of ['/versions/latest','/versions','/knowledge?version=1'])assert.equal((await call(p,'B')).status,403);
   const missing=await call('/submit','A','POST');assert.equal(missing.status,422);assert.deepEqual((await missing.json()).items,['open_issues']);
   saveDraft(db,items);

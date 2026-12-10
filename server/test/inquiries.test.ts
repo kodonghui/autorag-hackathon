@@ -1,3 +1,4 @@
+import {contractFetch} from './contract.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {setTimeout as delay} from 'node:timers/promises';
 import {makeApplication} from '../src/app.ts';import {settings,type Settings} from '../src/settings.ts';
@@ -25,7 +26,7 @@ test('API-17/18/19/21/22: unknown only, no inquiry on failure, concurrent idempo
  try{
   await new Promise<void>(r=>app.server.listen(0,'127.0.0.1',r));const addr=app.server.address();assert(addr&&typeof addr!=='string');
   const base='http://127.0.0.1:'+addr.port+'/api/cases/case-1';
-  const call=(p:string,role='B',method='GET',body?:unknown)=>fetch(base+p,{method,headers:{'X-Role':role,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const call=(p:string,role='B',method='GET',body?:unknown)=>contractFetch(base+p,{method,headers:{'X-Role':role,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   assert.equal((await call('/inquiries','B')).status,403);assert.equal((await call('/notifications','B')).status,403);
   db.tx(()=>commitVersion(db,'review','approval',items,rows,markdown(items)));
   db.run("UPDATE rag_indexes SET status='ready' WHERE version=1");

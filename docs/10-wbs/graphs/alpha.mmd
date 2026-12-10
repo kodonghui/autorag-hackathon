@@ -1,0 +1,24 @@
+%%{init: {'flowchart': {'curve': 'linear'}}}%%
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	read_knowledge(read_knowledge)
+	compare_candidates(compare_candidates)
+	write_draft(write_draft)
+	search_materials(search_materials)
+	make_question(make_question)
+	apply_reply(apply_reply)
+	__end__([<p>__end__</p>]):::last
+	apply_reply --> __end__;
+	compare_candidates --> write_draft;
+	make_question --> __end__;
+	read_knowledge --> compare_candidates;
+	__start__ -. &nbsp;a_reply&nbsp; .-> apply_reply;
+	__start__ -. &nbsp;generate&nbsp; .-> read_knowledge;
+	write_draft -. &nbsp;failed&nbsp; .-> __end__;
+	write_draft -. &nbsp;draft_ready&nbsp; .-> search_materials;
+	search_materials -. &nbsp;none_or_failed&nbsp; .-> __end__;
+	search_materials -. &nbsp;evidence_or_A_confirmation&nbsp; .-> make_question;
+	classDef default fill:#f2f0ff,line-height:1.2;
+	classDef first fill-opacity:0;
+	classDef last fill:#bfb6fc;
+

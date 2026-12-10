@@ -1,0 +1,26 @@
+%%{init: {'flowchart': {'curve': 'linear'}}}%%
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	classify_scope(classify_scope)
+	search_approved(search_approved)
+	read_knowledge(read_knowledge)
+	decide_unknown(decide_unknown)
+	compose_answer(compose_answer)
+	compose_inquiry(compose_inquiry)
+	__end__([<p>__end__</p>]):::last
+	compose_answer --> __end__;
+	compose_inquiry --> __end__;
+	__start__ -. &nbsp;inquiry_selected&nbsp; .-> compose_inquiry;
+	__start__ -. &nbsp;ask&nbsp; .-> classify_scope;
+	classify_scope -. &nbsp;outside_or_failed&nbsp; .-> __end__;
+	classify_scope -. &nbsp;in_scope&nbsp; .-> search_approved;
+	search_approved -. &nbsp;failed&nbsp; .-> __end__;
+	search_approved -. &nbsp;retrieved&nbsp; .-> read_knowledge;
+	read_knowledge -. &nbsp;failed&nbsp; .-> __end__;
+	read_knowledge -. &nbsp;valid_scope&nbsp; .-> decide_unknown;
+	decide_unknown -. &nbsp;unknown_or_failed&nbsp; .-> __end__;
+	decide_unknown -. &nbsp;answerable&nbsp; .-> compose_answer;
+	classDef default fill:#f2f0ff,line-height:1.2;
+	classDef first fill-opacity:0;
+	classDef last fill:#bfb6fc;
+

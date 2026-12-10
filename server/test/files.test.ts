@@ -1,3 +1,4 @@
+import {contractFetch} from './contract.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,existsSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {makeServer} from '../src/http.ts';import {settings} from '../src/settings.ts';import {FileService} from '../src/files.ts';import {Librarian,type Scope,type CorpusDocument} from '../src/autorag.ts';
@@ -15,7 +16,7 @@ test('API-03/04/05/26 async collection, rejection and retry preserve same file r
  try{
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const address=server.address();assert(address&&typeof address!=='string');
   const base='http://127.0.0.1:'+address.port+'/api/cases/case-1';
-  const call=(path:string,method='GET',role='A',body?:BodyInit)=>fetch(base+path,{method,headers:{'X-Role':role},body});
+  const call=(path:string,method='GET',role='A',body?:BodyInit)=>contractFetch(base+path,{method,headers:{'X-Role':role},body});
   const f=new FormData();f.append('files[]',new Blob(['Subject: Test\nFrom: person@example.com\n\nmasked business data']),'test.eml');f.append('files[]',new Blob(['x']),'picture.png');
   assert.equal((await call('/files','POST','B',f)).status,403);
   const upload=await call('/files','POST','A',f);assert.equal(upload.status,200);

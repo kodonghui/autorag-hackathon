@@ -30,7 +30,7 @@ export function makeServer(config=settings(), additional:Route[]|((db:Store)=>Ro
         const mime:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
         res.setHeader('Content-Type',mime[extname(candidate)]??'application/octet-stream'); createReadStream(candidate).pipe(res); return;
       }
-      const role=req.headers['x-role']; if(!role) bad(); if(typeof role!=='string'||!['A','B','C'].includes(role)) fail(403,'FORBIDDEN_ROLE');
+      const role=req.headers['x-role']; if(!role||typeof role!=='string'||!['A','B','C'].includes(role)) bad();
       const segments=url.pathname.split('/').map(decodeURIComponent);
       if(segments[2]==='cases'&&segments[3]!==CASE) missing();
       for(const r of routes){
