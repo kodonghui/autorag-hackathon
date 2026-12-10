@@ -31,7 +31,7 @@ GOLDEN = DATASET / 'golden-dev.jsonl'
 EMBED_MODEL = 'text-embedding-v4'
 GEN_MODEL = 'qwen3.7-plus'
 JUDGE_MODEL = 'qwen3.8-max'
-BASE_URL = 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1'
+BASE_URL = os.environ.get('QWEN_BASE_URL', 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1')
 TOKEN_LIMIT = 3_000_000
 KST = dt.timezone(dt.timedelta(hours=9))
 USAGE_FIELDS = ('calls', 'cached_hits', 'prompt_tokens', 'completion_tokens', 'total_tokens')
@@ -233,10 +233,15 @@ class Qwen:
             self._bump(model, cached_hits=1)
             self._event(model=model, version=version, cache_id=target.stem, cache_hit=True)
             return obj['response'], True
+        from qwen_quota_guard import STOP, detect
+        if STOP.exists():
+            raise SafeAPIError('Qwen quota stop')
         raw = canonical(payload).encode('utf-8')
         # A network retry is counted as a new actual call. Failures are audited,
         # not treated as reusable successful responses.
         for attempt in range(5):
+            if STOP.exists():
+                raise SafeAPIError('Qwen quota stop')
             self._reserve(reserve)
             self._bump(model, calls=1)
             start = now()
@@ -259,6 +264,10 @@ class Qwen:
             except urllib.error.HTTPError as exc:
                 err = f'HTTP {exc.code}'
                 retryable = exc.code == 429 or 500 <= exc.code < 600
+                exhausted = detect(exc.code, exc.read(65536), self.arm)
+                if exhausted:
+                    retryable = False
+                    err = 'Qwen quota stop'
                 exc.close()
             except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError) as exc:
                 err = type(exc).__name__

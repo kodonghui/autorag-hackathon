@@ -31,6 +31,14 @@ const COST_GUARD = process.env.AGENT_BUDGET_STOP_FILE ?? join(EXP, 'agent-budget
 const budgetStopped = () => existsSync(COST_GUARD);
 const STOP_AT = Number(process.env.AGENT_STOP_AT_EPOCH_MS ?? Infinity);
 const stopNewQuestion = () => budgetStopped() || Date.now() >= STOP_AT;
+function quotaGuard(status, errorBody, arm) {
+  const exhausted = [401,402,403].includes(status) ||
+    /arrearage|insufficient[ _.-]?(?:balance|quota|credit)|payment[ _.-]?required|billing[ _.-]?(?:error|disabled|limit)|credit.{0,30}exhaust|free[ _.-]?tier.{0,30}(?:only|exhaust)|quota.{0,30}(?:exhaust|insufficient)|allocationquota/i.test(errorBody);
+  if (!exhausted) return false;
+  try { writeFileSync(COST_GUARD, JSON.stringify({reason:'Qwen auth/payment/allocation failure',http:status,arm,at:new Date().toISOString()}), {flag:'wx',mode:0o600}); }
+  catch(e) { if(e.code!=='EEXIST') throw e; }
+  return true;
+}
 const QUESTION_TIMEOUT = 120_000;
 const key = process.env.QWEN_API_KEY;
 const args = Object.fromEntries(Array.from({ length: (process.argv.length - 2) / 2 }, (_, i) => process.argv.slice(2 + 2 * i, 4 + 2 * i)));
@@ -204,6 +212,7 @@ async function main() {
           finishCall(call, start);
           return new Response(c.body, { status: c.status, headers: c.headers });
         }
+        if (budgetStopped()) throw new Error('QWEN_QUOTA_STOP');
         const estimate = Buffer.byteLength(payload) + Math.max(Number(body.max_tokens ?? body.max_completion_tokens ?? 8192) || 8192, 8192) + 2048;
         if (!await reserve(call.call_id, estimate)) throw new Error('TOKEN_BUDGET_LIMIT');
         call.api_called = true;
@@ -223,6 +232,7 @@ async function main() {
         const cachePromise = (async () => {
           try {
             const rawText = await res.clone().text();
+            if (!res.ok && quotaGuard(res.status, rawText, arm)) call.error = 'QWEN_QUOTA_STOP';
             const text = clean(rawText);
             const stream = /text\/event-stream/i.test(res.headers.get('content-type') ?? '') || text.trimStart().startsWith('data:');
             call.usage = usageFrom(text, stream);
@@ -231,7 +241,7 @@ async function main() {
               writeJSON(cachedPath, { status: res.status, headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' }, body: text, usage: call.usage });
               call.cached_written = true;
             } else {
-              call.error = res.ok ? 'INCOMPLETE_SSE_NOT_REPLAYABLE' : 'HTTP ' + res.status;
+              call.error ||= res.ok ? 'INCOMPLETE_SSE_NOT_REPLAYABLE' : 'HTTP ' + res.status;
             }
             await settle(call.call_id, call.usage);
           } catch (e) {
