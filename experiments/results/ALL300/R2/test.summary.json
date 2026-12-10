@@ -1,0 +1,112 @@
+{
+  "arm": "R2",
+  "split": "test",
+  "requested_n": 200,
+  "requested_with_evidence": 170,
+  "n": 200,
+  "with_evidence": 170,
+  "hit_all": 78,
+  "hit_any": 144,
+  "judged_n": 200,
+  "correct": 126,
+  "partial": 43,
+  "wrong": 30,
+  "agent_failed": 1,
+  "judge_failed": 0,
+  "unjudged": 0,
+  "unexecuted": [],
+  "complete": true,
+  "ms_median": 35470.0,
+  "type_counts": {
+    "relation": 40,
+    "fact": 80,
+    "confidential": 10,
+    "summary": 20,
+    "unanswerable": 30,
+    "trap": 20
+  },
+  "errors": [
+    {
+      "id": "TEST-011",
+      "error": "QUESTION_TIMEOUT"
+    }
+  ],
+  "retry_first_attempt_rows": 2,
+  "concurrency_waves": [
+    {
+      "time": "2026-12-10T06:34:45.550Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:39:20.308Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 8,
+      "failures": 1,
+      "overloaded": true
+    },
+    {
+      "time": "2026-12-10T06:40:32.663Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:41:32.079Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:43:06.618Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:45:14.078Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:46:27.005Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:48:31.017Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:49:42.766Z",
+      "attempted": 24,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    }
+  ],
+  "validation_problems": [],
+  "raw_sha256": "7e328c1e14ff58d1b8bc05a6ca3fccd3da9ccd9fc9e2ee975246860f085dad16",
+  "golden_sha256": "9237a13a052b2ac1fb03ce0ea15b92644d264091a61eec6d20b996436c056a28"
+}

@@ -1,0 +1,29 @@
+{
+  "actual_agent_calls": 1590,
+  "agent_cache_hits": 371,
+  "actual_rerank_calls": 273,
+  "actual_embedding_calls": 0,
+  "actual_judge_calls": 267,
+  "embedding_success_trace_entries": 0,
+  "missing_agent_response_cache": [
+    {
+      "question_id": "DEV-023",
+      "cache_key": "9b5afe0424075d3cd7dde6d294bf1eda771a87f84362921839a071dc45e20540",
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError"
+    },
+    {
+      "question_id": "TEST-011",
+      "cache_key": "7adbd4591a1353292f108bd5f28de47086abd244985e815497ac3a21e5dd5de1",
+      "error": null
+    },
+    {
+      "question_id": "TEST-150",
+      "cache_key": "09f157daa33eebd21d1d90f0495b446f8bf8c02d757b4acc4d402d2e31524717",
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError"
+    }
+  ],
+  "missing_rerank_response_cache": [],
+  "missing_judge_response_cache": [],
+  "missing_embedding_response_cache": [],
+  "note": "Incomplete/network-error responses may have no replayable body; preserve the call ledger rather than inventing a response."
+}

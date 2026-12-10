@@ -1,0 +1,47 @@
+{
+  "checked_kst": "2026-12-10T15:53:49+09:00",
+  "standard_summarizer_crosscheck": {
+    "R1/dev": [
+      100,
+      85,
+      27,
+      55
+    ],
+    "R1/test": [
+      200,
+      170,
+      66,
+      126
+    ],
+    "R2/dev": [
+      100,
+      85,
+      43,
+      71
+    ],
+    "R2/test": [
+      200,
+      170,
+      78,
+      144
+    ],
+    "columns": [
+      "n",
+      "with_evidence",
+      "hit_all",
+      "hit_any"
+    ],
+    "matched_all": true
+  },
+  "frozen_config_hashes_match": {
+    "R1": true,
+    "R2": true
+  },
+  "all_four_splits_complete": true,
+  "credential_audit": {
+    "text_and_cache_files_checked": 230848,
+    "credential_value_matches": 0,
+    "scope": "R1/R2 ALL300 results, arm cache dirs, owned workspaces, report and runner files, actual shared embedding response caches; text/json formats"
+  },
+  "owned_agent_and_relay_processes_stopped": true
+}
