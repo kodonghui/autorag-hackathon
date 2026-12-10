@@ -149,18 +149,30 @@ def dense_load(chunks,questions):
 def kure_load(chunks):
     meta=json.loads((READY/'index-kure.done').read_text())
     assert meta['chunks_sha256']==sha256_file(ROOT/'chunks.jsonl')
+    path=Path(meta['path'])
+    if meta.get('sha256'): assert sha256_file(path)==meta['sha256']
+    rows=read_jsonl(path)
+    assert len(rows)==len(chunks)
+    indexes={}
+    for r in rows:
+        assert isinstance(r['id'],int) and r['id']==chunks[r['id']]['id']
+        assert len(r['indices'])==len(r['values']) and len(set(r['indices']))==len(r['indices'])
+        assert all(math.isfinite(v) for v in r['values'])
+        indexes[r['id']]=dict(zip(r['indices'],r['values']))
+    assert len(indexes)==len(chunks)
     def retrieve_kure(q):
-        cmd=['/home/orca/work/qwen-prep/tools/bin/minsync','query','--format','json',
-             *meta['query_flags'],'-k','50',q['question']]
-        output=json.loads(subprocess.check_output(cmd,cwd=meta['path'],timeout=120))
-        import re
-        ids=[]
-        for h in output:
-            match=re.search(r'chunk-(\d+)\.md(?:\.txt)?$',h['path'])
-            if not match: raise RuntimeError('KURE chunk ID mapping failed')
-            cid=int(match.group(1)); assert chunks[cid]['id']==cid
-            if cid not in ids: ids.append(cid)
-        return ids
+        payload={'inputs':[meta['query_prefix']+q['question']]}
+        key=hashlib.sha256(canonical([3,q['id'],payload,'KURE-Sparse-nano','KURE-v2']).encode()).hexdigest()
+        cache=ROOT/'3'/'cache'/f'{key}.json'
+        if cache.exists(): output=json.loads(cache.read_text())
+        else:
+            req=urllib.request.Request(meta['query_endpoint'],data=canonical(payload).encode(),
+                    headers={'Content-Type':'application/json'})
+            with urllib.request.urlopen(req,timeout=120) as response: output=json.load(response)
+            atomic_json(cache,output)
+        query={v['index']:v['value'] for v in output[0]}
+        scores=[sum(indexes[i].get(t,0.)*v for t,v in query.items()) for i in range(len(chunks))]
+        return rank(scores)[:50]
     return retrieve_kure
 
 def retrieve(cell,q,chunks,models):
