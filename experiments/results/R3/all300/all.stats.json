@@ -1,0 +1,81 @@
+{
+  "arm": "R3",
+  "n": 300,
+  "target_n": 300,
+  "correct": 207,
+  "correct_rate": 0.69,
+  "wilson95": [
+    0.6355391960366674,
+    0.739656474898005
+  ],
+  "paired_accuracy": {
+    "R0": {
+      "paired_n": 300,
+      "R3_correct_baseline_not": 42,
+      "baseline_correct_R3_not": 18,
+      "R3_correct": 207,
+      "baseline_correct": 183,
+      "delta_pp": 8.0,
+      "p_exact": 0.002670436282807066,
+      "method": "paired exact two-sided McNemar, unadjusted"
+    },
+    "G2": {
+      "paired_n": 300,
+      "R3_correct_baseline_not": 45,
+      "baseline_correct_R3_not": 11,
+      "R3_correct": 207,
+      "baseline_correct": 173,
+      "delta_pp": 11.333333333333334,
+      "p_exact": 5.37831811014966e-06,
+      "method": "paired exact two-sided McNemar, unadjusted"
+    }
+  },
+  "with_evidence": 255,
+  "hit_all": 133,
+  "hit_any": 224,
+  "cost_policy": "Observed token list-price estimate, before context-cache discounts; unknown usage excluded, actual invoice unverified.",
+  "price_source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+  "price_checked_at_kst": "2026-12-10T14:15:25+09:00",
+  "cost_new_calls": {
+    "known_list_usd": 0.640252,
+    "known_list_usd_per_question": 0.0021341733333333337,
+    "actual_calls": 540,
+    "unknown_price_or_usage_calls": 0
+  },
+  "cost_with_seed_S30": {
+    "known_list_usd": 0.7101136,
+    "known_list_usd_per_question": 0.0023670453333333335,
+    "actual_calls": 600,
+    "unknown_price_or_usage_calls": 0
+  },
+  "R3_generator_only_cost": {
+    "known_list_usd": 0.43309359999999997,
+    "known_list_usd_per_question": 0.0014436453333333333,
+    "actual_calls": 300,
+    "unknown_price_or_usage_calls": 0
+  },
+  "R3_judge_evaluation_cost": {
+    "known_list_usd": 0.27702,
+    "known_list_usd_per_question": 0.0009234,
+    "actual_calls": 300,
+    "unknown_price_or_usage_calls": 0
+  },
+  "R0_agent_only_reused_cost": {
+    "known_list_usd": 4.59296,
+    "known_list_usd_per_question": 0.015309866666666666,
+    "actual_calls": 1833,
+    "unknown_price_or_usage_calls": 6
+  },
+  "full_R0_agent_plus_R3_eval_cost": {
+    "known_list_usd": 5.303073599999999,
+    "known_list_usd_per_question": 0.017676912,
+    "actual_calls": 2433,
+    "unknown_price_or_usage_calls": 6
+  },
+  "full_R0_agent_plus_R3_generation_cost": {
+    "known_list_usd": 5.0260536,
+    "known_list_usd_per_question": 0.016753512,
+    "actual_calls": 2133,
+    "unknown_price_or_usage_calls": 6
+  }
+}

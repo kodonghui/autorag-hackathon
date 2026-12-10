@@ -1,0 +1,27 @@
+{
+  "phase": "test.genjudge",
+  "start_kst": "2026-12-10T15:24:23.363+09:00",
+  "end_kst": "2026-12-10T15:45:48.661+09:00",
+  "wall_seconds": 1285.297561,
+  "usage": {
+    "qwen3.7-plus": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 619184,
+      "completion_tokens": 28035,
+      "total_tokens": 647219
+    },
+    "qwen3.8-max": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 70821,
+      "completion_tokens": 8553,
+      "total_tokens": 79374
+    }
+  },
+  "tracing": {
+    "succeeded": 0,
+    "failed": 400,
+    "skipped": 0
+  }
+}

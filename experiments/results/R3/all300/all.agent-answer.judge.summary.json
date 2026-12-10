@@ -1,0 +1,52 @@
+{
+  "n": 300,
+  "correct": 183,
+  "partial": 73,
+  "wrong": 39,
+  "errors": 5,
+  "accuracy": 0.61,
+  "by_type": {
+    "relation": {
+      "n": 60,
+      "correct": 27,
+      "partial": 23,
+      "wrong": 10,
+      "errors": 0
+    },
+    "unanswerable": {
+      "n": 45,
+      "correct": 40,
+      "partial": 0,
+      "wrong": 1,
+      "errors": 4
+    },
+    "fact": {
+      "n": 120,
+      "correct": 92,
+      "partial": 19,
+      "wrong": 9,
+      "errors": 0
+    },
+    "trap": {
+      "n": 30,
+      "correct": 17,
+      "partial": 6,
+      "wrong": 7,
+      "errors": 0
+    },
+    "summary": {
+      "n": 30,
+      "correct": 1,
+      "partial": 24,
+      "wrong": 4,
+      "errors": 1
+    },
+    "confidential": {
+      "n": 15,
+      "correct": 6,
+      "partial": 1,
+      "wrong": 8,
+      "errors": 0
+    }
+  }
+}
