@@ -18,7 +18,7 @@ import urllib.request
 import urllib.error
 
 from g_rag_common import (DATASET, GEN_MODEL, JUDGE_MODEL, canonical, atomic_json,
-                          read_jsonl, write_jsonl, gold_files, gen_messages, sha256_file, now, kst)
+                          read_jsonl, write_jsonl, gold_files, gen_messages, sha256_file, now, kst, GEN_SYSTEM)
 from g2_bm25 import BM25, tokenize
 from qwen_quota_guard import STOP, detect
 from all300_aggregate import wilson, mcnemar
@@ -333,9 +333,15 @@ def main():
             models['kg-graph']=KnowledgeGraph()
         append_phase(cell,'retrieval',qs,lambda q:retrieve(cell,q,chunks,models),a.workers)
     elif a.phase=='generate':
+        prompts=json.loads((ROOT/'GEN-prompt-freeze.json').read_text())
+        assert prompts['gen_system_sha256']==hashlib.sha256(GEN_SYSTEM.encode()).hexdigest()
         rows={r['id']:r for r in read_jsonl(d/'retrieval.jsonl')}
         append_phase(cell,'generated',qs,lambda q:generate(cell,q,rows[q['id']],chunks),a.workers)
     elif a.phase=='judge':
+        os.environ['JUDGE_PROXY_CALLER']='exp:V2-GEN-judge'
+        from judge_v2 import load_prompts
+        prompts=json.loads((ROOT/'GEN-prompt-freeze.json').read_text())
+        assert prompts['judge_blocks_sha256']==hashlib.sha256(canonical(load_prompts('JUDGE-v2.4')).encode()).hexdigest()
         rows={r['id']:r for r in read_jsonl(d/'generated.jsonl')}
         append_phase(cell,'judged',qs,lambda q:judge(cell,q,rows[q['id']]),a.workers)
     summarize(cell)
