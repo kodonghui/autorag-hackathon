@@ -126,6 +126,7 @@ stop = threading.Event()
 guard_lock = threading.Lock()
 spent = 0.0
 inflight = 0
+rate_limited = 0
 reserve = .009  # 4000 input + 4000 output at current public prices, rounded up
 LIMIT = 6
 
@@ -165,7 +166,7 @@ def lease():
             path.unlink()
 
 def extract_one(mode, chunk):
-    global spent, inflight
+    global spent, inflight, rate_limited
     version, prompt = PROMPTS[mode]
     # Exact table prompt and user-message framing, with only the input changed
     # from canonical parsed full document to the shared chunk.
@@ -232,6 +233,9 @@ def extract_one(mode, chunk):
                 if detect(e.code,e.read(),CALLER):
                     stop.set()
                     raise Stop(f'Qwen quota/auth/payment: HTTP {e.code}') from None
+                if e.code == 429:
+                    with guard_lock:
+                        rate_limited += 1
                 if e.code != 429 or attempt == 3:
                     raise RuntimeError(f'HTTP {e.code}') from None
             finally:
@@ -248,8 +252,9 @@ def extract(mode, records):
     stats = Counter()
     by_id = {}
     errors=[]
-    # Four actively compete for lease slots during recording; ramp to 12 after.
-    # Executor size stays 4 in this protected run; no calls bypass shared lease.
+    # Four actively compete for lease slots during recording. Once the shared
+    # lease window ends, probe for the highest sustainable concurrency.
+    workers=4 if time.time() < DEMO_END else 8
     def consume(ex, batch):
         futures={ex.submit(extract_one, mode, c):c for c in batch}
         for fut in concurrent.futures.as_completed(futures):
@@ -264,12 +269,23 @@ def extract(mode, records):
             if stop.is_set():
                 for f in futures:
                     f.cancel()
-    for i in range(0,len(records),48):
+    i=0
+    while i<len(records):
         if stop.is_set() or SHARED_STOP.exists():
             break
-        workers=4 if time.time() < DEMO_END else 12
-        with concurrent.futures.ThreadPoolExecutor(workers) as ex:
-            consume(ex, records[i:i+48])
+        protected=time.time()<DEMO_END
+        active=min(workers,4) if protected else max(workers,1)
+        batch=records[i:i+max(48,active)]
+        before=rate_limited
+        with concurrent.futures.ThreadPoolExecutor(active) as ex:
+            consume(ex,batch)
+        i+=len(batch)
+        limited=rate_limited-before
+        if not protected:
+            workers=max(1,active//2) if limited else min(64,active*2)
+        with (folder/'concurrency.jsonl').open('a') as f:
+            f.write(json.dumps({'at':datetime.now(KST).isoformat(),'active':active,
+                    'next':workers,'protected':protected,'429':limited,'completed':len(by_id)})+'\n')
         # Reconcile with proxy tally periodically, never increase budget.
         report=usage_report()
         with guard_lock:
