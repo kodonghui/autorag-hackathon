@@ -5,10 +5,12 @@ import collections
 import concurrent.futures as cf
 import contextlib
 import datetime as dt
+import fcntl
 import hashlib
 import json
 import math
 import os
+import random
 from pathlib import Path
 import subprocess
 import sys
@@ -33,6 +35,10 @@ CALLERS = {'exp:v2-gen','exp:V2-GEN-judge'}
 PROXY = 'http://127.0.0.1:18765/exp:v2-gen/v1'
 LIMIT = 8.0
 LOCK = threading.Lock()
+BUDGET_LOCK = threading.Lock()
+BUDGET_SNAPSHOT = (0.,0.,0,0)
+RATE_LOCK = threading.Lock()
+RATE_EPOCH = 0
 CALL_LOG = ROOT/'GEN-calls.jsonl'
 EVENT_LOG = ROOT/'GEN-events.jsonl'
 SLOTS = Path('/home/orca/work/qwen-exp/agent-demo-slots')
@@ -41,28 +47,63 @@ CELLS={1:('bm25',),2:('embedding',),3:('kure',),4:('bm25','embedding'),
        14:('bm25','kg-table'),15:('bm25','kg-graph')}
 
 def check_budget():
+    global BUDGET_SNAPSHOT
     if STOP.exists():
         raise RuntimeError('Qwen quota stop')
     # Exact same price calculation as report.py, restricted to the assigned callers.
-    cost=0.; jc=jt=0
-    with (USAGE/'usage.jsonl').open() as f:
-        for line in f:
-            try: r=json.loads(line)
-            except ValueError: continue
-            if r.get('caller') not in CALLERS: continue
-            c,_=calculate_cost(r,PRICES)
-            cost+=float(c or 0)
-            if r.get('model')==JUDGE_MODEL and type(r.get('input_tokens')) is int:
-                jc+=1; jt+=r['input_tokens']
+    with BUDGET_LOCK:
+        if time.monotonic()-BUDGET_SNAPSHOT[0]>=1:
+            cost=0.; jc=jt=0
+            with (USAGE/'usage.jsonl').open() as f:
+                for line in f:
+                    try: r=json.loads(line)
+                    except ValueError: continue
+                    if r.get('caller') not in CALLERS: continue
+                    c,_=calculate_cost(r,PRICES)
+                    cost+=float(c or 0)
+                    if r.get('model')==JUDGE_MODEL and type(r.get('input_tokens')) is int:
+                        jc+=1; jt+=r['input_tokens']
+            BUDGET_SNAPSHOT=(time.monotonic(),cost,jc,jt)
+        _,cost,jc,jt=BUDGET_SNAPSHOT
     if cost>=LIMIT: raise RuntimeError('assigned caller cost cap')
     if jc>=10 and jt/jc>1000: raise RuntimeError('JUDGE-v2 average input exceeds 1000')
     return cost
+
+def lease_active():
+    return kst(now())<'2026-12-10T17:10:00+09:00' and not (READY/'lease-released').exists()
+
+def note_429():
+    global RATE_EPOCH
+    with RATE_LOCK: RATE_EPOCH+=1
+
+class AdaptiveWindow:
+    """Grow only past a stable success wave; halve and exponentially cool on 429."""
+    def __init__(self,workers):
+        self.limit=max(8,workers)
+        self.fixed=workers
+        self.epoch=RATE_EPOCH
+        self.successes=0
+        self.cooldown=0.
+        self.backoff=1.
+    def current(self):
+        if lease_active(): return self.fixed
+        if RATE_EPOCH!=self.epoch:
+            self.epoch=RATE_EPOCH
+            self.limit=max(2,self.limit//2)
+            self.successes=0
+            self.cooldown=time.monotonic()+self.backoff
+            self.backoff=min(60,self.backoff*2)
+        if time.monotonic()>=self.cooldown and self.successes>=2*self.limit:
+            self.limit=min(64,self.limit*2)
+            self.successes=0
+            self.backoff=1.
+        return self.limit
 
 @contextlib.contextmanager
 def lease():
     SLOTS.mkdir(exist_ok=True,mode=0o700)
     slot=None
-    while slot is None and kst(now())<'2026-12-10T17:10:00+09:00':
+    while slot is None and lease_active():
         if STOP.exists(): raise RuntimeError('Qwen quota stop')
         for i in range(8):
             path=SLOTS/str(i)
@@ -79,12 +120,19 @@ def lease():
 def api(cell,qid,version,endpoint,payload):
     key=hashlib.sha256(canonical([cell,qid,payload,version]).encode()).hexdigest()
     path=ROOT/str(cell)/'cache'/f'{key}.json'
-    if path.exists(): return json.loads(path.read_text()),True
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if path.exists(): return json.loads(path.read_text()),True
+        return api_uncached(cell,qid,version,endpoint,payload,path,key)
+
+def api_uncached(cell,qid,version,endpoint,payload,path,key):
     for a in range(3):
         check_budget()
         started=time.monotonic()
         try:
             with lease():
+                check_budget()
                 req=urllib.request.Request(PROXY+endpoint,data=canonical(payload).encode(),headers={
                     'Authorization':'Bearer '+os.environ['QWEN_API_KEY'],'Content-Type':'application/json'})
                 with urllib.request.urlopen(req,timeout=120) as resp: result=json.load(resp)
@@ -98,10 +146,11 @@ def api(cell,qid,version,endpoint,payload):
             return result,False
         except urllib.error.HTTPError as e:
             if detect(e.code,e.read(65536),'v2-gen'): raise RuntimeError('Qwen quota stop') from None
+            if e.code==429: note_429()
             if e.code!=429 and e.code<500 or a==2: raise RuntimeError(f'HTTP {e.code}') from None
         except (urllib.error.URLError,TimeoutError):
             if a==2: raise RuntimeError('connection failure') from None
-        time.sleep(2**a)
+        time.sleep(2**a+random.random()*.3)
 
 def bm25_load(name,chunks):
     meta=json.loads((READY/f'index-{name}.done').read_text())
@@ -229,13 +278,20 @@ def append_phase(cell,phase,questions,fun,workers):
     assert len(seen)==len(existing)
     missing=[q for q in questions if q['id'] not in seen]
     if not missing: return
-    with path.open('a') as f,cf.ThreadPoolExecutor(max_workers=workers) as pool:
+    adaptive=AdaptiveWindow(workers)
+    # Retrieval-only local work need not aggressively compete with API workloads.
+    dynamic=phase in ('generated','judged') or (phase=='retrieval' and cell==5)
+    with path.open('a') as f,cf.ThreadPoolExecutor(max_workers=64 if dynamic else workers) as pool:
         queue=iter(missing)
         active={}
         def submit():
             q=next(queue,None)
             if q is not None: active[pool.submit(fun,q)]=q
-        for _ in range(workers): submit()
+            return q is not None
+        def refill():
+            limit=adaptive.current() if dynamic else workers
+            while len(active)<limit and submit(): pass
+        refill()
         while active:
             done,_=cf.wait(active,return_when=cf.FIRST_COMPLETED)
             for future in done:
@@ -243,8 +299,9 @@ def append_phase(cell,phase,questions,fun,workers):
                 row=future.result()
                 f.write(canonical(row)+'\n'); f.flush()
                 seen.add(row['id'])
+                adaptive.successes+=1
                 if len(seen)%25==0: print(cell,phase,len(seen),'/300',flush=True)
-                submit()
+            refill()
     subprocess.run(['orca','bot','item','comment','319','--text',
                     f'V2 GEN #{cell} {phase}: {len(seen)}/300'],check=False)
     with EVENT_LOG.open('a') as event:
@@ -339,9 +396,16 @@ def main():
         append_phase(cell,'generated',qs,lambda q:generate(cell,q,rows[q['id']],chunks),a.workers)
     elif a.phase=='judge':
         os.environ['JUDGE_PROXY_CALLER']='exp:V2-GEN-judge'
-        from judge_v2 import load_prompts
+        import judge_v2
+        load_prompts=judge_v2.load_prompts
         prompts=json.loads((ROOT/'GEN-prompt-freeze.json').read_text())
         assert prompts['judge_blocks_sha256']==hashlib.sha256(canonical(load_prompts('JUDGE-v2.4')).encode()).hexdigest()
+        raw_request=judge_v2.request_judge
+        def observed(*args,**kwargs):
+            result=raw_request(*args,**kwargs)
+            if result[1]=='HTTP 429': note_429()
+            return result
+        judge_v2.request_judge=observed
         rows={r['id']:r for r in read_jsonl(d/'generated.jsonl')}
         append_phase(cell,'judged',qs,lambda q:judge(cell,q,rows[q['id']]),a.workers)
     summarize(cell)
