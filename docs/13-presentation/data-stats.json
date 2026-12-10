@@ -1,0 +1,620 @@
+{
+  "schema_version": 1,
+  "measured_at_kst": "2026-12-10T16:06:11+09:00",
+  "scope": "부트캠프 1,062개 원본 파일과 기존 R0 MinSync 원본 색인(Read-only), 기존 실험 산출물. 자료·색인 재생성 및 Qwen 호출 없음.",
+  "raw_documents": {
+    "source_path": "/home/orca/data/bootcamp-dummynator-scale/documents",
+    "documents_n": 1062,
+    "by_format": {
+      "docx": 200,
+      "eml": 100,
+      "html": 26,
+      "hwpx": 63,
+      "jpg": 25,
+      "pdf": 100,
+      "png": 25,
+      "pptx": 50,
+      "xlsx": 473
+    },
+    "images_n": 50,
+    "size_bytes_du_sb": 26615376,
+    "size_MB_decimal": 26.615376,
+    "size_MiB_binary": 25.382400512695312,
+    "size_definition": "du -sb: 디렉터리 포함 겉보기 바이트, MB=1,000,000 bytes, MiB=1,048,576 bytes.",
+    "record_source": "/home/orca/data/bootcamp-dummynator-scale/summary.json",
+    "recorded_documents_n": 1062,
+    "recorded_by_format": {
+      "docx": 200,
+      "eml": 100,
+      "html": 26,
+      "hwpx": 63,
+      "jpg": 25,
+      "pdf": 100,
+      "png": 25,
+      "pptx": 50,
+      "xlsx": 473
+    },
+    "measurement_commands": [
+      "python3 -c 'from pathlib import Path; from collections import Counter; f=[x for x in Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale/documents'\"'\"').rglob('\"'\"'*'\"'\"') if x.is_file()]; print(len(f),dict(sorted(Counter(x.suffix.lower().lstrip('\"'\"'.'\"'\"') for x in f).items())))'",
+      "du -sb /home/orca/data/bootcamp-dummynator-scale/documents",
+      "python3 -c 'import json; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); s=json.load(open(p/'\"'\"'summary.json'\"'\"')); v=json.load(open(p/'\"'\"'validation.json'\"'\"')); print({k:s[k] for k in ('\"'\"'files'\"'\"','\"'\"'formats'\"'\"','\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'scan_pdf'\"'\"')},'\"'\"'validation'\"'\"', {k:v[k] for k in ('\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'failures'\"'\"')},'\"'\"'replay'\"'\"',json.load(open(p/'\"'\"'replay.json'\"'\"')))'"
+    ]
+  },
+  "index_coverage": {
+    "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+    "indexed_documents_n": 976,
+    "indexed_by_format": {
+      "docx": 200,
+      "eml": 100,
+      "hwpx": 63,
+      "pdf": 90,
+      "pptx": 50,
+      "xlsx": 473
+    },
+    "not_indexed_documents_n": 86,
+    "not_indexed_by_format": {
+      "html": 26,
+      "jpg": 25,
+      "pdf": 10,
+      "png": 25
+    },
+    "coverage_fraction": 0.9190207156308852,
+    "staging": {
+      "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/.minsync-autorag-staging.json",
+      "entries_n": 986,
+      "not_staged_n": 76,
+      "not_staged_by_format": {
+        "html": 26,
+        "jpg": 25,
+        "png": 25
+      },
+      "zero_byte_markdown_n": 10,
+      "zero_byte_markdown_by_format": {
+        "pdf": 10
+      },
+      "nonempty_markdown_n": 976,
+      "nonempty_matches_indexed": true,
+      "missing_staging_outputs_n": 0,
+      "parser_log_source": "/home/orca/work/qwen-prep/bootcamp-parse-counts.json",
+      "validation_source": "/home/orca/data/bootcamp-dummynator-scale/validation.json",
+      "recorded_scan_pdf_n": 10
+    },
+    "reason": "HTML 26개, JPG 25개, PNG 25개는 파싱 스테이징에 없음; PDF 10개는 스테이징에 있으나 생성 Markdown이 0바이트(검증 기록 스캔 PDF 10개). 원본 파일 수와 색인 문서 수를 구분.",
+    "recorded_documents_n": 976,
+    "record_source": "/home/orca/work/qwen-prep/index/bootcamp1062.chunks.json",
+    "measurement_commands": [
+      "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); r=d.to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'sparse_model'\"'\"','\"'\"'sparse_indices'\"'\"']).to_pylist(); indexed={x['\"'\"'path'\"'\"'][6:-3] for x in r}; raw={p.relative_to(Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"')).as_posix() for p in Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale/documents'\"'\"').rglob('\"'\"'*'\"'\"') if p.is_file()}; f=lambda xs:dict(sorted(Counter(Path(s).suffix.lower().lstrip('\"'\"'.'\"'\"') for s in xs).items())); print('\"'\"'chunks'\"'\"',len(r),'\"'\"'unique ids'\"'\"',len({x['\"'\"'id'\"'\"'] for x in r}),'\"'\"'indexed'\"'\"',len(indexed),f(indexed),'\"'\"'excluded'\"'\"',len(raw-indexed),f(raw-indexed),'\"'\"'models'\"'\"',dict(Counter(x['\"'\"'sparse_model'\"'\"'] for x in r)),'\"'\"'nonempty sparse'\"'\"',sum(bool(x['\"'\"'sparse_indices'\"'\"']) for x in r),'\"'\"'sparse entries'\"'\"',sum(len(x['\"'\"'sparse_indices'\"'\"']) for x in r))'",
+      "python3 -c 'import json,collections; from pathlib import Path; p=Path('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/.minsync-autorag-staging.json'\"'\"'); r=json.load(p.open())['\"'\"'entries'\"'\"']; f=lambda v: Path(v['\"'\"'outputPath'\"'\"']) if Path(v['\"'\"'outputPath'\"'\"']).is_absolute() else p.parent/v['\"'\"'outputPath'\"'\"']; print('\"'\"'staged'\"'\"',len(r),'\"'\"'nonempty'\"'\"',sum(f(v).is_file() and f(v).stat().st_size>0 for v in r.values()),'\"'\"'zero-byte'\"'\"',dict(collections.Counter(Path(k).suffix.lstrip('\"'\"'.'\"'\"') for k,v in r.items() if f(v).is_file() and f(v).stat().st_size==0)),'\"'\"'missing'\"'\"',sum(not f(v).is_file() for v in r.values()))'",
+      "python3 -c 'import json; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); s=json.load(open(p/'\"'\"'summary.json'\"'\"')); v=json.load(open(p/'\"'\"'validation.json'\"'\"')); print({k:s[k] for k in ('\"'\"'files'\"'\"','\"'\"'formats'\"'\"','\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'scan_pdf'\"'\"')},'\"'\"'validation'\"'\"', {k:v[k] for k in ('\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'failures'\"'\"')},'\"'\"'replay'\"'\"',json.load(open(p/'\"'\"'replay.json'\"'\"')))'"
+    ],
+    "method": "Lance 논리 행 path에서 files/ 및 최종 .md를 제거하여 원본 상대경로와 집합 비교; 고유 파일 수. 1,062개 모두 원본 형식 확장자로 분류."
+  },
+  "chunks": {
+    "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+    "n": 1724,
+    "unique_ids_n": 1724,
+    "dataset_version": 104,
+    "recorded_n": 1724,
+    "record_source": "/home/orca/work/qwen-prep/index/bootcamp1062.chunks.json",
+    "sparse_nonempty_chunks_n": 1724,
+    "sparse_model_chunk_counts": {
+      "nlpai-lab/KURE-Sparse-nano": 1724
+    },
+    "sparse_index_entries_n": 1825368,
+    "length": {
+      "unicode_characters": {
+        "n": 1724,
+        "sum": 939312,
+        "mean": 544.8445475638051,
+        "median": 496.0,
+        "min": 81,
+        "max": 1421
+      },
+      "utf8_bytes": {
+        "n": 1724,
+        "sum": 1500938,
+        "mean": 870.6136890951276,
+        "median": 814.5,
+        "min": 109,
+        "max": 2283
+      },
+      "KURE_tokenizer_tokens": {
+        "n": 1724,
+        "sum": 556199,
+        "mean": 322.6212296983759,
+        "median": 292.0,
+        "min": 48,
+        "max": 873
+      },
+      "tokenizer_path": "/home/orca/work/qwen-prep/home/.cache/im-not-llm/models/models--nlpai-lab--KURE-Sparse-nano/snapshots/a2ad884bbb6e8d03f3b5f3973548047bdffb27d4/tokenizer.json",
+      "tokenizer_version": "0.23.3",
+      "token_count_definition": "저장된 text(heading context 포함)를 로컬 KURE-Sparse-nano tokenizer로 직접 인코딩; special tokens, passage prefix, padding, truncation 제외. Qwen 호출량 및 Qwen 답변 모델 토큰과 다름.",
+      "measurement_commands": [
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); f=lambda a: (len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a)); print('\"'\"'n,total,mean,median,min,max'\"'\"'); print('\"'\"'chars'\"'\"',f([len(s) for s in x]));print('\"'\"'utf8bytes'\"'\"',f([len(s.encode('\"'\"'utf-8'\"'\"')) for s in x]))'",
+        "PYTHONPATH=/home/orca/work/nagalge-verify/out/tools/venv/lib/python3.12/site-packages /home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; from tokenizers import Tokenizer; t=Tokenizer.from_file('\"'\"'/home/orca/work/qwen-prep/home/.cache/im-not-llm/models/models--nlpai-lab--KURE-Sparse-nano/snapshots/a2ad884bbb6e8d03f3b5f3973548047bdffb27d4/tokenizer.json'\"'\"'); t.no_truncation(); t.no_padding(); x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); a=[len(e.ids) for e in t.encode_batch(x,add_special_tokens=False)]; print('\"'\"'n,total,mean,median,min,max'\"'\"',len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a))'"
+      ]
+    },
+    "config": {
+      "source_paths": [
+        "/home/orca/work/qwen-prep/index/bootcamp1062/config.json",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml"
+      ],
+      "minsync_version": "minsync 0.7.10",
+      "minsync_source_commit": "85cbfa861b4c49bfec6c60b1c7dec1f049aad64a",
+      "maxChunkSize": 4096,
+      "max_chunk_size": 4096,
+      "max_chunk_size_unit": "line-cdc의 보수적 토큰 상한 추정 단위(문자/바이트 아님).",
+      "chunker_id": "line-cdc",
+      "delimiters_configured": "\n.?!",
+      "heading_context": true,
+      "fixed_sliding_window_overlap_tokens": 0,
+      "overlap_definition": "고정 길이 슬라이딩 겹침 없음. 본문 줄 경계 기반 content-defined chunking(CDC), 긴 행 분할; 표 헤더와 출처/제목 문맥은 반복될 수 있으므로 실제 전체 text의 모든 중복이 0이라는 뜻은 아님.",
+      "dense_embedder": "none",
+      "sparse_encoder": "native:nlpai-lab/KURE-Sparse-nano",
+      "sparse_passage_prefix": "[D] ",
+      "sparse_max_length_configured": null,
+      "sparse_max_length_default_tokens": 2048,
+      "sparse_90pct_budget_tokens": 1843,
+      "prefix_upper_estimate_tokens": 3,
+      "effective_chunk_cap_estimate_tokens_including_heading": 1840,
+      "heading_reserve_estimate_tokens": 230,
+      "effective_body_cap_estimate_tokens": 1610,
+      "cdc_minimum_target_estimate_tokens": 402,
+      "cdc_average_target_estimate_tokens": 805,
+      "bm25_enabled": true,
+      "bm25_language": "multilingual",
+      "derived_cap_formula": "min(4096,floor(2048*0.9)-3)=1840; heading reserve=floor(1840/8)=230; body=1610. MinSync 버전 소스의 상한 추정치 계산이며 KURE 실측 토큰 최대값이 아님.",
+      "source_urls": {
+        "line_cdc_method": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L135-L164",
+        "line_cdc_no_overlap_and_table_headers": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L186-L235",
+        "line_cdc_buffer_and_emit": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L419-L480",
+        "line_cdc_cap_test": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L805-L837",
+        "heading_context": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/heading.rs#L15-L83",
+        "default_sparse_context": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/config/model.rs#L250-L285",
+        "encoder_budget": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/embedder/context_limit.rs#L46-L49"
+      },
+      "measurement_commands": [
+        "python3 -c 'import json,tomllib; a=json.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/config.json'\"'\"')); c=tomllib.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml'\"'\"','\"'\"'rb'\"'\"')); print('\"'\"'maxChunkSize'\"'\"',a['\"'\"'minSync'\"'\"']['\"'\"'maxChunkSize'\"'\"'],'\"'\"'chunker'\"'\"',c['\"'\"'chunker'\"'\"'],'\"'\"'sparse'\"'\"', {k:c['\"'\"'sparse'\"'\"'].get(k) for k in ('\"'\"'id'\"'\"','\"'\"'max_length'\"'\"','\"'\"'passage_prefix'\"'\"')}, '\"'\"'embedder'\"'\"',c['\"'\"'embedder'\"'\"']['\"'\"'id'\"'\"'],'\"'\"'bm25'\"'\"',c['\"'\"'bm25'\"'\"'])'",
+        "/home/orca/work/qwen-prep/tools/bin/minsync --version",
+        "gh api repos/NomaDamas/MinSync/commits/v0.7.10 --jq .sha",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/chunker/line_cdc.rs?ref=v0.7.10' --jq .content | base64 -d",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/chunker/heading.rs?ref=v0.7.10' --jq .content | base64 -d",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/config/model.rs?ref=v0.7.10' --jq .content | base64 -d",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/embedder/context_limit.rs?ref=v0.7.10' --jq .content | base64 -d"
+      ]
+    },
+    "R0_index_identity": {
+      "source_paths": [
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/arms/R0.md",
+        "/home/orca/work/qwen-exp/results/ALL300/R0/test.freeze.json",
+        "/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/store/documents.lance",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml",
+        "/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/config.toml"
+      ],
+      "R0_chunks_n": 1724,
+      "exact_id_path_text_match": true,
+      "minsync_config_sha256": "414e1c11a06053bb8b7aa14e6204a41694e731a08a7dd80ff271b90a56b6e5df",
+      "freeze_config_sha256_match": true,
+      "measurement_commands": [
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; f=lambda p:{(r['\"'\"'id'\"'\"'],r['\"'\"'path'\"'\"'],r['\"'\"'text'\"'\"']) for r in lance.dataset(p).to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'text'\"'\"']).to_pylist()}; print(f('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"')==f('\"'\"'/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/store/documents.lance'\"'\"'))'",
+        "sha256sum /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml /home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/config.toml",
+        "python3 -c 'import json; print(json.load(open('\"'\"'/home/orca/work/qwen-exp/results/ALL300/R0/test.freeze.json'\"'\"'))['\"'\"'index_config_sha256'\"'\"'])'"
+      ]
+    },
+    "measurement_commands": [
+      "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); r=d.to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'sparse_model'\"'\"','\"'\"'sparse_indices'\"'\"']).to_pylist(); indexed={x['\"'\"'path'\"'\"'][6:-3] for x in r}; raw={p.relative_to(Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"')).as_posix() for p in Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale/documents'\"'\"').rglob('\"'\"'*'\"'\"') if p.is_file()}; f=lambda xs:dict(sorted(Counter(Path(s).suffix.lower().lstrip('\"'\"'.'\"'\"') for s in xs).items())); print('\"'\"'chunks'\"'\"',len(r),'\"'\"'unique ids'\"'\"',len({x['\"'\"'id'\"'\"'] for x in r}),'\"'\"'indexed'\"'\"',len(indexed),f(indexed),'\"'\"'excluded'\"'\"',len(raw-indexed),f(raw-indexed),'\"'\"'models'\"'\"',dict(Counter(x['\"'\"'sparse_model'\"'\"'] for x in r)),'\"'\"'nonempty sparse'\"'\"',sum(bool(x['\"'\"'sparse_indices'\"'\"']) for x in r),'\"'\"'sparse entries'\"'\"',sum(len(x['\"'\"'sparse_indices'\"'\"']) for x in r))'"
+    ]
+  },
+  "knowledge_table": {
+    "recorded_first_version_rows_n": 2845,
+    "v1": {
+      "source_path": "/home/orca/work/qwen-prep/kt-bootcamp/rows.jsonl",
+      "rows_n": 2845,
+      "sha256": "10cfd210df25567705d3e0d56e8953e1c2600cfcb663fffab42f988edbf2173e"
+    },
+    "v2": {
+      "source_path": "/home/orca/work/qwen-prep/kt-bootcamp-v2/rows.jsonl",
+      "rows_n": 3831,
+      "sha256": "7ce8a9d30b2b33a7a5887f47e476ea62bea637d79e9d336963d916cbcee64fe9"
+    },
+    "experiment_used": {
+      "source_path": "/home/orca/work/qwen-exp/results/R3/kt.rows.jsonl",
+      "rows_n": 3831,
+      "sha256": "7ce8a9d30b2b33a7a5887f47e476ea62bea637d79e9d336963d916cbcee64fe9",
+      "matches_v2": true,
+      "arms": [
+        "R3",
+        "R3-tool",
+        "R5"
+      ],
+      "evidence_paths": [
+        "/home/orca/work/qwen-exp/results/R3/inputs.json",
+        "/home/orca/work/qwen-exp/results/ALL300/R3/config.freeze.json",
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/r3_graph.py:20",
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/r3_tool_validate.py:43",
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/all300_r5_finalize.py:14"
+      ],
+      "reported_entity_nodes": {
+        "project": 50,
+        "item": 8,
+        "value": 376,
+        "date": 224,
+        "source": 976
+      },
+      "reported_row_entity_edges": {
+        "project": 3831,
+        "item": 3831,
+        "value": 3831,
+        "date": 3731,
+        "source": 3831
+      },
+      "graph_count_provenance": "R3 inputs.json 기록값; rows.jsonl 행 수는 직접 실측함."
+    },
+    "difference_rows_v2_minus_v1": 986,
+    "interpretation": "2,845행은 v1 추출물. 실제 R3/R3-tool/R5용 지식 그래프 입력은 v2와 SHA-256이 같은 3,831행 고정 사본. 이 표 행 수는 MinSync 문서·청크 수가 아님.",
+    "measurement_commands": [
+      "wc -l /home/orca/work/qwen-prep/kt-bootcamp/rows.jsonl /home/orca/work/qwen-prep/kt-bootcamp-v2/rows.jsonl /home/orca/work/qwen-exp/results/R3/kt.rows.jsonl; sha256sum /home/orca/work/qwen-prep/kt-bootcamp/rows.jsonl /home/orca/work/qwen-prep/kt-bootcamp-v2/rows.jsonl /home/orca/work/qwen-exp/results/R3/kt.rows.jsonl",
+      "python3 -c 'import json; a=json.load(open('\"'\"'/home/orca/work/qwen-exp/results/R3/inputs.json'\"'\"'))['\"'\"'knowledge_table'\"'\"']; b=json.load(open('\"'\"'/home/orca/work/qwen-exp/results/ALL300/R3/config.freeze.json'\"'\"'))['\"'\"'configuration'\"'\"']; print({k:a[k] for k in ('\"'\"'source'\"'\"','\"'\"'snapshot'\"'\"','\"'\"'rows'\"'\"','\"'\"'sha256'\"'\"')},{k:b[k] for k in ('\"'\"'graph_snapshot'\"'\"','\"'\"'graph_sha256'\"'\"')})'"
+    ]
+  },
+  "index_size": {
+    "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store",
+    "scope": "R0과 동일한 원본 MinSync BM25+KURE 희소 색인; 모델 가중치·캐시·설정·실험 사본 제외.",
+    "bm25": {
+      "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/bm25-index.inv",
+      "apparent_bytes": 328638,
+      "allocated_disk_bytes": 331776,
+      "measurement_commands": [
+        "du -sb /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/bm25-index.inv",
+        "du -B1 -s /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/bm25-index.inv"
+      ]
+    },
+    "lance_store": {
+      "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+      "apparent_bytes": 14761326,
+      "allocated_disk_bytes": 15425536,
+      "physical_data_file_bytes": 13466200,
+      "physical_data_files_n": 80,
+      "active_fragments_n": 40,
+      "physical_rows_summed_across_column_files": 3453,
+      "separate_scalar_index_names": [
+        "id_idx",
+        "path_idx"
+      ],
+      "measurement_commands": [
+        "du -sb /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+        "du -B1 -s /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); from collections import Counter; from lance.file import LanceFileReader; p=Path('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); fs={f.path for g in d.get_fragments() for f in g.data_files()}; s=Counter(); n=0; exec(\"for f in fs:\\n r=LanceFileReader(str(p/'\"'\"'data'\"'\"'/f)); m=r.metadata(); n+=m.num_rows; s.update({k:v.size_bytes for k,v in zip(m.schema.names,r.file_statistics().columns)})\"); print('\"'\"'fragments'\"'\"',len(d.get_fragments()),'\"'\"'files'\"'\"',len(fs),'\"'\"'all on-disk data files match'\"'\"',fs=={f.name for f in (p/'\"'\"'data'\"'\"').glob('\"'\"'*.lance'\"'\"')},'\"'\"'physical rows'\"'\"',n,'\"'\"'data file bytes'\"'\"',sum((p/'\"'\"'data'\"'\"'/f).stat().st_size for f in fs),'\"'\"'sparse bytes'\"'\"',{k:v for k,v in s.items() if k.startswith('\"'\"'sparse_'\"'\"')},sum(v for k,v in s.items() if k.startswith('\"'\"'sparse_'\"'\"')),'\"'\"'indices'\"'\"',[(i['\"'\"'name'\"'\"'],i['\"'\"'fields'\"'\"']) for i in d.list_indices()])'"
+      ]
+    },
+    "KURE_sparse": {
+      "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance/data",
+      "encoded_sparse_column_bytes": 11483488,
+      "encoded_bytes_by_column": {
+        "sparse_indices": 3982420,
+        "sparse_model": 52408,
+        "sparse_values": 7448660
+      },
+      "standalone_index_file": null,
+      "method": "Lance 15.0.0 LanceFileReader.file_statistics().columns[].size_bytes: 현재 40 frag의 80개 고유 물리 데이터 파일(디스크상의 .lance 파일 집합과 동일)에서 sparse_model, sparse_indices, sparse_values 열 인코딩 바이트 합. 파일 공통 헤더/메타데이터/텍스트/다른 열 제외; 물리 페이지 기준으로 논리 1,724행만을 재직렬화한 값은 아님.",
+      "measurement_commands": [
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); from collections import Counter; from lance.file import LanceFileReader; p=Path('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); fs={f.path for g in d.get_fragments() for f in g.data_files()}; s=Counter(); n=0; exec(\"for f in fs:\\n r=LanceFileReader(str(p/'\"'\"'data'\"'\"'/f)); m=r.metadata(); n+=m.num_rows; s.update({k:v.size_bytes for k,v in zip(m.schema.names,r.file_statistics().columns)})\"); print('\"'\"'fragments'\"'\"',len(d.get_fragments()),'\"'\"'files'\"'\"',len(fs),'\"'\"'all on-disk data files match'\"'\"',fs=={f.name for f in (p/'\"'\"'data'\"'\"').glob('\"'\"'*.lance'\"'\"')},'\"'\"'physical rows'\"'\"',n,'\"'\"'data file bytes'\"'\"',sum((p/'\"'\"'data'\"'\"'/f).stat().st_size for f in fs),'\"'\"'sparse bytes'\"'\"',{k:v for k,v in s.items() if k.startswith('\"'\"'sparse_'\"'\"')},sum(v for k,v in s.items() if k.startswith('\"'\"'sparse_'\"'\"')),'\"'\"'indices'\"'\"',[(i['\"'\"'name'\"'\"'],i['\"'\"'fields'\"'\"']) for i in d.list_indices()])'"
+      ]
+    },
+    "combined_store": {
+      "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store",
+      "apparent_bytes": 15090978,
+      "allocated_disk_bytes": 15785984,
+      "measurement_commands": [
+        "du -sb /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store",
+        "du -B1 -s /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store"
+      ]
+    }
+  },
+  "golden_set": {
+    "source_paths": {
+      "dev": "/home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl",
+      "test": "/home/orca/data/bootcamp-dummynator-scale/golden-test.jsonl",
+      "all": "/home/orca/data/bootcamp-dummynator-scale/golden.jsonl"
+    },
+    "total_n": 300,
+    "dev_n": 100,
+    "test_n": 200,
+    "unique_ids_n": {
+      "dev": 100,
+      "test": 200,
+      "all": 300
+    },
+    "dev_test_disjoint": true,
+    "combined_equals_dev_test_union": true,
+    "sha256": {
+      "dev": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+      "test": "9237a13a052b2ac1fb03ce0ea15b92644d264091a61eec6d20b996436c056a28",
+      "all": "7ca33f775f839a6ed259c63dca5a3da6eac28a8e5f542f7200e2eda9c2a67293"
+    },
+    "record_source": "/home/orca/data/bootcamp-dummynator-scale/validation.json",
+    "recorded_dev_n": 100,
+    "recorded_test_n": 200,
+    "measurement_commands": [
+      "wc -l /home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl /home/orca/data/bootcamp-dummynator-scale/golden-test.jsonl /home/orca/data/bootcamp-dummynator-scale/golden.jsonl",
+      "python3 -c 'import json; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); a,b,c=([json.loads(l) for l in (p/n).open() if l.strip()] for n in ('\"'\"'golden-dev.jsonl'\"'\"','\"'\"'golden-test.jsonl'\"'\"','\"'\"'golden.jsonl'\"'\"')); i,j,k=({r['\"'\"'id'\"'\"'] for r in x} for x in (a,b,c));print(len(a),len(b),len(c),'\"'\"'unique IDs'\"'\"',len(i),len(j),len(k),'\"'\"'disjoint'\"'\"',not(i&j),'\"'\"'exact union'\"'\"',{r['\"'\"'id'\"'\"']:r for r in a+b}=={r['\"'\"'id'\"'\"']:r for r in c})'",
+      "sha256sum /home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl /home/orca/data/bootcamp-dummynator-scale/golden-test.jsonl /home/orca/data/bootcamp-dummynator-scale/golden.jsonl"
+    ]
+  },
+  "chunk_history": {
+    "question": "부트캠프 파이널 준비 시 청크 약 9만 개였다는 2026-12-10 15:54 사용자 기억의 근거 및 오늘 색인 1,724개와 대조.",
+    "remembered_chunk_count_approx_unverified": 90000,
+    "today": {
+      "chunks_n": 1724,
+      "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+      "indexed_documents_n": 976,
+      "raw_documents_n": 1062,
+      "max_chunk_size_setting_tokens": 4096,
+      "chunker": "line-cdc",
+      "fixed_sliding_window_overlap_tokens": 0,
+      "heading_and_table_header_repetition": true,
+      "characters_mean": 544.8445475638051,
+      "characters_max": 1421,
+      "KURE_tokens_mean": 322.6212296983759,
+      "KURE_tokens_max": 873,
+      "provenance": "위 chunks, index_coverage 절의 실측 및 설정·소스 참조; 같은 값.",
+      "measurement_commands": [
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); r=d.to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'sparse_model'\"'\"','\"'\"'sparse_indices'\"'\"']).to_pylist(); indexed={x['\"'\"'path'\"'\"'][6:-3] for x in r}; raw={p.relative_to(Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"')).as_posix() for p in Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale/documents'\"'\"').rglob('\"'\"'*'\"'\"') if p.is_file()}; f=lambda xs:dict(sorted(Counter(Path(s).suffix.lower().lstrip('\"'\"'.'\"'\"') for s in xs).items())); print('\"'\"'chunks'\"'\"',len(r),'\"'\"'unique ids'\"'\"',len({x['\"'\"'id'\"'\"'] for x in r}),'\"'\"'indexed'\"'\"',len(indexed),f(indexed),'\"'\"'excluded'\"'\"',len(raw-indexed),f(raw-indexed),'\"'\"'models'\"'\"',dict(Counter(x['\"'\"'sparse_model'\"'\"'] for x in r)),'\"'\"'nonempty sparse'\"'\"',sum(bool(x['\"'\"'sparse_indices'\"'\"']) for x in r),'\"'\"'sparse entries'\"'\"',sum(len(x['\"'\"'sparse_indices'\"'\"']) for x in r))'",
+        "python3 -c 'import json,tomllib; a=json.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/config.json'\"'\"')); c=tomllib.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml'\"'\"','\"'\"'rb'\"'\"')); print('\"'\"'maxChunkSize'\"'\"',a['\"'\"'minSync'\"'\"']['\"'\"'maxChunkSize'\"'\"'],'\"'\"'chunker'\"'\"',c['\"'\"'chunker'\"'\"'],'\"'\"'sparse'\"'\"', {k:c['\"'\"'sparse'\"'\"'].get(k) for k in ('\"'\"'id'\"'\"','\"'\"'max_length'\"'\"','\"'\"'passage_prefix'\"'\"')}, '\"'\"'embedder'\"'\"',c['\"'\"'embedder'\"'\"']['\"'\"'id'\"'\"'],'\"'\"'bm25'\"'\"',c['\"'\"'bm25'\"'\"'])'",
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); f=lambda a: (len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a)); print('\"'\"'n,total,mean,median,min,max'\"'\"'); print('\"'\"'chars'\"'\"',f([len(s) for s in x]));print('\"'\"'utf8bytes'\"'\"',f([len(s.encode('\"'\"'utf-8'\"'\"')) for s in x]))'",
+        "PYTHONPATH=/home/orca/work/nagalge-verify/out/tools/venv/lib/python3.12/site-packages /home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; from tokenizers import Tokenizer; t=Tokenizer.from_file('\"'\"'/home/orca/work/qwen-prep/home/.cache/im-not-llm/models/models--nlpai-lab--KURE-Sparse-nano/snapshots/a2ad884bbb6e8d03f3b5f3973548047bdffb27d4/tokenizer.json'\"'\"'); t.no_truncation(); t.no_padding(); x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); a=[len(e.ids) for e in t.encode_batch(x,add_special_tokens=False)]; print('\"'\"'n,total,mean,median,min,max'\"'\"',len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a))'"
+      ]
+    },
+    "historical_github_prep": {
+      "repository": "https://github.com/kodonghui/hackathon-workspace",
+      "checked_revisions": [
+        "2c00e33887a92564ca0e3f52862cb8a1464a7f3d",
+        "73305e86f944ef5261d525f563ca129783aed03c",
+        "ee32dcdb4fae876ed2bde231a7a828c7a98bfef0"
+      ],
+      "preparation_commit_dates_utc": [
+        "2026-11-29T07:37:06Z",
+        "2026-11-30T07:16:48Z"
+      ],
+      "source_urls": [
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/REPORT.md",
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/LAPTOP-SETUP.md",
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/qwen-legacy.example.json",
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/qwen-workspace.example.json",
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/scripts/benchmark.ts",
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag/check/REPORT.md"
+      ],
+      "source_lines": {
+        "REPORT.md": "3, 7, 44-45",
+        "LAPTOP-SETUP.md": "23-26",
+        "qwen-autorag/check/REPORT.md": "7, 17-18, 76-80"
+      },
+      "historic_indexed_documents_n": 2,
+      "historic_document_format": "TXT",
+      "historic_scope_matches_current_1062": false,
+      "historic_chunk_count": null,
+      "historic_chunk_size": null,
+      "historic_overlap": null,
+      "historic_chunking_method": null,
+      "finding": "11월 29일~30일 준비 보고서는 Linux/Windows TXT 2개 확인 기록(MinSync 0.7.6, 색인 synced 2). 20개 검색 반환 청크(중복 제거 10개)는 다른 check 보고서의 반환 결과이지 전체 색인 청크 수가 아님. 확인한 준비 기록에서는 9만 청크, 전체 청크 수, 청크 크기·겹침·청킹 방식의 확정 수치를 찾지 못함.",
+      "measurement_commands": {
+        "commits": "gh api 'repos/kodonghui/hackathon-workspace/commits?path=qwen-autorag-final/prep&per_page=30' --jq '.[]|[.sha,.commit.author.date,(.commit.message|split(\"\\n\")[0])]|@tsv'",
+        "tree": "gh api 'repos/kodonghui/hackathon-workspace/git/trees/73305e86f944ef5261d525f563ca129783aed03c?recursive=1' --jq '.tree[]|select(.type==\"blob\" and (.path|test(\"qwen|bootcamp|dummynator|golden|ontology|chunk\";\"i\")))|.path'",
+        "report_and_setup_by_revision": [
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/REPORT.md?ref=2c00e33887a92564ca0e3f52862cb8a1464a7f3d' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/LAPTOP-SETUP.md?ref=2c00e33887a92564ca0e3f52862cb8a1464a7f3d' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/REPORT.md?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/LAPTOP-SETUP.md?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/REPORT.md?ref=ee32dcdb4fae876ed2bde231a7a828c7a98bfef0' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/LAPTOP-SETUP.md?ref=ee32dcdb4fae876ed2bde231a7a828c7a98bfef0' --jq .content | base64 -d"
+        ],
+        "relevant_current_files": [
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/REPORT.md?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/LAPTOP-SETUP.md?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/qwen-legacy.example.json?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/qwen-workspace.example.json?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag-final/prep/scripts/benchmark.ts?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d",
+          "gh api 'repos/kodonghui/hackathon-workspace/contents/qwen-autorag/check/REPORT.md?ref=73305e86f944ef5261d525f563ca129783aed03c' --jq .content | base64 -d"
+        ],
+        "keyword_search": "grep -inE 'maxChunkSize|max_chunk_size|overlap|line-cdc|recursive|90,000|90_000|90000|9만|99,236|99236' (on retrieved prep files)"
+      }
+    },
+    "historical_scale_dataset": {
+      "source_paths": [
+        "/home/orca/data/bootcamp-dummynator-scale/manifest.json",
+        "/home/orca/data/bootcamp-dummynator-scale/summary.json",
+        "/home/orca/data/bootcamp-dummynator-scale/replay.json",
+        "/home/orca/data/bootcamp-dummynator-scale/validation.json"
+      ],
+      "manifest_documents_n": 1062,
+      "same_path_set_as_today": true,
+      "manifest_sha256_matches_n": 1062,
+      "recorded_documents_n": 1062,
+      "recorded_formats": {
+        "docx": 200,
+        "eml": 100,
+        "html": 26,
+        "hwpx": 63,
+        "jpg": 25,
+        "pdf": 100,
+        "png": 25,
+        "pptx": 50,
+        "xlsx": 473
+      },
+      "replay_files_compared_n": 1071,
+      "replay_identical": true,
+      "replay_elapsed_seconds": 215.9,
+      "manifest_contains_chunk_count": false,
+      "summary_contains_chunk_count": false,
+      "replay_contains_chunk_count": false,
+      "finding": "12월 7일 규모 확장 자료의 manifest에 1,062개, 현 원본 경로와 SHA-256 전부 일치. replay의 1,071은 재생성 시 비교한 파일 수이지 청크가 아님. 이 기록들로 당시 색인 청크 수나 설정은 확인되지 않음.",
+      "measurement_commands": [
+        "python3 -c 'import json,hashlib; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); m=json.load(open(p/'\"'\"'manifest.json'\"'\"')); paths={v['\"'\"'path'\"'\"'] for v in m.values()}; f={x.relative_to(p).as_posix() for x in (p/'\"'\"'documents'\"'\"').rglob('\"'\"'*'\"'\"') if x.is_file()}; print(len(m),len(f),paths==f,sum(hashlib.sha256((p/v['\"'\"'path'\"'\"']).read_bytes()).hexdigest()==v['\"'\"'sha256'\"'\"'] for v in m.values()))'",
+        "python3 -c 'import json; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); s=json.load(open(p/'\"'\"'summary.json'\"'\"')); v=json.load(open(p/'\"'\"'validation.json'\"'\"')); print({k:s[k] for k in ('\"'\"'files'\"'\"','\"'\"'formats'\"'\"','\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'scan_pdf'\"'\"')},'\"'\"'validation'\"'\"', {k:v[k] for k in ('\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'failures'\"'\"')},'\"'\"'replay'\"'\"',json.load(open(p/'\"'\"'replay.json'\"'\"')))'",
+        "python3 -c 'import json; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); print('\"'\"'manifest fields'\"'\"',sorted({k for v in json.load(open(p/'\"'\"'manifest.json'\"'\"')).values() for k in v})); print('\"'\"'summary/replay keys'\"'\"',list(json.load(open(p/'\"'\"'summary.json'\"'\"'))),list(json.load(open(p/'\"'\"'replay.json'\"'\"'))))'"
+      ]
+    },
+    "historical_inbox_output": {
+      "source_paths": [
+        "/home/orca/inbox/dummynator/work/output/documents",
+        "/home/orca/inbox/dummynator/work/output/README.md",
+        "/home/orca/inbox/dummynator/work/output/checks/summary.md",
+        "/home/orca/inbox/dummynator/work/output/checks/result.json"
+      ],
+      "document_templates_n": 22,
+      "by_format": {
+        "docx": 2,
+        "html": 2,
+        "hwpx": 2,
+        "pptx": 1,
+        "xlsx": 15
+      },
+      "same_material_count_as_1062": false,
+      "historic_chunk_count": null,
+      "historic_chunk_size": null,
+      "historic_overlap": null,
+      "historic_chunking_method": null,
+      "finding": "12월 6일 결과물은 업무 양식 22종과 변환/검증 기록. 이 폴더의 문서·README·검사 기록에서 9만 청크/청킹 설정 근거를 찾지 못함; 오늘의 1,062개 확장 문서 자체와 다른 범위.",
+      "measurement_commands": [
+        "python3 -c 'from pathlib import Path; from collections import Counter; f=[p for p in Path('\"'\"'/home/orca/inbox/dummynator/work/output/documents'\"'\"').rglob('\"'\"'*'\"'\"') if p.is_file()]; print(len(f),dict(sorted(Counter(p.suffix.lstrip('\"'\"'.'\"'\"') for p in f).items())))'",
+        "grep -nE \"22종|documents/\" /home/orca/inbox/dummynator/work/output/README.md",
+        "grep -RinEI --include=\"*.md\" --include=\"*.py\" --include=\"*.json\" --exclude-dir=__pycache__ \"(청크|chunk|overlap|겹침|9만|90,000|90_000|90000|99236|99,236)\" /home/orca/inbox/dummynator/work/output"
+      ]
+    },
+    "historical_gold_graph": {
+      "source_path": "/home/orca/data/bootcamp-dummynator-scale/ontology/gold_graph.jsonl",
+      "record_source_paths": [
+        "/home/orca/data/bootcamp-dummynator-scale/summary.json",
+        "/home/orca/data/bootcamp-dummynator-scale/validation.json"
+      ],
+      "triples_n": 99236,
+      "distinct_subject_predicate_object_triples_n": 99236,
+      "summary_recorded_triples_n": 99236,
+      "validation_recorded_triples_n": 99236,
+      "schema_triples_recorded_n": 278,
+      "schema_triples_record_source": "/home/orca/data/bootcamp-dummynator-scale/ontology/schema.ttl",
+      "schema_count_note": "278은 summary.json·validation.json의 일치 기록값, TTL 독립 파싱 숫자는 아님.",
+      "distinct_subjects_n": 18453,
+      "distinct_iri_object_values_n": 17281,
+      "distinct_resource_endpoints_n": 18472,
+      "distinct_predicates_n": 65,
+      "iri_object_triples_n": 38787,
+      "literal_object_triples_n": 60449,
+      "definition": "IRI 목적어 트리플은 리소스 연결(rdf:type 등 포함), literal 목적어 트리플은 속성값. 99,236은 전체 RDF 주어·술어·목적어 행 수이며 청크 또는 노드 수가 아님.",
+      "measurement_commands": [
+        "wc -l /home/orca/data/bootcamp-dummynator-scale/ontology/gold_graph.jsonl",
+        "python3 -c 'import json; from collections import Counter; a=[json.loads(l) for l in open('\"'\"'/home/orca/data/bootcamp-dummynator-scale/ontology/gold_graph.jsonl'\"'\"')]; s={r['\"'\"'subject'\"'\"'] for r in a}; o={r['\"'\"'object'\"'\"']['\"'\"'value'\"'\"'] for r in a if r['\"'\"'object'\"'\"']['\"'\"'type'\"'\"']=='\"'\"'iri'\"'\"'}; print('\"'\"'rows'\"'\"',len(a),'\"'\"'unique triples'\"'\"',len({(r['\"'\"'subject'\"'\"'],r['\"'\"'predicate'\"'\"'],json.dumps(r['\"'\"'object'\"'\"'],sort_keys=True,ensure_ascii=False)) for r in a}),'\"'\"'subjects'\"'\"',len(s),'\"'\"'IRI objects'\"'\"',len(o),'\"'\"'resource nodes'\"'\"',len(s|o),'\"'\"'predicates'\"'\"',len({r['\"'\"'predicate'\"'\"'] for r in a}),'\"'\"'object types'\"'\"',dict(Counter(r['\"'\"'object'\"'\"']['\"'\"'type'\"'\"'] for r in a)))'",
+        "python3 -c 'import json; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); s=json.load(open(p/'\"'\"'summary.json'\"'\"')); v=json.load(open(p/'\"'\"'validation.json'\"'\"')); print({k:s[k] for k in ('\"'\"'files'\"'\"','\"'\"'formats'\"'\"','\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'scan_pdf'\"'\"')},'\"'\"'validation'\"'\"', {k:v[k] for k in ('\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'failures'\"'\"')},'\"'\"'replay'\"'\"',json.load(open(p/'\"'\"'replay.json'\"'\"')))'"
+      ],
+      "interpretation": "9만대의 실제 확인값은 99,236 RDF 트리플. 사용자의 기억과 수치 범위가 비슷한 유력 대조 후보이지만, 그 기억이 트리플을 뜻했는지는 확인되지 않음."
+    },
+    "additional_current_G1_G2": {
+      "source_paths": {
+        "G1": "/home/orca/work/qwen-exp/results/G1/chunks.jsonl",
+        "G2": "/home/orca/work/qwen-exp/results/G2/chunks.jsonl"
+      },
+      "implementation_source": "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/g_rag_common.py:379-397",
+      "chunks_n_by_arm": {
+        "G1": 1428,
+        "G2": 1428
+      },
+      "identical_chunk_files": true,
+      "chunk_size_characters": 1000,
+      "stride_characters": 800,
+      "fixed_overlap_characters": 200,
+      "finding": "별도 일반 RAG 실험은 동일 파싱 Markdown을 1,000문자 창·200문자 겹침으로 분할한 1,428개. R0의 line-cdc 1,724개나 예전의 미확인 9만 개와 섞지 않음.",
+      "measurement_commands": [
+        "wc -l /home/orca/work/qwen-exp/results/G1/chunks.jsonl /home/orca/work/qwen-exp/results/G2/chunks.jsonl",
+        "sha256sum /home/orca/work/qwen-exp/results/G1/chunks.jsonl /home/orca/work/qwen-exp/results/G2/chunks.jsonl",
+        "nl -ba /home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/g_rag_common.py | sed -n '379,397p'"
+      ]
+    },
+    "found": [
+      "오늘 1,724개 청크/976개 색인 문서/1,062개 원본 및 MinSync 0.7.10 line-cdc 설정, 문자와 KURE 토큰 길이 실측.",
+      "11월 29~30일 GitHub 준비 보고서는 TXT 2개 확인; 12월 6일 inbox는 22종 양식.",
+      "12월 7일 manifest의 1,062개 파일 경로와 SHA-256이 현재 원본과 100% 일치.",
+      "12월 7일 ontology/gold_graph.jsonl 99,236개의 고유 RDF 트리플(리소스 IRI 연결 38,787, literal 속성값 60,449)."
+    ],
+    "not_found": [
+      "부트캠프 파이널 준비 시점의 총 청크 약 9만 개에 대한 직접 기록.",
+      "그 과거 색인의 청크 크기, 겹침, 청킹 방식 및 1,062개 확장 자료를 동일 설정으로 색인했다는 증거.",
+      "사용자가 기억한 9만이 RDF 트리플을 실제로 가리켰는지에 대한 직접 증거."
+    ],
+    "conclusion": "오늘 1,724개는 기존 실제 MinSync 청크 행 수. 확인한 과거 기록에서 같은 단위의 9만 청크가 발견되지 않아 감소율·원인 비교를 단정할 수 없다. 99,236은 실제 RDF 트리플 수라서 9만대 기억의 대조 후보이며 청크 수로 발표하면 안 된다."
+  },
+  "discrepancies": [
+    {
+      "metric": "원본 문서 수",
+      "recorded": 1062,
+      "measured": 1062,
+      "status": "일치",
+      "source_paths": [
+        "/home/orca/data/bootcamp-dummynator-scale/summary.json",
+        "/home/orca/data/bootcamp-dummynator-scale/documents"
+      ]
+    },
+    {
+      "metric": "색인 문서 수",
+      "recorded": 976,
+      "measured": 976,
+      "status": "일치",
+      "source_paths": [
+        "/home/orca/work/qwen-prep/index/bootcamp1062.chunks.json",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance"
+      ]
+    },
+    {
+      "metric": "청크 수",
+      "recorded": 1724,
+      "measured": 1724,
+      "status": "일치",
+      "source_paths": [
+        "/home/orca/work/qwen-prep/index/bootcamp1062.chunks.json",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance"
+      ]
+    },
+    {
+      "metric": "지식 표 행 수",
+      "recorded_first_version": 2845,
+      "measured_experiment_version": 3831,
+      "difference": 986,
+      "status": "버전 차이",
+      "explanation": "v1 2,845행, R3/R3-tool/R5 사용 고정 v2 3,831행.",
+      "source_paths": [
+        "/home/orca/work/qwen-prep/kt-bootcamp/rows.jsonl",
+        "/home/orca/work/qwen-prep/kt-bootcamp-v2/rows.jsonl",
+        "/home/orca/work/qwen-exp/results/R3/kt.rows.jsonl",
+        "/home/orca/work/qwen-exp/results/R3/inputs.json",
+        "/home/orca/work/qwen-exp/results/ALL300/R3/config.freeze.json"
+      ]
+    },
+    {
+      "metric": "골든셋 문항",
+      "recorded": 300,
+      "measured": 300,
+      "status": "일치",
+      "source_paths": [
+        "/home/orca/data/bootcamp-dummynator-scale/validation.json",
+        "/home/orca/data/bootcamp-dummynator-scale/golden.jsonl",
+        "/home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl",
+        "/home/orca/data/bootcamp-dummynator-scale/golden-test.jsonl"
+      ]
+    },
+    {
+      "metric": "과거 9만 청크 기억",
+      "remembered_approx": 90000,
+      "verified_historical_chunks": null,
+      "measured_today_chunks": 1724,
+      "verified_historical_triples": 99236,
+      "status": "과거 청크 수 미확인",
+      "explanation": "99,236 RDF 트리플은 확인되지만 기억과 동일한 지표라는 증거 없음.",
+      "source_paths": [
+        "/home/orca/data/bootcamp-dummynator-scale/ontology/gold_graph.jsonl",
+        "/home/orca/data/bootcamp-dummynator-scale/summary.json",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/REPORT.md",
+        "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/LAPTOP-SETUP.md"
+      ]
+    }
+  ]
+}
