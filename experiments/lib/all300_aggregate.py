@@ -309,14 +309,15 @@ def main():
     if cost:
         lines += ['\n## 칸별 신규 호출 실측 비용 및 잔여 예상',
         f'집계 시각 {cost["as_of_kst"]}; 15:03 이후 실제 provider 응답의 중복 제거된 report.py/audit.py 기준. 과거 S30/F100 재사용 제외 신규 문항 수를 분모로 비용을 계산합니다(진행 중 호출 비용 포함, 보수적). 미등록은 quota stop 이후 확인된 실제 호출 수이며 stop 전 미등록은 추가될 수 있습니다.',
-        '| 칸 | dev/test 실측 n | 신규 n | 입력/출력 토큰 | 실제 USD | USD/신규 문항 | 잔여 n | 잔여 추정 USD | LangSmith 미등록(최소 n) |',
-        '|---|---|---:|---|---:|---:|---:|---:|---:|']
+        '| 칸 | dev/test 실측 n | 신규 n | 호출 수 | 입력/출력 토큰 | 추정 USD | USD/신규 문항 | 잔여 n | 잔여 추정 USD | LangSmith 미등록(최소 n) |',
+        '|---|---|---:|---:|---|---:|---:|---:|---:|---:|']
         for arm,c in cost['by_arm'].items():
             u=c['usage'] or {}
             per=c['cost_per_new_question_usd']; rem=c['forecast_remaining_usd']
-            lines.append(f'| {arm} | {c["dev_n"]}/{c["test_n"]} | {c["new_n_excluding_prior"]} | {u.get("input_tokens",0):,}/{u.get("output_tokens",0):,} | {float(c["actual_expansion_cost_usd"]):.4f} | '+(f'{float(per):.5f}' if per is not None else '—')+f' | {c["remaining_n"]} | '+(f'{float(rem):.3f}' if rem is not None else '미확인')+f' | {c.get("langsmith_unregistered_after_quota_n",0)} |')
+            lines.append(f'| {arm} | {c["dev_n"]}/{c["test_n"]} | {c["new_n_excluding_prior"]} | {u.get("calls",0):,} | {u.get("input_tokens",0):,}/{u.get("output_tokens",0):,} | {float(c["actual_expansion_cost_usd"]):.4f} | '+(f'{float(per):.5f}' if per is not None else '—')+f' | {c["remaining_n"]} | '+(f'{float(rem):.3f}' if rem is not None else '미확인')+f' | {c.get("langsmith_unregistered_after_quota_n",0)} |')
         lines.append('잔여 예상은 현재 문항당 비용을 동일하게 적용한 산술 추정입니다. R0-X/K 미실행 시 R0 대용 추정. R3-tool은 S30 연결 검증 범위로 종료. 실제 청구·키 잔액은 미확인.')
-        lines.append(f'보정된 전체 당일 비용: USD {float(cost["official_corrected_total"]["estimated_usd"]):.4f}. 기존 중첩 원장 중복 보정 전후: 15:23:00 USD 27.1290 → 15:23:47 USD 12.3793 (집계 시각 상이). [사용량 도구 변경](usage-tools-change.md).')
+        total=cost["official_corrected_total"]
+        lines.append(f'보정된 전체 당일: {total["calls"]:,} 호출, 입력 {total["input_tokens"]:,}/출력 {total["output_tokens"]:,} 토큰, 추정 USD {float(total["estimated_usd"]):.4f}. 기존 중첩 원장 중복 보정 전후: 15:23:00 USD 27.1290 → 15:23:47 USD 12.3793 (집계 시각 상이). [사용량 도구 변경](usage-tools-change.md).')
     obj['r3_pipeline_cost_list_price']={}
     for split in splits:
         p=O/'R3'/f'{split}.stats.json'

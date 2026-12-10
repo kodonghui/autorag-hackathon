@@ -1,0 +1,770 @@
+{
+  "as_of_kst": "2026-12-10T16:27:55+09:00",
+  "freeze": "2026-12-10T15:03:00+09:00",
+  "official_corrected_total": {
+    "calls": 25228,
+    "errors_or_interrupted": 163,
+    "missing_usage_calls": 219,
+    "missing_usage_success_calls": 56,
+    "input_tokens": 122156709,
+    "output_tokens": 3031435,
+    "cached_tokens_reported": 74858240,
+    "cache_not_reported_calls": 0,
+    "priced_calls": 25009,
+    "unpriced_calls": 0,
+    "estimated_usd": "30.57182801",
+    "estimated_usd_before_context_cache_adjustment": "54.50278993",
+    "notes": {
+      "토큰 모름": 219,
+      "캐시 할인 단가 미확인: 정가": 59,
+      "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 1837
+    }
+  },
+  "expansion_total_all_callers": {
+    "calls": 20491,
+    "errors_or_interrupted": 155,
+    "missing_usage_calls": 197,
+    "missing_usage_success_calls": 42,
+    "input_tokens": 105981327,
+    "output_tokens": 2225651,
+    "cached_tokens_reported": 66487936,
+    "cache_not_reported_calls": 0,
+    "priced_calls": 20294,
+    "unpriced_calls": 0,
+    "estimated_usd": "25.92281891",
+    "estimated_usd_before_context_cache_adjustment": "47.17528355",
+    "notes": {
+      "토큰 모름": 197,
+      "캐시 할인 단가 미확인: 정가": 59,
+      "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 1370
+    }
+  },
+  "by_arm": {
+    "R0": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 270,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "2.50370680",
+      "cost_per_new_question_usd": "0.009272988148148148148148148148",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-30",
+      "usage": {
+        "calls": 1984,
+        "errors_or_interrupted": 12,
+        "missing_usage_calls": 18,
+        "missing_usage_success_calls": 6,
+        "input_tokens": 10344775,
+        "output_tokens": 226850,
+        "cached_tokens_reported": 6846080,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1966,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.50370680",
+        "estimated_usd_before_context_cache_adjustment": "4.6944524",
+        "notes": {
+          "토큰 모름": 18,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 333
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 1437,
+      "all_day_usage": {
+        "calls": 2209,
+        "errors_or_interrupted": 12,
+        "missing_usage_calls": 18,
+        "missing_usage_success_calls": 6,
+        "input_tokens": 11661262,
+        "output_tokens": 251929,
+        "cached_tokens_reported": 7775616,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2191,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.79280528",
+        "estimated_usd_before_context_cache_adjustment": "5.2810024",
+        "notes": {
+          "토큰 모름": 18,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 416
+        }
+      }
+    },
+    "R1": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 271,
+      "prior_overlap_n": 29,
+      "actual_expansion_cost_usd": "3.39705682",
+      "cost_per_new_question_usd": "0.01253526501845018450184501845",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-29",
+      "usage": {
+        "calls": 2808,
+        "errors_or_interrupted": 7,
+        "missing_usage_calls": 7,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 18610470,
+        "output_tokens": 284497,
+        "cached_tokens_reported": 14741760,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2801,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.39705682",
+        "estimated_usd_before_context_cache_adjustment": "8.11442002",
+        "notes": {
+          "토큰 모름": 7,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 418
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 2097,
+      "all_day_usage": {
+        "calls": 3297,
+        "errors_or_interrupted": 7,
+        "missing_usage_calls": 7,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 21516317,
+        "output_tokens": 316323,
+        "cached_tokens_reported": 16550144,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 3290,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.81594541",
+        "estimated_usd_before_context_cache_adjustment": "9.11199149",
+        "notes": {
+          "토큰 모름": 7,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 564
+        }
+      }
+    },
+    "R2": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 270,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "2.34732344",
+      "cost_per_new_question_usd": "0.008693790518518518518518518519",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-30",
+      "usage": {
+        "calls": 2132,
+        "errors_or_interrupted": 5,
+        "missing_usage_calls": 6,
+        "missing_usage_success_calls": 1,
+        "input_tokens": 9574872,
+        "output_tokens": 212885,
+        "cached_tokens_reported": 5408768,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2126,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.34732344",
+        "estimated_usd_before_context_cache_adjustment": "4.0781292",
+        "notes": {
+          "토큰 모름": 6,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 275
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 1938,
+      "all_day_usage": {
+        "calls": 2433,
+        "errors_or_interrupted": 6,
+        "missing_usage_calls": 7,
+        "missing_usage_success_calls": 1,
+        "input_tokens": 11814966,
+        "output_tokens": 239023,
+        "cached_tokens_reported": 6388736,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2426,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.73686288",
+        "estimated_usd_before_context_cache_adjustment": "4.7812584",
+        "notes": {
+          "토큰 모름": 7,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 376
+        }
+      }
+    },
+    "R2-reference": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 270,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "0.6793242",
+      "cost_per_new_question_usd": "0.002516015555555555555555555556",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-30",
+      "usage": {
+        "calls": 270,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 6793242,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 270,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.6793242",
+        "estimated_usd_before_context_cache_adjustment": "0.6793242",
+        "notes": {}
+      },
+      "langsmith_unregistered_after_quota_n": 270,
+      "all_day_usage": {
+        "calls": 270,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 6793242,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 270,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.6793242",
+        "estimated_usd_before_context_cache_adjustment": "0.6793242",
+        "notes": {}
+      }
+    },
+    "R3": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 270,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "0.63722096",
+      "cost_per_new_question_usd": "0.002360077629629629629629629630",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-30",
+      "usage": {
+        "calls": 540,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 927861,
+        "output_tokens": 45232,
+        "cached_tokens_reported": 9472,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 540,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.63722096",
+        "estimated_usd_before_context_cache_adjustment": "0.6402520",
+        "notes": {}
+      },
+      "langsmith_unregistered_after_quota_n": 418,
+      "all_day_usage": {
+        "calls": 842,
+        "errors_or_interrupted": 1,
+        "missing_usage_calls": 1,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 2711812,
+        "output_tokens": 76537,
+        "cached_tokens_reported": 1233152,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 841,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.04876616",
+        "estimated_usd_before_context_cache_adjustment": "1.4433748",
+        "notes": {
+          "토큰 모름": 1
+        }
+      }
+    },
+    "R3-tool": {
+      "dev_n": 30,
+      "test_n": 0,
+      "total_n": 30,
+      "new_n_excluding_prior": 0,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "0",
+      "cost_per_new_question_usd": null,
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0",
+      "usage": null,
+      "langsmith_unregistered_after_quota_n": 0,
+      "all_day_usage": {
+        "calls": 1,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 1,
+        "missing_usage_success_calls": 1,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 0,
+        "unpriced_calls": 0,
+        "estimated_usd": null,
+        "estimated_usd_before_context_cache_adjustment": null,
+        "notes": {
+          "토큰 모름": 1
+        }
+      },
+      "forecast_basis": "S30 only, coordinator scope decision"
+    },
+    "R4": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 270,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "2.39098136",
+      "cost_per_new_question_usd": "0.008855486518518518518518518519",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-30",
+      "usage": {
+        "calls": 2025,
+        "errors_or_interrupted": 18,
+        "missing_usage_calls": 28,
+        "missing_usage_success_calls": 10,
+        "input_tokens": 10569599,
+        "output_tokens": 226505,
+        "cached_tokens_reported": 7508992,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1997,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.39098136",
+        "estimated_usd_before_context_cache_adjustment": "4.7938588",
+        "notes": {
+          "토큰 모름": 28,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 324
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 1394,
+      "all_day_usage": {
+        "calls": 2268,
+        "errors_or_interrupted": 18,
+        "missing_usage_calls": 28,
+        "missing_usage_success_calls": 10,
+        "input_tokens": 12007496,
+        "output_tokens": 254147,
+        "cached_tokens_reported": 8585088,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2240,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.68618264",
+        "estimated_usd_before_context_cache_adjustment": "5.4334108",
+        "notes": {
+          "토큰 모름": 28,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 422
+        }
+      }
+    },
+    "R4-X": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 270,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "2.39698584",
+      "cost_per_new_question_usd": "0.008877725333333333333333333333",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-30",
+      "usage": {
+        "calls": 2084,
+        "errors_or_interrupted": 23,
+        "missing_usage_calls": 35,
+        "missing_usage_success_calls": 12,
+        "input_tokens": 10742990,
+        "output_tokens": 224830,
+        "cached_tokens_reported": 7763968,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2049,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.39698584",
+        "estimated_usd_before_context_cache_adjustment": "4.8814556",
+        "notes": {
+          "토큰 모름": 35
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 1631,
+      "all_day_usage": {
+        "calls": 2287,
+        "errors_or_interrupted": 26,
+        "missing_usage_calls": 38,
+        "missing_usage_success_calls": 12,
+        "input_tokens": 12108977,
+        "output_tokens": 248056,
+        "cached_tokens_reported": 8802688,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2249,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.64815184",
+        "estimated_usd_before_context_cache_adjustment": "5.4650120",
+        "notes": {
+          "토큰 모름": 38
+        }
+      }
+    },
+    "R4-K": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 270,
+      "prior_overlap_n": 30,
+      "actual_expansion_cost_usd": "3.15211664",
+      "cost_per_new_question_usd": "0.01167450607407407407407407407",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-29",
+      "usage": {
+        "calls": 2310,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 41,
+        "missing_usage_success_calls": 11,
+        "input_tokens": 14776265,
+        "output_tokens": 342068,
+        "cached_tokens_reported": 11079168,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2269,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.15211664",
+        "estimated_usd_before_context_cache_adjustment": "6.6974504",
+        "notes": {
+          "토큰 모름": 41
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 1718,
+      "all_day_usage": {
+        "calls": 2509,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 41,
+        "missing_usage_success_calls": 11,
+        "input_tokens": 16383367,
+        "output_tokens": 372050,
+        "cached_tokens_reported": 12344832,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2468,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.43791616",
+        "estimated_usd_before_context_cache_adjustment": "7.3882624",
+        "notes": {
+          "토큰 모름": 41
+        }
+      }
+    },
+    "R5": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 300,
+      "prior_overlap_n": 0,
+      "actual_expansion_cost_usd": "3.63622422",
+      "cost_per_new_question_usd": "0.0121207474",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-10",
+      "usage": {
+        "calls": 3218,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 32,
+        "missing_usage_success_calls": 2,
+        "input_tokens": 14216379,
+        "output_tokens": 316070,
+        "cached_tokens_reported": 8459008,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 3186,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.63622422",
+        "estimated_usd_before_context_cache_adjustment": "6.34310678",
+        "notes": {
+          "토큰 모름": 32
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 2893,
+      "all_day_usage": {
+        "calls": 3218,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 32,
+        "missing_usage_success_calls": 2,
+        "input_tokens": 14216379,
+        "output_tokens": 316070,
+        "cached_tokens_reported": 8459008,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 3186,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.63622422",
+        "estimated_usd_before_context_cache_adjustment": "6.34310678",
+        "notes": {
+          "토큰 모름": 32
+        }
+      }
+    },
+    "R0-X": {
+      "dev_n": 21,
+      "test_n": 0,
+      "total_n": 21,
+      "new_n_excluding_prior": 21,
+      "prior_overlap_n": 0,
+      "actual_expansion_cost_usd": "0.19544872",
+      "cost_per_new_question_usd": "0.009307081904761904761904761905",
+      "remaining_n": 279,
+      "forecast_remaining_usd": "2.596675851428571428571428571",
+      "usage": {
+        "calls": 156,
+        "errors_or_interrupted": 4,
+        "missing_usage_calls": 4,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1142341,
+        "output_tokens": 18535,
+        "cached_tokens_reported": 909824,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 152,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.19544872",
+        "estimated_usd_before_context_cache_adjustment": "0.4865924",
+        "notes": {
+          "토큰 모름": 4,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 156,
+      "all_day_usage": {
+        "calls": 156,
+        "errors_or_interrupted": 4,
+        "missing_usage_calls": 4,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1142341,
+        "output_tokens": 18535,
+        "cached_tokens_reported": 909824,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 152,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.19544872",
+        "estimated_usd_before_context_cache_adjustment": "0.4865924",
+        "notes": {
+          "토큰 모름": 4,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+        }
+      }
+    },
+    "R0-K": {
+      "dev_n": 66,
+      "test_n": 0,
+      "total_n": 66,
+      "new_n_excluding_prior": 66,
+      "prior_overlap_n": 0,
+      "actual_expansion_cost_usd": "0.61414352",
+      "cost_per_new_question_usd": "0.009305204848484848484848484848",
+      "remaining_n": 234,
+      "forecast_remaining_usd": "2.177417934545454545454545454",
+      "usage": {
+        "calls": 457,
+        "errors_or_interrupted": 10,
+        "missing_usage_calls": 10,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 3127598,
+        "output_tokens": 56801,
+        "cached_tokens_reported": 2274304,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 447,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.61414352",
+        "estimated_usd_before_context_cache_adjustment": "1.3419208",
+        "notes": {
+          "토큰 모름": 10,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 457,
+      "all_day_usage": {
+        "calls": 457,
+        "errors_or_interrupted": 10,
+        "missing_usage_calls": 10,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 3127598,
+        "output_tokens": 56801,
+        "cached_tokens_reported": 2274304,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 447,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.61414352",
+        "estimated_usd_before_context_cache_adjustment": "1.3419208",
+        "notes": {
+          "토큰 모름": 10,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+        }
+      }
+    },
+    "G1": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 200,
+      "prior_overlap_n": 100,
+      "actual_expansion_cost_usd": "0.37259367",
+      "cost_per_new_question_usd": "0.00186296835",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-11",
+      "usage": {
+        "calls": 420,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 573647,
+        "output_tokens": 19986,
+        "cached_tokens_reported": 28544,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 420,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.37259367",
+        "estimated_usd_before_context_cache_adjustment": "0.38172775",
+        "notes": {}
+      },
+      "langsmith_unregistered_after_quota_n": 0,
+      "all_day_usage": {
+        "calls": 774,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1588648,
+        "output_tokens": 27346,
+        "cached_tokens_reported": 35712,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 774,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.60473310",
+        "estimated_usd_before_context_cache_adjustment": "0.61616094",
+        "notes": {
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 14
+        }
+      }
+    },
+    "G2": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 200,
+      "prior_overlap_n": 100,
+      "actual_expansion_cost_usd": "0.36658360",
+      "cost_per_new_question_usd": "0.001832918",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-9",
+      "usage": {
+        "calls": 400,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 516831,
+        "output_tokens": 23010,
+        "cached_tokens_reported": 19200,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 400,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.36658360",
+        "estimated_usd_before_context_cache_adjustment": "0.3727276",
+        "notes": {}
+      },
+      "langsmith_unregistered_after_quota_n": 0,
+      "all_day_usage": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 797232,
+        "output_tokens": 34649,
+        "cached_tokens_reported": 24064,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.56019672",
+        "estimated_usd_before_context_cache_adjustment": "0.5678972",
+        "notes": {
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+        }
+      }
+    },
+    "G2-K": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 200,
+      "prior_overlap_n": 100,
+      "actual_expansion_cost_usd": "0.27670664",
+      "cost_per_new_question_usd": "0.0013835332",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-10",
+      "usage": {
+        "calls": 400,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 418124,
+        "output_tokens": 15569,
+        "cached_tokens_reported": 96768,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 400,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.27670664",
+        "estimated_usd_before_context_cache_adjustment": "0.3076724",
+        "notes": {}
+      },
+      "langsmith_unregistered_after_quota_n": 0,
+      "all_day_usage": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 648261,
+        "output_tokens": 25393,
+        "cached_tokens_reported": 115840,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.43902120",
+        "estimated_usd_before_context_cache_adjustment": "0.4760900",
+        "notes": {
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 18
+        }
+      }
+    },
+    "R3-Q4": {
+      "dev_n": 100,
+      "test_n": 200,
+      "total_n": 300,
+      "new_n_excluding_prior": 300,
+      "prior_overlap_n": 0,
+      "actual_expansion_cost_usd": "2.1493340",
+      "cost_per_new_question_usd": "0.007164446666666666666666666667",
+      "remaining_n": 0,
+      "forecast_remaining_usd": "0E-30",
+      "usage": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1085593,
+        "output_tokens": 94961,
+        "cached_tokens_reported": 73984,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.1493340",
+        "estimated_usd_before_context_cache_adjustment": "2.1493340",
+        "notes": {
+          "캐시 할인 단가 미확인: 정가": 59
+        }
+      },
+      "langsmith_unregistered_after_quota_n": 600,
+      "all_day_usage": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1085593,
+        "output_tokens": 94961,
+        "cached_tokens_reported": 73984,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.1493340",
+        "estimated_usd_before_context_cache_adjustment": "2.1493340",
+        "notes": {
+          "캐시 할인 단가 미확인: 정가": 59
+        }
+      }
+    }
+  },
+  "warnings": [],
+  "dedup": {
+    "provider response ID": 18026
+  },
+  "forecast_sum_known_usd": "4.774093785974025974025974025"
+}

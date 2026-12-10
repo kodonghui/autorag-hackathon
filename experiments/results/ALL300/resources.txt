@@ -3,3 +3,11 @@ Mem:              94          34           0           0          59          59
 Swap:             31           0          31
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/vda1       225G  190G   36G  85% /
+
+## 16:29 KST 집계 직전
+2026-12-10T16:28:52+09:00
+               total        used        free      shared  buff/cache   available
+Mem:              94          27          30           0          38          67
+Swap:             31           0          31
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       225G  192G   33G  86% /
