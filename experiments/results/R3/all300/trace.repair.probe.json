@@ -1,0 +1,8 @@
+{
+  "at_kst": "2026-12-10T15:16:03.892035+09:00",
+  "split": "dev",
+  "cache_id": "dc6c6540ad13982c0f2bfea18304adca3f208c8e7d160a47ff4419cea3759004",
+  "http_status": 429,
+  "ok": false,
+  "diagnostic": "{\"error\":\"Too many requests: tenant exceeded usage limits: Monthly unique traces usage limit exceeded\"}\n"
+}

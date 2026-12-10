@@ -1,0 +1,159 @@
+{
+  "arm": "R3",
+  "split": "dev",
+  "n": 100,
+  "target_n": 100,
+  "n_with_evidence": 85,
+  "correct": 69,
+  "correct_rate": 0.69,
+  "wilson95": [
+    0.5937394428051057,
+    0.7722030278762395
+  ],
+  "hit_all": 42,
+  "hit_all_wilson95": [
+    0.39040835201271396,
+    0.5983356419145103
+  ],
+  "hit_any": 76,
+  "hit_any_wilson95": [
+    0.8108648139957895,
+    0.9432875928801936
+  ],
+  "paired_accuracy": {
+    "R0": {
+      "paired_n": 100,
+      "R3_correct_baseline_not": 17,
+      "baseline_correct_R3_not": 5,
+      "R3_correct": 69,
+      "baseline_correct": 57,
+      "delta_pp": 12.0,
+      "p_exact": 0.01690053939819336,
+      "method": "paired exact two-sided McNemar, unadjusted"
+    },
+    "G2": {
+      "paired_n": 100,
+      "R3_correct_baseline_not": 10,
+      "baseline_correct_R3_not": 7,
+      "R3_correct": 69,
+      "baseline_correct": 66,
+      "delta_pp": 3.0,
+      "p_exact": 0.629058837890625,
+      "method": "paired exact two-sided McNemar, unadjusted"
+    }
+  },
+  "cost_new_calls": {
+    "actual_calls": 140,
+    "unknown_price_or_usage_calls": 0,
+    "known_list_usd": 0.1547624,
+    "known_list_usd_per_question": 0.001547624,
+    "by_model": {
+      "qwen3.7-plus": {
+        "actual_calls": 70,
+        "unknown_price_or_usage_calls": 0,
+        "known_list_usd": 0.0959704
+      },
+      "qwen3.8-max": {
+        "actual_calls": 70,
+        "unknown_price_or_usage_calls": 0,
+        "known_list_usd": 0.058792
+      }
+    }
+  },
+  "cost_with_seed_S30": {
+    "actual_calls": 200,
+    "unknown_price_or_usage_calls": 0,
+    "known_list_usd": 0.224624,
+    "known_list_usd_per_question": 0.00224624,
+    "by_model": {
+      "qwen3.7-plus": {
+        "actual_calls": 100,
+        "unknown_price_or_usage_calls": 0,
+        "known_list_usd": 0.140564
+      },
+      "qwen3.8-max": {
+        "actual_calls": 100,
+        "unknown_price_or_usage_calls": 0,
+        "known_list_usd": 0.08406
+      }
+    }
+  },
+  "R3_generator_only_cost": {
+    "actual_calls": 100,
+    "unknown_price_or_usage_calls": 0,
+    "known_list_usd": 0.140564,
+    "known_list_usd_per_question": 0.00140564,
+    "by_model": {
+      "qwen3.7-plus": {
+        "actual_calls": 100,
+        "unknown_price_or_usage_calls": 0,
+        "known_list_usd": 0.140564
+      }
+    }
+  },
+  "R3_judge_evaluation_cost": {
+    "actual_calls": 100,
+    "unknown_price_or_usage_calls": 0,
+    "known_list_usd": 0.08406,
+    "known_list_usd_per_question": 0.0008406,
+    "by_model": {
+      "qwen3.8-max": {
+        "actual_calls": 100,
+        "unknown_price_or_usage_calls": 0,
+        "known_list_usd": 0.08406
+      }
+    }
+  },
+  "R0_agent_only_reused_cost": {
+    "actual_calls": 732,
+    "unknown_price_or_usage_calls": 2,
+    "known_list_usd": 2.3635172,
+    "known_list_usd_per_question": 0.023635172,
+    "by_model": {
+      "qwen3.7-plus": {
+        "actual_calls": 732,
+        "unknown_price_or_usage_calls": 2,
+        "known_list_usd": 2.3635172
+      }
+    }
+  },
+  "full_R0_agent_plus_R3_eval_cost": {
+    "actual_calls": 932,
+    "unknown_price_or_usage_calls": 2,
+    "known_list_usd": 2.5881412,
+    "known_list_usd_per_question": 0.025881412,
+    "by_model": {
+      "qwen3.7-plus": {
+        "actual_calls": 832,
+        "unknown_price_or_usage_calls": 2,
+        "known_list_usd": 2.5040812
+      },
+      "qwen3.8-max": {
+        "actual_calls": 100,
+        "unknown_price_or_usage_calls": 0,
+        "known_list_usd": 0.08406
+      }
+    }
+  },
+  "full_R0_agent_plus_R3_generation_cost": {
+    "actual_calls": 832,
+    "unknown_price_or_usage_calls": 2,
+    "known_list_usd": 2.5040812,
+    "known_list_usd_per_question": 0.025040812,
+    "by_model": {
+      "qwen3.7-plus": {
+        "actual_calls": 832,
+        "unknown_price_or_usage_calls": 2,
+        "known_list_usd": 2.5040812
+      }
+    }
+  },
+  "price_source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+  "price_checked_at_kst": "2026-12-10T14:15:25+09:00",
+  "price_sha256": "0c2590d3f739029d102b4b5fa2d2fdfddc5f97f4354a228f40b6d11d0dd3de70",
+  "cost_policy": "Observed token list-price estimate, before context-cache discounts; unknown usage excluded, actual invoice unverified.",
+  "source_sha256": {
+    "/home/orca/work/qwen-exp/results/ALL300/R0/dev.agent.judged.jsonl": "ff3c2f18604c01b4a7e1f87d56b7941d2f8a84c9ed489e3eb406c4922ad2e5b9",
+    "/home/orca/work/qwen-exp/results/ALL300/G2/dev.judged.jsonl": "7b6b15a57b412089bcefbbef2c427ab76ca78597c5d5d2c2cc0fef808af516a4"
+  }
+}

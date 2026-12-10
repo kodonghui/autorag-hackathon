@@ -1,0 +1,11 @@
+{
+  "snapshot_at_kst": "2026-12-10T15:13:24+09:00",
+  "known_usage_estimated_usd": "13.50628056",
+  "list_price_before_context_cache_adjustment_usd": "19.54439896",
+  "missing_usage_calls": 33,
+  "alert_usd": 50,
+  "guard_usd": 60,
+  "source": "/home/orca/work/qwen-usage/report.py",
+  "stop_file": "/home/orca/work/qwen-exp/agent-budget-stop.json",
+  "stop_file_exists": false
+}

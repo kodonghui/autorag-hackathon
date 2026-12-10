@@ -1,0 +1,9 @@
+{
+  "confirmed_at_kst": "2026-12-10T15:16:03.892035+09:00",
+  "http_status": 429,
+  "reason": "Monthly unique traces usage limit exceeded",
+  "coordinator_decision": "15:16 이후 LangSmith 전송 재시도 금지, 평가 계속, 로컬 마스킹 trace 기록, 월간 한도 미등록 건수 보고",
+  "dev": "POST attempted, failed 429 when quota reached; no retry",
+  "test": "LANGSMITH_API_KEY unset only in evaluator process; no remote POST; per-call local metadata and usage recorded",
+  "local_trace_file": "/home/orca/work/qwen-exp/results/ALL300/R3/trace.calls.jsonl"
+}

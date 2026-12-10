@@ -1,0 +1,36 @@
+{
+  "questions": 100,
+  "with_evidence": 85,
+  "all_found": 42,
+  "any_found": 76,
+  "evidence_recall": 0.615,
+  "ms_median": 8.157587522873655,
+  "errors": 0,
+  "by_type": {
+    "relation": {
+      "n": 20,
+      "all": 3,
+      "any": 19
+    },
+    "fact": {
+      "n": 40,
+      "all": 32,
+      "any": 32
+    },
+    "trap": {
+      "n": 10,
+      "all": 2,
+      "any": 10
+    },
+    "summary": {
+      "n": 10,
+      "all": 0,
+      "any": 10
+    },
+    "confidential": {
+      "n": 5,
+      "all": 5,
+      "any": 5
+    }
+  }
+}

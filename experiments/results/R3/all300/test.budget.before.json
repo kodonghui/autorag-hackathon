@@ -1,0 +1,9 @@
+{
+  "at_kst": "2026-12-10T15:24:23.348+09:00",
+  "cost_limit_usd": null,
+  "stop_only_on": "Qwen allocation quota / payment / key exhaustion",
+  "decision": "2026-12-10 15:19 KST owner decision, all cost thresholds removed",
+  "quota_stop_file": "/home/orca/work/qwen-exp/agent-budget-stop.json",
+  "quota_stop_file_exists": false,
+  "frozen_scientific_config_unchanged": true
+}

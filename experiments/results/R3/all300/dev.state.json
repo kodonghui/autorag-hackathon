@@ -1,0 +1,163 @@
+{
+  "split": "dev",
+  "expected_n": 100,
+  "completed_n": 100,
+  "R0_available_n": 100,
+  "missing_R0_n": 0,
+  "status": "complete",
+  "start_kst": "2026-12-10T15:13:24.596+09:00",
+  "updated_kst": "2026-12-10T15:18:32.947+09:00",
+  "generation_errors": 0,
+  "judge_errors": 0,
+  "failed_questions": 0,
+  "R0_input_errors": 3,
+  "retried_questions": 0,
+  "reused_S30_questions": 29,
+  "evidence_modes": {
+    "parsed_full": 500
+  },
+  "answer_path_median_ms": 31352.639491014415,
+  "incremental_latency_median_ms": 3007.172937504947,
+  "logical_response_tokens": {
+    "qwen3.7-plus": {
+      "prompt_tokens": 319486,
+      "completion_tokens": 7981,
+      "total_tokens": 327467
+    },
+    "qwen3.8-max": {
+      "prompt_tokens": 28683,
+      "completion_tokens": 4449,
+      "total_tokens": 33132
+    }
+  },
+  "concurrency_waves": [
+    {
+      "at_kst": "2026-12-10T15:13:34.713+09:00",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:13:42.614+09:00",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:13:50.430+09:00",
+      "attempted": 19,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:13:57.628+09:00",
+      "attempted": 7,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:03.993+09:00",
+      "attempted": 3,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:12.038+09:00",
+      "attempted": 2,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:15.175+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:33.140+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:37.503+09:00",
+      "attempted": 2,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:15:02.206+09:00",
+      "attempted": 2,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:15:15.575+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:17:00.405+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:17:44.023+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:18:10.402+09:00",
+      "attempted": 5,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:18:26.092+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:18:32.610+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    }
+  ]
+}

@@ -1,0 +1,377 @@
+{
+  "arm": "R3",
+  "split": "dev",
+  "sample_n": 100,
+  "measured_n": 100,
+  "status": "complete",
+  "checks": {
+    "fixed_split_ids_in_order": true,
+    "R0_final_inputs_unchanged": true,
+    "graph_and_rrf_recomputed": true,
+    "gold_hit_and_need_recomputed": true,
+    "source_evidence_hashes_match": true,
+    "GEN_v1_cache_and_response_match": true,
+    "JUDGE_v1_cache_and_verdict_match": true,
+    "failed_answers_not_credited": true,
+    "unchanged_R0_answer": true,
+    "single_retry_max": true,
+    "state_and_counts_match": true,
+    "summaries_match_raw": true,
+    "new_call_ledger_matches_phase_usage": true,
+    "completed_Qwen_responses_cached": true,
+    "all_actual_calls_local_trace_recorded": true,
+    "representative_trace_readback": true,
+    "no_keys_in_outputs_or_caches": true
+  },
+  "artifact_checks_passed": true,
+  "metrics": {
+    "hit_all": 42,
+    "hit_any": 76,
+    "with_evidence": 85,
+    "correct": 69,
+    "partial": 23,
+    "wrong": 8,
+    "judge_errors": 0,
+    "graph_retrieval_ms_median": 8.157587522873655,
+    "composed_answer_ms_median": 31352.639491014415,
+    "incremental_ms_median": 3007.172937504947,
+    "R0_input_errors": 3,
+    "failed_questions": 0,
+    "retried_questions": 0
+  },
+  "usage": {
+    "logical_response_tokens": {
+      "qwen3.7-plus": {
+        "prompt_tokens": 319486,
+        "completion_tokens": 7981,
+        "total_tokens": 327467
+      },
+      "qwen3.8-max": {
+        "prompt_tokens": 28683,
+        "completion_tokens": 4449,
+        "total_tokens": 33132
+      }
+    },
+    "new_actual_usage": {
+      "qwen3.7-plus": {
+        "calls": 70,
+        "cached_hits": 1,
+        "prompt_tokens": 217790,
+        "completion_tokens": 5534,
+        "total_tokens": 223324
+      },
+      "qwen3.8-max": {
+        "calls": 70,
+        "cached_hits": 1,
+        "prompt_tokens": 20066,
+        "completion_tokens": 3110,
+        "total_tokens": 23176
+      }
+    },
+    "reused_S30_questions": 29,
+    "new_call_errors": 0,
+    "missing_usage_calls": 0
+  },
+  "proxy": {
+    "rows": 140,
+    "outcomes": {
+      "success": 140
+    },
+    "by_model": {
+      "qwen3.7-plus": {
+        "calls": 70,
+        "prompt_tokens": 217790,
+        "completion_tokens": 5534,
+        "missing_usage": 0
+      },
+      "qwen3.8-max": {
+        "calls": 70,
+        "prompt_tokens": 20066,
+        "completion_tokens": 3110,
+        "missing_usage": 0
+      }
+    },
+    "matches_local_known_counts_and_tokens": true
+  },
+  "tracing": {
+    "actual_calls": 140,
+    "local_masked_trace_records": 140,
+    "remote_post_mode": "attempted",
+    "remote_post_attempts": 140,
+    "trace_posts_succeeded": 0,
+    "LangSmith_unregistered": 140,
+    "representative_runs_read_back": 0,
+    "representative_runs_matching": 0,
+    "every_real_call_recorded_locally": true,
+    "every_trace_succeeded": false,
+    "readback_skipped_reason": "no registered trace for this split; monthly trace limit"
+  },
+  "secret_scan": {
+    "both_keys_present_for_check": true,
+    "files_checked": 310,
+    "files_with_key": 0
+  },
+  "R0_inputs_sha256": {
+    "/home/orca/work/qwen-exp/results/ALL300/R0/dev.agent.jsonl": "95eb5e4cb3230ece0e6fff75a9b879761eaca8c2609757521c9593af8ca19b71"
+  },
+  "raw_sha256": {
+    "generated": "86cd2f81da02f474ffac7bebdd02af83013a01c72e8d5e9ea5a7a7538c0d0f94",
+    "judged": "7f0d7229ff77ca14367aee6a627afa93ffd3a32dbafa0cd68558535ffc1e368c",
+    "retrieval": "5586aa0a7a3ae9e0b80a6f402b7f64d64102c8e028c0d0196e537c506011e280",
+    "graph": "c028b9a8e856d97105e6edb44045f63e1f73c7aaf5e6ae91387142c8f7126d0d",
+    "progress": "6ad1e1c3aa0136e1407bbd23139e8f6b5a2acf1d4a69933a23ae82d0b43bdb7a"
+  },
+  "agent_answer_reuse": {
+    "n": 100,
+    "retrieval": {
+      "questions": 100,
+      "with_evidence": 85,
+      "all_found": 42,
+      "any_found": 76,
+      "evidence_recall": 0.615,
+      "ms_median": 27557.69872950809,
+      "errors": 3,
+      "by_type": {
+        "relation": {
+          "n": 20,
+          "all": 3,
+          "any": 19
+        },
+        "fact": {
+          "n": 40,
+          "all": 32,
+          "any": 32
+        },
+        "trap": {
+          "n": 10,
+          "all": 2,
+          "any": 10
+        },
+        "summary": {
+          "n": 10,
+          "all": 0,
+          "any": 10
+        },
+        "confidential": {
+          "n": 5,
+          "all": 5,
+          "any": 5
+        }
+      }
+    },
+    "judgement": {
+      "n": 100,
+      "correct": 57,
+      "partial": 28,
+      "wrong": 12,
+      "errors": 3,
+      "accuracy": 0.57,
+      "by_type": {
+        "relation": {
+          "n": 20,
+          "correct": 10,
+          "partial": 10,
+          "wrong": 0,
+          "errors": 0
+        },
+        "unanswerable": {
+          "n": 15,
+          "correct": 11,
+          "partial": 0,
+          "wrong": 1,
+          "errors": 3
+        },
+        "fact": {
+          "n": 40,
+          "correct": 30,
+          "partial": 8,
+          "wrong": 2,
+          "errors": 0
+        },
+        "trap": {
+          "n": 10,
+          "correct": 6,
+          "partial": 4,
+          "wrong": 0,
+          "errors": 0
+        },
+        "summary": {
+          "n": 10,
+          "correct": 0,
+          "partial": 6,
+          "wrong": 4,
+          "errors": 0
+        },
+        "confidential": {
+          "n": 5,
+          "correct": 0,
+          "partial": 0,
+          "wrong": 5,
+          "errors": 0
+        }
+      }
+    },
+    "R0_judged_input_files": [
+      "/home/orca/work/qwen-exp/results/ALL300/R0/dev.agent.judged.jsonl"
+    ]
+  },
+  "resources_before": "2026-12-10T15:13:24.563+09:00\n               total        used        free      shared  buff/cache   available\nMem:              94          47           7           0          39          46\nSwap:             31           0          31\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/vda1       225G  192G   33G  86% /\n",
+  "timing": {
+    "phase": "dev.genjudge",
+    "start_kst": "2026-12-10T15:13:24.596+09:00",
+    "end_kst": "2026-12-10T15:18:32.877+09:00",
+    "wall_seconds": 308.281119,
+    "usage": {
+      "qwen3.7-plus": {
+        "calls": 70,
+        "cached_hits": 1,
+        "prompt_tokens": 217790,
+        "completion_tokens": 5534,
+        "total_tokens": 223324
+      },
+      "qwen3.8-max": {
+        "calls": 70,
+        "cached_hits": 1,
+        "prompt_tokens": 20066,
+        "completion_tokens": 3110,
+        "total_tokens": 23176
+      }
+    },
+    "tracing": {
+      "succeeded": 0,
+      "failed": 140,
+      "skipped": 0
+    }
+  },
+  "reason": "complete",
+  "concurrency": [
+    {
+      "at_kst": "2026-12-10T15:13:34.713+09:00",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:13:42.614+09:00",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:13:50.430+09:00",
+      "attempted": 19,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:13:57.628+09:00",
+      "attempted": 7,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:03.993+09:00",
+      "attempted": 3,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:12.038+09:00",
+      "attempted": 2,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:15.175+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:33.140+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:14:37.503+09:00",
+      "attempted": 2,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:15:02.206+09:00",
+      "attempted": 2,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:15:15.575+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:17:00.405+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:17:44.023+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:18:10.402+09:00",
+      "attempted": 5,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:18:26.092+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "at_kst": "2026-12-10T15:18:32.610+09:00",
+      "attempted": 1,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    }
+  ]
+}

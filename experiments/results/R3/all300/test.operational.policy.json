@@ -1,0 +1,15 @@
+{
+  "applied_at_kst": "2026-12-10T15:24:23.331+09:00",
+  "decision_15_19": "no USD limits; stop on Qwen allocation/payment errors",
+  "R0_failure_policy": "err rows contribute no Agent documents; keep the err, graph expansion unchanged",
+  "dev_compatibility": "R0 dev error rows all had zero documents",
+  "deadline_policy": "16:30 snapshot only; continue until completed or provider quota stop",
+  "LangSmith": "local-only after monthly trace limit",
+  "runner_config": "original frozen scientific runner unchanged",
+  "common_client_operational_update": {
+    "commit": "d3fb9a775b5b32c814d6c709707e6d88cf9a0ae8",
+    "frozen_sha256": "7828af195b2c863e8c039729e42e425d291d3b85a200f34c55e1381ce59c08b6",
+    "test_sha256": "c6d5852e332f2b637cb2cb5bda016be84766db8168905cb5ae6fe3dfc20da9a2",
+    "change": "environment upstream and Qwen exhaustion stop only"
+  }
+}
