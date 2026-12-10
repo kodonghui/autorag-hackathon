@@ -15,13 +15,13 @@
 | Step 8 정책·읽기 모델·컨텍스트 맵 | 완료 | [DEC-027](../decisions.md) |
 | Step 9 컨텍스트 표 (체크포인트 9) | 통과 12/10 16:00 | [DEC-028](../decisions.md) |
 | **03 DDD** | **완료** | [DEC-028](../decisions.md) |
-| 예외: LangSmith 추적 행(1절 외부 시스템 표, 5절 의존 표, 보드 CTX-006 카드) | 닫힘 12/10 16:10. 15:24 추적 변경에 맞춰 고침(아래 변경 기록) | [DEC-028](../decisions.md) |
+| 예외: LangSmith 추적 행(1절 외부 시스템 표, 5절 의존 표, 보드 CTX-006 카드) | 닫힘 12/10 16:01. 15:24 추적 변경에 맞춰 고침(아래 변경 기록) | [DEC-028](../decisions.md) |
 
 ## 변경 기록
 
 | 시각 | 바뀐 것 | 변경 전 | 변경 후 | 출처 |
 | --- | --- | --- | --- | --- |
-| 2026-12-10 16:10 KST | 1절 외부 시스템 표, 5절 의존 표, 보드 [Step 9 컨텍스트 표](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019407728) CTX-006 카드의 외부 시스템 스티커 | LangSmith가 그래프·Qwen 호출 추적(필수, DEC-014) | 기본 추적은 사용량 기록 장치 로그(`report.py`, 호출별 토큰·시간·모델·trace ID). LangSmith는 선택, 기본 꺼짐 | 동희님 15:24 결정(REQ-032·POL-DEV-06·SPEC-14 변경 기록, 1bd6801). [DEC-028](../decisions.md) 예외 해소. 컨텍스트 경계·이벤트·커맨드는 바뀌지 않음 |
+| 2026-12-10 16:01 KST | 1절 외부 시스템 표, 5절 의존 표, 보드 [Step 9 컨텍스트 표](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019407728) CTX-006 카드의 외부 시스템 스티커 | LangSmith가 그래프·Qwen 호출 추적(필수, DEC-014) | 기본 추적은 사용량 기록 장치 로그(`report.py`, 호출별 토큰·시간·모델·trace ID). LangSmith는 선택, 기본 꺼짐 | 동희님 15:24 결정(REQ-032·POL-DEV-06·SPEC-14 변경 기록, 1bd6801). [DEC-028](../decisions.md) 예외 해소. 컨텍스트 경계·이벤트·커맨드는 바뀌지 않음 |
 
 진행 방식: 한 번에 초안(1~9단계), 체크포인트는 9단계 뒤 한 번. 컨텍스트 ID는 서비스 기획서 V3 9절의 CTX-00x를 그대로 씀. CTX·TERM ID는 체크포인트 9 통과로 확정됨([DEC-028](../decisions.md)). 이 저장소 순서로는 새 03 DDD임([단계 순서](../ORDER.md)). 새 01·02 확정(12/10 13:31, [DEC-001](../decisions.md))을 반영함.
 
