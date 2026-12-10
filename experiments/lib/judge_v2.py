@@ -1,6 +1,6 @@
 """Regrade frozen ALL300 answer artifacts with Qwen JUDGE-v2; never generate answers."""
 from __future__ import annotations
-import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, sys, threading, time, signal, fcntl
+import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, sys, threading, time, signal, fcntl, datetime
 import urllib.request, urllib.error
 from pathlib import Path
 from g_rag_common import (DATASET, ROOT, STAGING, LIB, JUDGE_MODEL, atomic_json, atomic_text,
@@ -39,7 +39,7 @@ BUDGET = {'input':0,'output':0,'reserve_in':0,'reserve_out':0,'calls':0}
 MAX_INPUT=1_500_000
 MAX_COST=4.0  # 1.5M input cap plus output list-price
 MAX_OUTPUT=256
-DEADLINE='2026-12-10T17:08:00+09:00'
+DEADLINE=os.environ.get('JUDGE_DEADLINE_KST','9999-12-31T23:59:59+09:00')  # coordinator approved completion after 17:08 snapshot
 
 def stop(reason):
     global HALT_REASON
@@ -158,13 +158,64 @@ def event(arm, **fields):
     with LOCK, (OUT/'calls.jsonl').open('a', encoding='utf-8') as f:
         f.write(canonical({'at': kst(now()), 'arm': arm, **fields}) + '\n')
 
+LEASE_CONFIG=ROOT/'agent-demo-lease.json'
+DEFER_RETRIES=False
+def shared_lease_settings():
+    if LEASE_CONFIG.exists(): return json.loads(LEASE_CONFIG.read_text())
+    return {'total':int(os.environ.get('JUDGE_DEMO_TOTAL','100')),'recording_reserved':0,'per_worker_max':60,'rate_limit_429_per_minute':10}
+
+def check_shared_429():
+    # Cross-process guard: consult completed provider relay rows in the last minute.
+    if not LEASE_CONFIG.exists(): return
+    lock=ROOT/'agent-demo-lease.lock'
+    with lock.open('a') as f:
+        fcntl.flock(f,fcntl.LOCK_EX)
+        conf=shared_lease_settings(); at=now(); cutoff=at-datetime.timedelta(seconds=60)
+        last=conf.get('last_throttle_at')
+        if last and datetime.datetime.fromisoformat(last)>=cutoff: return
+        ledger=Path('/home/orca/work/qwen-usage/usage.jsonl')
+        count=sum(r.get('http_status')==429 and datetime.datetime.fromisoformat(r['time'])>=cutoff for r in read_jsonl(ledger))
+        if count>conf.get('rate_limit_429_per_minute',10):
+            conf['total']=max(conf.get('recording_reserved',2)+1,conf['total']//2)
+            conf['last_throttle_at']=kst(at); conf['changed_at']=kst(at); conf['last_429_count']=count
+            atomic_json(LEASE_CONFIG,conf)
+            print('shared 429 guard',conf['changed_at'],'total',conf['total'],'429/min',count,flush=True)
+class AdaptiveGate:
+    """Ramp 2→4→8→16→32; back off one stage plus exponential delay on 429."""
+    def __init__(self,maximum=8):
+        self.maximum=maximum; self.limit=maximum; self.active=0; self.peak=0; self.throttle_count=0
+        self.cv=threading.Condition(); self.streak=0; self.delay=1.; self.until=0.
+    def acquire(self):
+        with self.cv:
+            while not HALT.is_set():
+                if self.active<self.limit and time.monotonic()>=self.until:
+                    self.active+=1; self.peak=max(self.peak,self.active); return True
+                self.cv.wait(.2)
+            return False
+    def release(self,status,success):
+        with self.cv:
+            self.active-=1
+            if status==429:
+                self.throttle_count+=1; self.streak=0
+                if self.throttle_count>=10:
+                    self.limit=max(1,self.limit//2); self.throttle_count=0
+                    self.until=max(self.until,time.monotonic()+self.delay); self.delay=min(32.,2*self.delay)
+                    print('mass 429: reduced parallel limit',self.limit,flush=True)
+            elif success:
+                self.streak+=1
+                if self.streak>=max(8,self.limit//2):
+                    self.limit=min(self.maximum,self.limit*2); self.streak=0; self.delay=1.
+            self.cv.notify_all()
+
+ADAPT=AdaptiveGate(min(int(os.environ.get('JUDGE_MAX_WORKERS','8')),shared_lease_settings().get('per_worker_max',60)))
+
 def acquire_demo_slot():
     path=ROOT/'agent-demo-slots'; path.mkdir(parents=True,exist_ok=True,mode=0o700)
     log=IN/'demo-slot-events.jsonl'
     while not HALT.is_set() and not STOP.exists():
         if kst(now())>=DEADLINE and CALLER=='exp:judge-v3': stop('deadline'); return None
-        if kst(now())>='2026-12-10T17:10:00+09:00': return False
-        for i in range(8):
+        conf=shared_lease_settings()
+        for i in range(max(0,conf['total']-conf.get('recording_reserved',2))):
             p=path/str(i)
             try:
                 fd=os.open(p,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
@@ -186,10 +237,13 @@ def request_judge(arm,qid,cid,version,key,msg,stage,attempt):
     if HALT.is_set(): return None,HALT_REASON or 'stop',False
     payload=canonical({'model':MODEL,'messages':msg,'temperature':0,'enable_thinking':False,'max_tokens':MAX_OUTPUT}).encode()
     estimated=len(payload)+32
+    if not ADAPT.acquire(): return None,HALT_REASON or 'stop',False
     slot=acquire_demo_slot()
-    if slot is None: return None,HALT_REASON or 'stop',False
+    if slot is None:
+        ADAPT.release(None,False)
+        return None,HALT_REASON or 'stop',False
     if not reserve(estimated):
-        release_demo_slot(slot)
+        release_demo_slot(slot); ADAPT.release(None,False)
         return None,HALT_REASON or 'stop',False
     start=time.monotonic()
     response=None
@@ -222,9 +276,11 @@ def request_judge(arm,qid,cid,version,key,msg,stage,attempt):
         error=type(e).__name__
         retry=True
     release_demo_slot(slot)
+    ADAPT.release(code,error is None)
+    if code==429: check_shared_429()
     release(estimated,(response or {}).get('usage',{}) or {})
     event(arm,id=qid,cache_key=cid,version=version,cache_hit=False,attempt=attempt,stage=stage,
-          error=error,http=code,seconds=time.monotonic()-start,usage=(response or {}).get('usage',{}))
+          error=error,http=code,parallel_limit=ADAPT.limit,peak_adaptive=ADAPT.peak,seconds=time.monotonic()-start,usage=(response or {}).get('usage',{}))
     return response,error,retry
 
 def repair_reason(q,answer,evidence,arm,cid,version,key):
@@ -243,7 +299,7 @@ def repair_reason(q,answer,evidence,arm,cid,version,key):
     for a in range(1,4):
         resp,error,retry=request_judge(arm,q['id'],cid,version,key,msg,'reason_repair',a)
         if error:
-            if retry and not HALT.is_set(): time.sleep(2**(a-1)); continue
+            if retry and not HALT.is_set() and not DEFER_RETRIES: time.sleep(2**(a-1)); continue
             break
         try:
             v=decode(resp['choices'][0]['message']['content'])
@@ -278,7 +334,7 @@ def _evaluate(arm, row, q, version, prompts, evidence, key):
     for attempt in range(1,4):
         response,error,retry=request_judge(arm,q['id'],cid,version,key,msg,'primary',attempt)
         if error:
-            if retry and not HALT.is_set():
+            if retry and not HALT.is_set() and not DEFER_RETRIES:
                 time.sleep(2**(attempt-1))
                 continue
             break
@@ -302,7 +358,7 @@ def _evaluate(arm, row, q, version, prompts, evidence, key):
         except (ValueError,KeyError,IndexError,TypeError):
             error='invalid judge JSON'
             event(arm,id=q['id'],cache_key=cid,version=version,cache_hit=None,stage='validation',error=error)
-            if HALT.is_set(): break
+            if HALT.is_set() or DEFER_RETRIES: break
     return {**base,'value':None,'reason':None,'added_wrong_fact':None,'verdict_v2':None,'judge_err':error,
             'judge_cache_hit':False}
 
@@ -426,13 +482,19 @@ def update_paired():
         atomic_json(p,su)
 
 def main():
+    global ADAPT,DEFER_RETRIES
     p = argparse.ArgumentParser()
     p.add_argument('arms',nargs='+',choices=list(ARMS))
     p.add_argument('--version',default=VERSION)
     p.add_argument('--workers',type=int,default=8)
     p.add_argument('--pilot',action='store_true',help='10-question preflight, no bulk run')
     args=p.parse_args()
-    assert 1 <= args.workers <= 8
+    conf=shared_lease_settings()
+    assert 1 <= args.workers <= conf.get('per_worker_max',60)
+    if args.workers>conf['total']-conf.get('recording_reserved',2):
+        raise SystemExit('worker count exceeds confirmed shared lease')
+    ADAPT=AdaptiveGate(args.workers)
+    DEFER_RETRIES=True
     if args.version != VERSION: raise SystemExit('old expensive versions disabled')
     signal.signal(signal.SIGTERM,lambda *_: stop('SIGTERM requested'))
     signal.signal(signal.SIGINT,lambda *_: stop('SIGINT requested'))
@@ -475,7 +537,9 @@ def main():
         raise SystemExit('pilot not passed')
     for arm,(rows,sources,retrieval) in inputs.items():
         if STOP.exists() or HALT.is_set(): raise SystemExit(HALT_REASON or 'Qwen quota stop')
-        start=now()
+        started=OUT/arm/'v2.4-start.json'; start=now()
+        if started.exists(): start=datetime.datetime.fromisoformat(json.loads(started.read_text())['start_kst'])
+        else: atomic_json(started,{'start_kst':kst(start)})
         print(arm,'validated v1',sum(x['v1_correct'] for x in sources.values()),'start',kst(start),flush=True)
         result=[]
         with cf.ThreadPoolExecutor(max_workers=args.workers) as pool:
@@ -488,6 +552,23 @@ def main():
                 if HALT.is_set():
                     for other in futures: other.cancel()
                     break
+        byid={r['id']:r for r in result}
+        original={r['id']:r for r in rows}
+        for round_no in range(1,4):
+            missing=[r for r in byid.values() if r.get('judge_err')]
+            if not missing or HALT.is_set(): break
+            write_jsonl(OUT/arm/f'failed-round-{round_no}.jsonl',
+                        [{'id':r['id'],'judge_err':r['judge_err']} for r in missing])
+            print(arm,'deferred retry',round_no,len(missing),'parallel',ADAPT.limit,flush=True)
+            time.sleep(2**round_no)
+            with cf.ThreadPoolExecutor(max_workers=args.workers) as pool:
+                fs=[pool.submit(evaluate,arm,original[r['id']],GOLD[r['split']][r['id']],
+                                args.version,prompts,evidence[r['id']],key) for r in missing]
+                for f in cf.as_completed(fs):
+                    r=f.result()
+                    if byid[r['id']].get('judge_err'): byid[r['id']]=r
+        result=list(byid.values())
+        print(arm,'adaptive peak',ADAPT.peak,'final limit',ADAPT.limit,flush=True)
         result.sort(key=lambda r:r['id'])
         if HALT.is_set():
             write_jsonl(OUT/arm/'interrupted.jsonl',result)

@@ -1,0 +1,22 @@
+{
+  "n": 10,
+  "calls": 10,
+  "input_tokens": 7549,
+  "mean_input_tokens": 754.9,
+  "errors": 0,
+  "ids": [
+    "DEV-041",
+    "DEV-004",
+    "DEV-001",
+    "DEV-007",
+    "DEV-006",
+    "DEV-002",
+    "TEST-117",
+    "TEST-062",
+    "TEST-096",
+    "TEST-068"
+  ],
+  "passed": false,
+  "approved_for_v2_4": true,
+  "approval": "coordinator 16:42 KST: same unchanged prompt, average cap 1000, input cap 1.5M"
+}

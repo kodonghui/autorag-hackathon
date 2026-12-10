@@ -39,6 +39,7 @@ def main():
     usage=proxy_totals()
     historical=proxy_totals('exp:judge-v2')
     deck={}
+    hit_data=json.loads((j.OUT/'search_hits.json').read_text()) if (j.OUT/'search_hits.json').exists() else {}
     for s in ('test','dev','all'):
         deck[s]=[]
         for arm,su in summaries.items():
@@ -54,6 +55,9 @@ def main():
               'fact_value_correct':x['by_type']['fact']['value_correct'],
               'fact_verdict_correct':x['by_type']['fact']['correct'],
               'hit_at_5_any':x['hit_at_5']['any'],'hit_at_5_all':x['hit_at_5']['all'],
+              'hit_sources':{k:v['retrieval'] for k,v in su['sources'].items()},
+              'hit_basis':('독립 BM25 retrieval.jsonl (Agent 증거와 별도)' if arm=='R4-X' else 'fused top5 judged.jsonl' if arm=='R5' else 'retrieval.jsonl'),
+              'agent_evidence_hit':hit_data.get('all_cells',{}).get('R4-X Agent',{}).get(s) if arm=='R4-X' else None,
               'mcnemar_vs_G2':x.get('mcnemar_vs_G2'),
               'judge_errors':x['judge_errors'],'source_errors':x['source_errors'],
               'audit_count':len(audits.get(arm,[])),
@@ -121,14 +125,14 @@ def main():
         f"- 사용 안 함(과대 프롬프트) 원장: {historical['calls']:,}회, 입력 {historical['input_tokens']:,}, 출력 {historical['output_tokens']:,}, 정가 추정 USD {(2*historical['input_tokens']+6*historical['output_tokens'])/1e6:.4f}. 경량 결과의 사용량과 별도.",
         f"- 최초 요청 {usage['first_started_kst']}, 마지막 응답 {usage['last_ended_kst']}. 원장: `/home/orca/work/qwen-usage/usage.jsonl` (이 실행 caller만 필터). 기존 report.py와 별도 집계.",
         '- 사용하지 않는 버전: v2/v2.1(과대 프롬프트·스키마 오류), v2.2 및 v2.3(원문 과다/수동 검토상 부당 승격 발견으로 폐기). 파일은 보존했다. 경량 사전 측정 10문항 입력 7,549토큰(평균 754.9), 오류 0; 16:42 KST 코디네이터가 평균 1,000 및 입력 150만 상한으로 변경 승인. 프롬프트 본문은 그대로 유지하고 이름만 v3에서 JUDGE-v2.4로 정정. 무효 이유 필드는 동일 Qwen의 이유 전용 보완 요청, 최종 조합은 명시 규칙으로 검증.',
-        '- 실제 사용량 프록시는 caller 형식 제한으로 `http://127.0.0.1:18765/exp:judge-v3/v1/chat/completions` 사용. 동시 실행 최대 8 및 Agent 공용 녹화 보호 lease 8, 디스크 캐시 키는 문항 ID·답 SHA-256·모델·프롬프트 버전.',
+        '- 실제 사용량 프록시는 caller 형식 제한으로 `http://127.0.0.1:18765/exp:judge-v3/v1/chat/completions` 사용. R3/G2/R4-X 동시 최대 8 및 공용 녹화 보호 lease 8; 17:06:15 KST 승인으로 R5 동시 100, 공용 lease 100 적용(프록시 실제 peak 92, HTTP 429 0, 실패 2건만 모아 재시도), 디스크 캐시 키는 문항 ID·답 SHA-256·모델·프롬프트 버전.',
         '## 진행 기록',
         f'### {now} · 값·이유 분리 재채점',
         '- 완료: '+', '.join(summaries)+'의 동결 답 재채점, 근거 파일 적중률과 짝지은 비교를 집계.',
         '- 이유: 16:21·16:22·16:26 음성 지시로 값과 이유를 별도로 채점하고 정확한 추가 정보는 감점하지 않는 기준 적용.',
         '- 결과: [덱용 집계](deck_rows.json), 칸별 summary.json 및 judged.jsonl.',
         '- 확인: 문항 ID/골든 근거 파일·v1 정답 수 대조, 채점 스키마·합성 판정·원본 해시 검증, 변경 사례 검토 현황 위 표.',
-        '- 다음: 덱 담당자가 test 200을 기본 비교로 사용하고 dev/전체 표를 보조로 사용.']
+        '- 다음: 덱 담당자가 test 200을 기본 비교로 사용하고 dev/전체 표를 보조로 사용. 17:07:55.628 KST 공유 lease 총 200/녹화 2/작업자 최대 60 설정은 이후 공통 실험용이며 이번 재채점 완료 후 변경이므로 추가 호출 0.']
     j.atomic_text(j.OUT/'REPORT.md','\n'.join(lines)+'\n')
     j.atomic_json(j.OUT/'proxy_usage.json',{'lightweight':usage,'unused_historical':historical})
     print('report',list(summaries),'usage',usage)

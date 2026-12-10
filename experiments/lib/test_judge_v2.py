@@ -37,6 +37,14 @@ class JudgeTests(unittest.TestCase):
               'test':'9237a13a052b2ac1fb03ce0ea15b92644d264091a61eec6d20b996436c056a28'}
         for s,x in gold.items():
             self.assertEqual(j.sha256_file(j.DATASET/f'golden-{s}.jsonl'),x)
+    def test_adaptive_backoff(self):
+        g=j.AdaptiveGate(100)
+        self.assertEqual(g.limit,100)
+        for _ in range(10):
+            self.assertTrue(g.acquire()); g.release(429,False)
+        self.assertEqual(g.limit,50)
+        self.assertEqual(g.delay,2.)
+        self.assertGreater(g.until,j.time.monotonic())
     def test_pilot_approval(self):
         p=json.loads((j.OUT/'pilot-v3.json').read_text())
         self.assertEqual(p['n'],10)

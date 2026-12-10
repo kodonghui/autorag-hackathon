@@ -1,0 +1,32 @@
+{
+  "lightweight": {
+    "calls": 1091,
+    "status": {
+      "200": 1091
+    },
+    "outcomes": {
+      "success": 1091
+    },
+    "input_tokens": 650632,
+    "output_tokens": 73914,
+    "cached_tokens": 0,
+    "first_started_kst": "2026-12-10T16:40:53.169+09:00",
+    "last_ended_kst": "2026-12-10T17:06:35.292+09:00",
+    "rows_missing_usage": 0
+  },
+  "unused_historical": {
+    "calls": 2296,
+    "status": {
+      "200": 2296
+    },
+    "outcomes": {
+      "success": 2296
+    },
+    "input_tokens": 29714236,
+    "output_tokens": 179105,
+    "cached_tokens": 15625920,
+    "first_started_kst": "2026-12-10T16:31:23.039+09:00",
+    "last_ended_kst": "2026-12-10T16:38:41.033+09:00",
+    "rows_missing_usage": 0
+  }
+}
