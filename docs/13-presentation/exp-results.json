@@ -1,7 +1,7 @@
 {
   "dataset": "문서 1,062건",
   "metric": "정답률",
-  "source": "aggregate.json(12/10 16:22)",
+  "source": "aggregate.json(12/10 16:28:55)",
   "stage1": {
     "answer_model": "qwen3.7-plus",
     "judge_model": "qwen3.8-max",
@@ -19,8 +19,8 @@
       {"arm": "R4-K Agent", "code": "R4-K", "group": "k", "components": "Agent: BM25 단독 + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 300, "status": "완료", "partial_incl": 89.0, "hit_any": 78.8235, "hit_any_n": 255, "correct": 185, "acc": 61.6667, "ci": [56.0503, 66.988], "failures": 0, "paired": {"baseline": "G2", "n": 300, "up": 35, "down": 23, "delta_pp": 4.0, "ci95": null, "p": 0.14800580076020597}},
       {"arm": "R5 RRF + GEN", "code": "R5", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), Agent topK25 → Agent 밖 지식 그래프 RRF(k=60) → GEN-v1 top5", "target_n": 300, "n": 300, "status": "완료", "partial_incl": 90.3333, "hit_any": 86.6667, "hit_any_n": 255, "correct": 199, "acc": 66.3333, "ci": [60.8092, 71.4445], "failures": 12, "paired": {"baseline": "G2", "n": 300, "up": 42, "down": 16, "delta_pp": 8.666666666666666, "ci95": null, "p": 0.0008617822405421263}},
       {"arm": "R5 raw Agent top25", "code": "R5 raw", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), 원시 Agent topK25 답변(그래프 RRF 전)", "target_n": 300, "n": 300, "status": "완료", "partial_incl": 84.3333, "hit_any": 83.1373, "hit_any_n": 255, "correct": 187, "acc": 62.3333, "ci": [56.7268, 67.628], "failures": 12, "paired": {"baseline": "G2", "n": 300, "up": 42, "down": 28, "delta_pp": 4.666666666666667, "ci95": null, "p": 0.11960933562988493}},
-      {"arm": "R0-X Agent", "code": "R0-X", "group": "k", "components": "Agent: BM25 + 희소 KURE, 원문 미러 X", "target_n": 300, "n": 0, "status": "시작 전", "partial_incl": null, "hit_any": null, "hit_any_n": 0, "correct": 0, "acc": null, "ci": null, "failures": 0, "paired": null},
-      {"arm": "R0-K Agent", "code": "R0-K", "group": "k", "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 0, "status": "시작 전", "partial_incl": null, "hit_any": 80.0, "hit_any_n": 5, "correct": 0, "acc": null, "ci": null, "failures": 0, "paired": null}
+      {"arm": "R0-X Agent", "code": "R0-X", "group": "k", "components": "Agent: BM25 + 희소 KURE, 원문 미러 X", "target_n": 300, "n": 0, "status": "시작 전", "partial_incl": null, "hit_any": 66.6667, "hit_any_n": 18, "correct": 0, "acc": null, "ci": null, "failures": 0, "paired": null},
+      {"arm": "R0-K Agent", "code": "R0-K", "group": "k", "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 0, "status": "시작 전", "partial_incl": null, "hit_any": 84.2105, "hit_any_n": 57, "correct": 0, "acc": null, "ci": null, "failures": 0, "paired": null}
     ]
   },
   "stage2": {
@@ -53,9 +53,9 @@
   },
   "usage": {
     "source": "report.py",
-    "calls": 58022,
-    "tokens": 319032252,
-    "cost_usd": 69.4784,
+    "calls": 60474,
+    "tokens": 336413352,
+    "cost_usd": 72.7168,
     "price_basis": "정가표 기준 추정",
     "console_note": "비용: 콘솔 기준 약 25달러(12/10 16:26)"
   },

@@ -1,5 +1,5 @@
 # record.cjs가 남긴 프레임·단계 시각으로 1920×1080 30fps mp4를 만듦. 음성은 덱 안의 음성 조각(AUDB64)을 각 단계 시작 시각에 놓음.
-# 쓰는 법(저장소 루트에서): python3 -I docs/13-presentation/final/make_video.py <녹화 폴더> <ffmpeg> <출력 mp4> [--silent]
+# 쓰는 법(저장소 루트에서): python3 -I docs/13-presentation/video/make_video.py <녹화 폴더> <ffmpeg> <출력 mp4> [--silent]
 #   --silent: 소리 없는 판. 자막 파일(.srt)은 늘 같이 만듦(대사는 tts-lines.md·cut-plan.md, review/make_scenes.py와 같은 규칙).
 import base64, json, re, subprocess, sys
 from pathlib import Path

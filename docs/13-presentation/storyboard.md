@@ -93,7 +93,7 @@
 - **실험 칸** [화면 맞춤]: 줄 고르기(pick_rows)는 없앰(동희님 15:47). `exp_from_aggregate.py`가 aggregate.json의 칸을 모두 `exp-results.json`으로 옮김(검색만 칸·참고 칸·문항 집합이 다른 칸 R3-tool(30문항)은 뺌). 비교는 같은 문항 집합(all 300문항)에서만, 못 끝낸 칸은 n을 함께 씀. 기준보다 나쁜 칸도 그대로 둠.
 - **실행 기록·비용(사용자님 15:24 결정)** [화면 맞춤]: LangSmith가 아니라 사용량 기록 장치 report.py 기준. `usage`의 `calls`·`tokens`·`cost_usd`를 근거 둘째 줄에 넣고, 비용 뒤에 '정가표 기준 추정'을 붙임.
 - **이 장에 없는 것**: 옛 PoC 숫자(46→93), 만든 값.
-- **정할 것** [화면 맞춤]: 결과가 확정되면 저장소 루트에서 `python3 -I docs/13-presentation/exp_from_aggregate.py /home/orca/work/qwen-exp/results/ALL300/aggregate.json --write`(2단계는 `--stage2-key`·`--from-arm` 추가) 뒤 `build_final.py`. 지금 커밋에는 칸 이름·구성·문항 수만 옮김(`--structure-only`, 정답률은 비움). 데이터 규모는 data-stats.json(6915462)으로 빌드함. T2 둘째 문장은 값을 본 뒤 한 문장으로 정함(tts-lines 고침 4), TTS는 승인 후.
+- **정할 것** [화면 맞춤]: 결과가 확정되면 저장소 루트에서 `python3 -I docs/13-presentation/exp_from_aggregate.py /home/orca/work/qwen-exp/results/ALL300/aggregate.json --write`(2단계는 `--stage2-key`·`--from-arm` 추가) 뒤 `build_deck.py`. 지금 커밋에는 칸 이름·구성·문항 수만 옮김(`--structure-only`, 정답률은 비움). 데이터 규모는 data-stats.json(6915462)으로 빌드함. T2 둘째 문장은 값을 본 뒤 한 문장으로 정함(tts-lines 고침 4), TTS는 승인 후.
 - **바뀐 점(이번 화면 작업)**: ② ③ ④에 대사 순서를 따라 켜지는 강조를 넣음. ④ 근거 검색 상자에 '승인본만'을 넣어 T5 대사와 맞춤. 패널 안 요소가 순서대로 쌓이게 함.
 - **발표자 노트(화면에 안 보임)**: 실험 값 자리, 알파봇·베타봇 그림은 LangGraph 그래프(624762d) 그대로, 검색 설계 그림은 명세 기준.
 

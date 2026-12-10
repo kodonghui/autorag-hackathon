@@ -6,7 +6,7 @@
 #        # 칸 이름·구성(components)·문항 수만 옮김(정답률·구간·짝 비교·사용량은 비움)
 #   옵션: --split all|test|dev(기본 select.question_set) --stage2-key "<2단계 칸>" --from-arm "<1단계 칸 label>"
 #   2단계: results에 없으면 aggregate.json의 qwen4 절(qwen4[키].splits, selection.selected, paired_original)에서 읽음
-#   그다음 python3 -I docs/13-presentation/build_final.py
+#   그다음 python3 -I docs/13-presentation/build_deck.py
 # 칸: results의 모든 칸 중 답을 만든 칸(이름에 retrieval·reference가 있거나 'A /'로 시작하는 검색만 칸, 문항 수 0인 칸은 뺌).
 # 묶음: 이름에 -K·-X가 있으면 Kiwi, G로 시작하면 일반 RAG, 나머지는 AutoRAG Agent.
 # 칸마다 results[칸][split]: accuracy{k,n,rate,ci95} → correct, n, acc(%), ci(%) · target_n
@@ -122,7 +122,7 @@ def main():
             exp["usage"]["cost_usd"] = round(sum(float(u.get("estimated_usd") or 0) for u in use), 4)
         exp["metric"] = "정답률"
         snap = agg.get("snapshot_kst") or ""
-        when = f"({int(snap[5:7])}/{int(snap[8:10])} {snap[11:16]})" if len(snap) >= 16 else ""
+        when = f"({int(snap[5:7])}/{int(snap[8:10])} {snap[11:19]})" if len(snap) >= 19 else ""
         exp["source"] = f"{src.name}{when}"
     for c in arms:
         print(f"{c['group']} {c['arm']}: {c['status']} n={c['n']}/{c['target_n']} 구성={'있음' if c['components'] else '없음'}")

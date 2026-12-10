@@ -1,5 +1,5 @@
 """멘토링 덱(12/9)에서 3분 영상용 덱을 만든다.
-실행: python3 -I docs/13-presentation/build_final.py  (저장소 루트에서)
+실행: python3 -I docs/13-presentation/build_deck.py  (저장소 루트에서)
 결과: docs/13-presentation/deck/index.html
 """
 from pathlib import Path
@@ -554,11 +554,11 @@ SC13 = f"""
   <div class="vid"><video id="v13" src="media/demo.mp4" muted playsinline preload="auto"></video></div>
   <div class="cnt" id="cnt13">1<small>/ 6</small></div>
  </div>"""
-NOTES = ('<aside class="notes" hidden>'
-         '<p>다섯 번째 장 검색 실험: 값은 docs/13-presentation/exp-results.json에 결과표(16:30) 숫자를 그대로 옮기고 다시 빌드한다(metric, n, source, rows[].value, AutoRAG 밖 결합이면 rows[].note). 줄은 결과표에 맞춰 고른다. 대사 T2도 같은 값으로 채운다.</p>'
-         '<p>다섯 번째 장 알파봇·베타봇 그림: 백엔드 S12가 내보낸 LangGraph 그래프(alpha.mmd, beta.mmd)의 노드·엣지 그대로다. 검색 설계 그림은 명세 기준이다.</p>'
-         '<p>여섯 번째 장 시연: 오른쪽 칸에 실제 화면 녹화(video#v13)를 넣는다. 왼쪽 단계는 대사에 맞춰 켜진다.</p>'
-         '<p>새 대사 T1~T8: 음성은 고동희 목소리로 만들어 audio/T1.mp3~T8.mp3로 넣는다. 지금은 같은 길이의 무음 대기다.</p>'
+NOTES = ('<aside class="notes" hidden>'  # [화면 맞춤] 16:41 정리: 옛 '무음 대기' 문장 뺌
+         '<p>다섯 번째 장 검색 실험: 값은 exp-results.json에서 읽는다. 1차 실험 기준(v1)은 exp_from_aggregate.py, 2차 실험 기준(v2)은 exp_from_v2.py로 만든다. 300문항을 끝낸 칸만 줄로 두고, 못 끝낸 칸은 근거 줄에 적는다.</p>'
+         '<p>다섯 번째 장 알파봇·베타봇 그림: 백엔드 S12가 내보낸 LangGraph 그래프(alpha.mmd, beta.mmd)의 노드·엣지 그대로다. 검색 설계 그림의 빨강은 제품 검색(BM25 + 희소 KURE)이다.</p>'
+         '<p>여섯 번째 장 시연: 오른쪽 칸은 실제 화면 녹화(media/demo.mp4)이고, 컷 길이 7/9/5/9/12/6초에 맞춰 단계와 함께 넘어간다.</p>'
+         '<p>새 대사 T1~T8: 고동희 목소리(ElevenLabs) 음성 audio/T1.mp3~T8.mp3를 재생한다. 단계 길이는 음성 길이 + 넘김 간격이다.</p>'
          '</aside>')
 rep('</div></div></div>\n </div>\n</div>\n<div id="gate">', '</div></div></div>\n </div>' + SC12 + SC13 + NOTES + '\n</div>\n<div id="gate">')
 
