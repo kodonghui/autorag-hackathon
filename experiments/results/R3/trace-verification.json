@@ -1,0 +1,19 @@
+{
+  "project": "autorag-hackathon",
+  "project_verified": true,
+  "arm": "R3",
+  "chat_phases": {
+    "GEN-v1": {
+      "expected_actual_calls": 30,
+      "runs_read_back": 30,
+      "tags_masking_usage_match": 30,
+      "all_match": true
+    },
+    "JUDGE-v1": {
+      "expected_actual_calls": 30,
+      "runs_read_back": 30,
+      "tags_masking_usage_match": 30,
+      "all_match": true
+    }
+  }
+}

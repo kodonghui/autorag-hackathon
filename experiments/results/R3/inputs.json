@@ -1,0 +1,519 @@
+{
+  "sample": {
+    "path": "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/sample30.txt",
+    "sha256": "eb32304f73e06f506db721df9e8d7661b5144301aee002c18235c697c0a68082",
+    "n": 30
+  },
+  "knowledge_table": {
+    "source": "/home/orca/work/qwen-prep/kt-bootcamp-v2/rows.jsonl",
+    "snapshot": "/home/orca/work/qwen-exp/results/R3/kt.rows.jsonl",
+    "sha256": "7ce8a9d30b2b33a7a5887f47e476ea62bea637d79e9d336963d916cbcee64fe9",
+    "stats_file": "/home/orca/work/qwen-prep/kt-bootcamp-v2/stats.json",
+    "run_log": "/home/orca/work/qwen-prep/kt-bootcamp-v2/run.out",
+    "extraction_stats": {
+      "model": "qwen3.7-plus",
+      "base_url": "https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+      "files": 986,
+      "calls": 967,
+      "cached": 19,
+      "errors": 0,
+      "prompt_tokens": 1067693,
+      "completion_tokens": 317626,
+      "cached_prompt_tokens": 0,
+      "prompt_version": "kt-v2",
+      "wall_s": 850.7
+    },
+    "rows": 3831,
+    "entity_nodes": {
+      "project": 50,
+      "item": 8,
+      "value": 376,
+      "date": 224,
+      "source": 976
+    },
+    "row_entity_edges": {
+      "project": 3831,
+      "item": 3831,
+      "value": 3831,
+      "date": 3731,
+      "source": 3831
+    }
+  },
+  "R0": {
+    "path": "/home/orca/work/qwen-exp/results/R0/s30.jsonl",
+    "sha256": "1bd5e33d24b87b6cb5d93ae0c7ab445532718faacb3f2adfadd2a6b3306f015b",
+    "judged": "/home/orca/work/qwen-exp/results/R0/s30.judged.jsonl",
+    "judged_sha256": "af849db8e826eaaceca3ccd309faa0ff253053357f37078c58bba57fa8667125"
+  },
+  "parsed_staging": {
+    "path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/.minsync-autorag-staging.json",
+    "sha256": "de67878f02a842aa423f262bc98b99bf23b79500a777e2a2b62cd0dbc3b6bf77",
+    "documents": 986
+  },
+  "rrf_k": 60,
+  "top_k": 5,
+  "ranking": "distinct question/item word + Hangul bigram overlap desc; date desc; source/item/value/row-ID asc",
+  "rrf_tie_break": "Agent rank asc, graph rank asc, document path asc (missing rank last)",
+  "evidence": "full parsed markdown text for each selected document",
+  "selected_parsed_documents": {
+    "documents/PJ-004/PJ-004_검수확인_최종.docx": {
+      "sha256": "693ffda8e47f9c5c2944529632bb4cfa07a61e75060a83ec1ebfcdbd6736e7b7",
+      "chars": 657
+    },
+    "documents/PJ-004/PJ-004_검수확인_최종.pdf": {
+      "sha256": "13cf023f7c25eeb185023b28b6057680a0f28f94deb5adec395cc360ff1e8023",
+      "chars": 663
+    },
+    "documents/PJ-004/PJ-004_매출견적_최종_보관사본.xlsx": {
+      "sha256": "c30c30b35061a916a7c48c24897da3418c679c620828b87d9e0a85e2a23cf8cd",
+      "chars": 1466
+    },
+    "documents/PJ-004/PJ-004_유지보수견적_최종.xlsx": {
+      "sha256": "368ee9d65f262cbd8fa8b0dc7fc26d00c8fe8b5fb9a42d99aea16ad18e8e934e",
+      "chars": 998
+    },
+    "documents/PJ-004/PJ-004_정기점검_최종.docx": {
+      "sha256": "f414c05590d27629e3c413bdf42d69a4ec066bd7b54fb1ff815632c65d39c541",
+      "chars": 276
+    },
+    "documents/PJ-009/PJ-009_WBS_최종.xlsx": {
+      "sha256": "f3adc34615b9d67ed5a08cfd9868e88357990b0b119568ab46bac5d1bc46affb",
+      "chars": 1107
+    },
+    "documents/PJ-009/PJ-009_검수확인_최종.docx": {
+      "sha256": "8cc77b2a86a0b6bdc142f2c5bcf78ffcf1d691b59ab8592e46d1c3087b2ffbe5",
+      "chars": 646
+    },
+    "documents/PJ-009/PJ-009_검수확인_최종.pdf": {
+      "sha256": "c524357cbf9ad5d558ad34fbca4a96abe4401faecfdbc80ab609130c2a7c9f56",
+      "chars": 652
+    },
+    "documents/PJ-009/PJ-009_납품요청_최종.hwpx": {
+      "sha256": "b352d5514ff13715ea614b265a88e361351164a56bcf82a069f21cb9b917e69e",
+      "chars": 330
+    },
+    "documents/PJ-009/PJ-009_납품확인_최종.xlsx": {
+      "sha256": "4a74fc6be4649f4ec1dbba508e41aae2579e5a777062d030ac79930325bffcac",
+      "chars": 1481
+    },
+    "documents/PJ-009/PJ-009_매출견적_최종_보관사본.xlsx": {
+      "sha256": "4163427acb29c143e58629bef141a4d218398aa72bc717dc2053bf9ff7326ba5",
+      "chars": 1318
+    },
+    "documents/PJ-009/PJ-009_발주서_최종.xlsx": {
+      "sha256": "fc37b1e00457346423598777243b87945a918065b1824deeaf42b9dc84c5b135",
+      "chars": 1339
+    },
+    "documents/PJ-009/PJ-009_유지보수견적_최종.xlsx": {
+      "sha256": "4512260faed1e7f1f1cd219e21087738c4679711ea1227ca13357a7b789018b2",
+      "chars": 1000
+    },
+    "documents/PJ-009/PJ-009_전력량정보_최종.pptx": {
+      "sha256": "75d75b7f0b4e71aab621e260f8c7cbef002cbb7f4dbbff5ec9e6bc8d5e3d0ca1",
+      "chars": 336
+    },
+    "documents/PJ-009/PJ-009_총판견적_v2.xlsx": {
+      "sha256": "423f5d91739f8fb847cf2bc8bb273676aea45c3795752add4f2ace14030c0ebe",
+      "chars": 1414
+    },
+    "documents/PJ-009/PJ-009_총판견적_최종.xlsx": {
+      "sha256": "cad15905e66b830c4d9c97888c3b2033a89d49ae815b396cbdb24fa52e6cd772",
+      "chars": 1414
+    },
+    "documents/PJ-010/PJ-010_WBS_최종.xlsx": {
+      "sha256": "be1456446c638cd78c37034c7a68c9ae35264fcce4dba988492962bd7063a144",
+      "chars": 1106
+    },
+    "documents/PJ-010/PJ-010_검수확인_최종.docx": {
+      "sha256": "63cbd46f0f8efe9423e4126211a6c2606e86e1a3be6c20126c696c9225395e70",
+      "chars": 730
+    },
+    "documents/PJ-010/PJ-010_검수확인_최종.pdf": {
+      "sha256": "6fc513c2c08134df43e54a7cffeeacb58060228479573183c1bcdafce0ab8687",
+      "chars": 736
+    },
+    "documents/PJ-010/PJ-010_매출견적_최종.xlsx": {
+      "sha256": "c80913fde619d158ad713f67c35215bf97e85dd2f54c15afb6a30845be2d36c4",
+      "chars": 1427
+    },
+    "documents/PJ-010/PJ-010_매출견적_최종_보관사본.xlsx": {
+      "sha256": "c80913fde619d158ad713f67c35215bf97e85dd2f54c15afb6a30845be2d36c4",
+      "chars": 1427
+    },
+    "documents/PJ-010/PJ-010_발주서_최종.xlsx": {
+      "sha256": "e4b42e3d2ddbd11937bad6dd10d3be2f3500e852cff8317d1fd8eb6e0dac7c56",
+      "chars": 1336
+    },
+    "documents/PJ-010/PJ-010_변경회의록_최종.docx": {
+      "sha256": "bc81940136e964425bccc052f4f2b1db6469bc8473bb1f06277f326178de8230",
+      "chars": 376
+    },
+    "documents/PJ-010/PJ-010_전력량정보_최종.pptx": {
+      "sha256": "0144dd1d3fd1f3312c03a92c9099fcb7f4b22da92a223ad6eeaccc50056621fd",
+      "chars": 357
+    },
+    "documents/PJ-010/PJ-010_정기점검_최종.docx": {
+      "sha256": "2992a060ad3a55fdd9dd1ab36b77177ecc8eb64e5bc6329dff0b2284900c7bb0",
+      "chars": 298
+    },
+    "documents/PJ-010/PJ-010_총판견적_v2.xlsx": {
+      "sha256": "456d5e842a87e96dfe8ec9191b73dceff9fd88c31c834cda0541d7c246517b4a",
+      "chars": 1496
+    },
+    "documents/PJ-010/PJ-010_총판견적_최종.xlsx": {
+      "sha256": "041398f81d70a8e060a75a709b1b7dd0e692fa579ef77b6d94568657d7bba0db",
+      "chars": 1496
+    },
+    "documents/PJ-011/PJ-011_WBS_최종.xlsx": {
+      "sha256": "a69095b714d477fa5c57c659c5a8964aaf747e6a00fffe38bc79e48856450747",
+      "chars": 1108
+    },
+    "documents/PJ-011/PJ-011_검수확인_최종.docx": {
+      "sha256": "fdc0f9768e898157975f19a615527c7031f5e0a1633cb111853acee4fa70378f",
+      "chars": 518
+    },
+    "documents/PJ-011/PJ-011_검수확인_최종.pdf": {
+      "sha256": "77ec5fe1b1acb397136fae8431e1b4d3e07000cc386da7ba445bdc3aad4d0314",
+      "chars": 521
+    },
+    "documents/PJ-011/PJ-011_유지보수견적_최종.xlsx": {
+      "sha256": "5c3aac1b8c21d17561f755433ab61f6609e05ac3f32f95d9db87fbbde69ea408",
+      "chars": 1002
+    },
+    "documents/PJ-011/PJ-011_정기점검_최종.docx": {
+      "sha256": "8c62f9be226abe659e82be9443c58d3fd22cb4eace7fd009f4d5f00303d69c31",
+      "chars": 245
+    },
+    "documents/PJ-014/PJ-014_검수확인_최종.docx": {
+      "sha256": "a3996848f31e698d870811cc04207a5cbb333961d02428d6caeacc14a1cde47c",
+      "chars": 603
+    },
+    "documents/PJ-014/PJ-014_검수확인_최종.pdf": {
+      "sha256": "30ff0562f548842efd1f484eb0e84e2ae4e21b67305ec3c40a360b432f9a42df",
+      "chars": 609
+    },
+    "documents/PJ-014/PJ-014_납품확인_최종.xlsx": {
+      "sha256": "b5739e6e8772054c6a6e287c441af21056ab8239ec85ca244629ed4cb0a6f648",
+      "chars": 1350
+    },
+    "documents/PJ-014/PJ-014_매출견적_최종.xlsx": {
+      "sha256": "d61ef83057e7963c50c442a95de990ee64ff767d85f5933c0b9ddf3ed272f2ce",
+      "chars": 1431
+    },
+    "documents/PJ-014/PJ-014_정기점검_최종.docx": {
+      "sha256": "0bede2207474e56a044a8b21c688f201b46e2af45fc4ef88d529744899bfad42",
+      "chars": 267
+    },
+    "documents/PJ-014/PJ-014_총판견적_v1.xlsx": {
+      "sha256": "42d541e61fcb80cd49b56dcd2616063590dd22f9d53ae45b4127952efdca199e",
+      "chars": 1495
+    },
+    "documents/PJ-014/PJ-014_총판견적_v2.xlsx": {
+      "sha256": "54e3c0d90e922a409118e478d09396e76650828e5cd970eda68332e84d9cc2c6",
+      "chars": 1496
+    },
+    "documents/PJ-014/PJ-014_총판견적_최종.xlsx": {
+      "sha256": "ecd1b6feb18872bddff2a5592a223215042ffd5b061a8e5ce25263acb63fcde1",
+      "chars": 1496
+    },
+    "documents/PJ-015/PJ-015_검수확인_최종.docx": {
+      "sha256": "9e54704e9f3f00a14623c02a6c52fa2640897cea72d07ed0648a1a857839404d",
+      "chars": 606
+    },
+    "documents/PJ-015/PJ-015_매출견적_v1.xlsx": {
+      "sha256": "b1636859e20fdf87425c48f18c6b0e8a8dd1ef70f7dcea3542c3b990148e5a90",
+      "chars": 1317
+    },
+    "documents/PJ-015/PJ-015_매출견적_최종.xlsx": {
+      "sha256": "9edc36ab693ccb5d8a07e447da744219f5f0dc41bad8265bcfcfe39ce7a53f5f",
+      "chars": 1317
+    },
+    "documents/PJ-015/PJ-015_변경회의록_최종.docx": {
+      "sha256": "7f1ce6642a607789a7a24180eeb282dcd29e9142f34f54ee9ee5bf39817bf4c3",
+      "chars": 397
+    },
+    "documents/PJ-015/PJ-015_정기점검_최종.docx": {
+      "sha256": "11b64773ad2e665f484bf4772e3867ccad8cae0428e42ca4c472da8325ef7431",
+      "chars": 268
+    },
+    "documents/PJ-018/PJ-018_매출견적_v1.xlsx": {
+      "sha256": "07a78eedf1a7b78a1f14618d168a94873c04804ca8a2b4d2f7ad8f77f0001736",
+      "chars": 1314
+    },
+    "documents/PJ-018/PJ-018_매출견적_최종.xlsx": {
+      "sha256": "8315945aeea5b8ee1dd980776007b11b9fcf8d0ada9c2788ce268910897f1911",
+      "chars": 1314
+    },
+    "documents/PJ-018/PJ-018_발주서_최종.xlsx": {
+      "sha256": "ab500a885aa012bca092149239d81e5da5a3907b9fc7ac1678853dcb1bfaab19",
+      "chars": 1334
+    },
+    "documents/PJ-018/PJ-018_변경회의록_최종.docx": {
+      "sha256": "6b42c150757dd2a667e258791c2f2ec6be913c57c335e6cdcecafd13ea75ba5e",
+      "chars": 375
+    },
+    "documents/PJ-018/PJ-018_정기점검_최종.docx": {
+      "sha256": "8aaeb522c038a1743539c6d020306c851257cddf319b4481efa78a481238a772",
+      "chars": 286
+    },
+    "documents/PJ-018/PJ-018_총판견적_최종.xlsx": {
+      "sha256": "944941f4897d5b701410269d5e52fede7635d47d37a39479faf5b067457509d4",
+      "chars": 1412
+    },
+    "documents/PJ-020/PJ-020_발주서_최종.xlsx": {
+      "sha256": "a55762846afbb09c6c906c8b5a44fbaad146511542452be31482e275c7b6342c",
+      "chars": 1366
+    },
+    "documents/PJ-020/PJ-020_변경회의록_최종.docx": {
+      "sha256": "b5930ed5a298ce519b6ddd9b9b582bf829c05731a9b228222b9b147b7c0dd2aa",
+      "chars": 448
+    },
+    "documents/PJ-020/PJ-020_총판견적_v1.xlsx": {
+      "sha256": "6a7b689c16f13da5c7c3d1a9412ea5a2ac97af85869d806d1451e70ac654d573",
+      "chars": 1500
+    },
+    "documents/PJ-020/PJ-020_총판견적_v2.xlsx": {
+      "sha256": "cb842520bd8e159d369674c147ee7989b4584c98ac5aadd39ba60feda7a91a17",
+      "chars": 1539
+    },
+    "documents/PJ-020/PJ-020_총판견적_최종.xlsx": {
+      "sha256": "2830f1a8558795e66f323502ec25639534add9725847c1a72174586a8e164f84",
+      "chars": 1539
+    },
+    "documents/PJ-021/PJ-021_WBS_최종.xlsx": {
+      "sha256": "1cf3bff75f1210ce5cdd645e75fe337acf1a645a9c5b0fae87f0d79770f637de",
+      "chars": 1105
+    },
+    "documents/PJ-021/PJ-021_검수확인_최종.docx": {
+      "sha256": "332f6515ff3fc77873291b3cf7cb346e9b753d9ff6ae87c5a8d2a74835ac2310",
+      "chars": 600
+    },
+    "documents/PJ-021/PJ-021_검수확인_최종.pdf": {
+      "sha256": "b264f7f564d9e1c46b7870150190b439145a32d0ffccb8c79aec8f884ebdc8ab",
+      "chars": 606
+    },
+    "documents/PJ-021/PJ-021_정기점검_최종.docx": {
+      "sha256": "c32681079d3b1a16f349a5e92eddbc6d730471c15076f55b932c913ef8ebdac1",
+      "chars": 264
+    },
+    "documents/PJ-023/PJ-023_WBS_최종.xlsx": {
+      "sha256": "f69e12607e7f816ea23f66b76115c8e465fbaa619de77fc71b057832b41e5ba1",
+      "chars": 1106
+    },
+    "documents/PJ-023/PJ-023_검수확인_최종.docx": {
+      "sha256": "ce0bc25db525f18eb5331065c4a734459c06a3c1728a55cd5f3d07150e1331d0",
+      "chars": 558
+    },
+    "documents/PJ-023/PJ-023_검수확인_최종.pdf": {
+      "sha256": "b4ec2e303af9f18d0a4170f87cb3a7095e4a9b0c47a93736b47df8fe1eca9693",
+      "chars": 563
+    },
+    "documents/PJ-023/PJ-023_유지보수견적_최종.xlsx": {
+      "sha256": "1de5d4dc7bec18d6cb16459e325a38f09147b5465aaa4d2cfdfa436d268a3be2",
+      "chars": 998
+    },
+    "documents/PJ-023/PJ-023_정기점검_최종.docx": {
+      "sha256": "0ef645036779e827761b60b267f78dedb2384bb8a654a93b89d5525cf8697450",
+      "chars": 254
+    },
+    "documents/PJ-025/PJ-025_납품확인_최종.xlsx": {
+      "sha256": "ded6e2c320cbf2c050d18a5a13625ba832b94aabf6f60ef2ad9178628737d7bc",
+      "chars": 1544
+    },
+    "documents/PJ-025/PJ-025_발주서_최종.xlsx": {
+      "sha256": "4550bc5b084921379d53f3eae09d952561f0e10fb7ddf36b002e5ea740aad7f2",
+      "chars": 1330
+    },
+    "documents/PJ-025/PJ-025_전력량정보_최종.pptx": {
+      "sha256": "bf06962df59523a92a49cd5609575c7c86012bd477da639123a2a09410d55925",
+      "chars": 344
+    },
+    "documents/PJ-031/PJ-031_WBS_최종.xlsx": {
+      "sha256": "adf889d62e67e6356c6342f996d028bef03faa9af1bade46b88b1576f2498787",
+      "chars": 1104
+    },
+    "documents/PJ-031/PJ-031_검수확인_최종.docx": {
+      "sha256": "b2e0d2d92681e89cabfd38ff9dc42c30b25b4506c77cf98b6b8f284ff76488d3",
+      "chars": 554
+    },
+    "documents/PJ-031/PJ-031_검수확인_최종.pdf": {
+      "sha256": "ff96b54cdd7686dd6190892d6b9ac88b646cee8691545607e61a2674562983c4",
+      "chars": 560
+    },
+    "documents/PJ-031/PJ-031_발주서_최종.xlsx": {
+      "sha256": "7c041f1ebebd13b26e54f27c94cb36c3047dd5e04d41b500067d3afe5158d15a",
+      "chars": 1326
+    },
+    "documents/PJ-031/PJ-031_유지보수견적_최종.xlsx": {
+      "sha256": "fa7a11d6cccc48000fcd2e21f931b9360783432afeb5b92905baf30363cab611",
+      "chars": 998
+    },
+    "documents/PJ-031/PJ-031_정기점검_최종.docx": {
+      "sha256": "cfe885ca99b88f7a2b66bbc5190ace5e8781aac95bd0bab1dd70e2cb3fc13b09",
+      "chars": 252
+    },
+    "documents/PJ-031/PJ-031_총판견적_최종.xlsx": {
+      "sha256": "913f0fd9c7f8c6c1c3fcaba55cb01c16a7d6f4aad17edb08f9cc6660f91ee1ba",
+      "chars": 1375
+    },
+    "documents/PJ-032/PJ-032_WBS_최종.xlsx": {
+      "sha256": "0ce0fea60e1998d8ae8dc9a4417b22973e5b666d4aa2cadbf1f0048541114f4d",
+      "chars": 1108
+    },
+    "documents/PJ-032/PJ-032_검수확인_최종.docx": {
+      "sha256": "1f34e26e7045dba954d9da18d29b81cb9c3ad5ce89c41780b85eef363573a480",
+      "chars": 616
+    },
+    "documents/PJ-032/PJ-032_검수확인_최종.pdf": {
+      "sha256": "c476d9c8cf3464b9a8a77ba0f5e638e89018d915a2ca4047db41fb4f881cf888",
+      "chars": 621
+    },
+    "documents/PJ-032/PJ-032_유지보수견적_최종.xlsx": {
+      "sha256": "514f1e33df404081754de40ca60568cd8bbcdac4a387d2686068ba7897b63b46",
+      "chars": 1006
+    },
+    "documents/PJ-032/PJ-032_정기점검_최종.docx": {
+      "sha256": "cdfe108f4857686840f457106ee8eb2243fa07d84e2614d2d4452326054d9109",
+      "chars": 267
+    },
+    "documents/PJ-035/PJ-035_검수확인_최종.docx": {
+      "sha256": "560164d72681b9489ed16a4151ec207fc2cd2c007d8f5a41f995c5e395274803",
+      "chars": 555
+    },
+    "documents/PJ-035/PJ-035_검수확인_최종.pdf": {
+      "sha256": "f729b762ce38421654a8f31f2eeebfd9cb09d9910a17143d0266af955fdf8b48",
+      "chars": 560
+    },
+    "documents/PJ-035/PJ-035_유지보수견적_최종.xlsx": {
+      "sha256": "7fbae7d81295910f3f5e04b2e33361402db548457dac456303de6611a718d51a",
+      "chars": 994
+    },
+    "documents/PJ-035/PJ-035_전력량정보_최종.pptx": {
+      "sha256": "59ac43517f16a85ce87601690b7e4c1f12a1f0c13c604200f20f119cf5fef424",
+      "chars": 311
+    },
+    "documents/PJ-038/PJ-038_검수확인_최종.docx": {
+      "sha256": "f95112f3308ba180fc3279fde6b501c591ae591fdd03f3647983dcc8f82d7e71",
+      "chars": 600
+    },
+    "documents/PJ-038/PJ-038_유지보수견적_최종.xlsx": {
+      "sha256": "2bff7b326a8622cad9182c7f2cd4f48b3179cb6d08d97e7509cb34ce791d036a",
+      "chars": 1006
+    },
+    "documents/PJ-038/PJ-038_전력량정보_최종.pptx": {
+      "sha256": "fccf5e3f63bc095affc80a8f1165d59aa166c4f2e719e9b57e5b6d8ac244bb91",
+      "chars": 324
+    },
+    "documents/PJ-038/PJ-038_정기점검_최종.docx": {
+      "sha256": "38e4e284212e59a1bddebf30d4593ac6c041e92ffcdc4261e28e2627c5ed9767",
+      "chars": 265
+    },
+    "documents/PJ-044/PJ-044_WBS_최종.xlsx": {
+      "sha256": "00b6804a17ff89424093490316db3009d25a158290cd20e776faf678ca999d92",
+      "chars": 1108
+    },
+    "documents/PJ-044/PJ-044_검수확인_최종.docx": {
+      "sha256": "49d92a8bfd417627503bf5ae002bc3927aa53c4e09a5f3df0a84a5671243d926",
+      "chars": 573
+    },
+    "documents/PJ-044/PJ-044_검수확인_최종.pdf": {
+      "sha256": "c76dce3b74af9f9c167ee9f3ef246b362e19fb9e749cb79f03c761a8011a0de5",
+      "chars": 579
+    },
+    "documents/PJ-044/PJ-044_매출견적_최종.xlsx": {
+      "sha256": "5b79ec8509a772a958bbf044b7b2d6434f07e277f072a52a9bd4da0857f64a0a",
+      "chars": 1465
+    },
+    "documents/PJ-044/PJ-044_발주서_최종.xlsx": {
+      "sha256": "f7dcd366e262b94244690bd660c1075d52d48fbec9931994aef9f76ee867da9e",
+      "chars": 1362
+    },
+    "documents/PJ-044/PJ-044_변경회의록_최종.docx": {
+      "sha256": "7e4775b9b7104d01578e02ed9d6f7471b6072950fb8020be1594c614e4ea935b",
+      "chars": 446
+    },
+    "documents/PJ-044/PJ-044_정기점검_최종.docx": {
+      "sha256": "d224eb51cb3f19d272c43d68cd3d144c9689a86f8101f2e355e01d7f2e4921e9",
+      "chars": 256
+    },
+    "documents/PJ-044/PJ-044_총판견적_v2.xlsx": {
+      "sha256": "a957a0dedcb64246006c0f35a96afd00024bca283f43713558415d102596ffa7",
+      "chars": 1534
+    },
+    "documents/PJ-044/PJ-044_총판견적_최종.xlsx": {
+      "sha256": "75241ef7a463623844a7b0f58c001636caa61fb75059ef517d0deec92744f01c",
+      "chars": 1534
+    },
+    "documents/공통보고/DY-003_일일업무보고.hwpx": {
+      "sha256": "ae6a0ec557d5aa3ae54a74a5a5b6e98e8295e7daf6bfee5f49731cfcb357bf8b",
+      "chars": 380
+    },
+    "documents/공통보고/DY-004_일일업무보고.hwpx": {
+      "sha256": "f61606f1386ca97a352d937cdce3b86f5396f8de5ba0d3a4db1d471e8dcc2c87",
+      "chars": 379
+    },
+    "documents/공통보고/DY-005_일일업무보고.hwpx": {
+      "sha256": "0e815ab9071a3f9110ca3e7a3361984c8c4d253d49c6148049b543f8c52f98d7",
+      "chars": 379
+    },
+    "documents/공통보고/DY-006_일일업무보고.hwpx": {
+      "sha256": "127fe41eb8f5a1142c85c58cd308efeee7078590a7099a39829bfaddfc52096f",
+      "chars": 377
+    },
+    "documents/공통보고/DY-007_일일업무보고.hwpx": {
+      "sha256": "5ae4bcca83125e93829055747600dd9c10797f0b753d0d559abce2a0ffc75e2c",
+      "chars": 379
+    },
+    "documents/공통보고/DY-009_일일업무보고.hwpx": {
+      "sha256": "99f0c4eddf2a82472c13a6456daa9340e99c32a7d63e82fd478d9cbd30d106d3",
+      "chars": 378
+    },
+    "documents/공통보고/DY-010_일일업무보고.hwpx": {
+      "sha256": "82516210e884fd910c12b519a39665989996bf0a566013a71e9f47c7dc8d1eec",
+      "chars": 377
+    },
+    "documents/공통보고/WK-003_주간업무보고.xlsx": {
+      "sha256": "49a8c08118dbdc065b5e0ef0f0adf3c006896f38f81d2bfa933916f6ae3fcfd3",
+      "chars": 1293
+    },
+    "documents/공통보고/WK-004_주간업무보고.xlsx": {
+      "sha256": "dcad92b6921eca2b871c18fc4451984a2c9a360e20f2ccb3f92d131d84dace6c",
+      "chars": 1291
+    },
+    "documents/공통보고/WK-005_주간업무보고.xlsx": {
+      "sha256": "085705315d84e26dc066ae2c4c3f8e7d851ff05d855a0c6ade2e9a6eb8005c80",
+      "chars": 1291
+    },
+    "documents/공통보고/WK-006_주간업무보고.xlsx": {
+      "sha256": "b0f64d069b88f393242bc6e20ec41d729d4f59a086532186b8801c36b68bf082",
+      "chars": 1287
+    },
+    "documents/공통보고/WK-007_주간업무보고.xlsx": {
+      "sha256": "231e42e079a896789e9ca422606d0c03d76914847bf2ad9525447fbf22352bf7",
+      "chars": 1291
+    },
+    "documents/공통보고/WK-010_주간업무보고.xlsx": {
+      "sha256": "446e9088e48a8645b06a92088d848162eedb541631cdc01d046a5de0606e6d62",
+      "chars": 1287
+    },
+    "documents/공통보고/WK-011_주간업무보고.xlsx": {
+      "sha256": "e34200c4219f3a8f32f3262bde512bf2b8a9825c18fa505672808faa1fa5e458",
+      "chars": 1293
+    }
+  },
+  "expanded_samples": {
+    "with_expanded_projects": 30,
+    "with_matched_values": 0,
+    "graph_source_counts": {
+      "min": 20,
+      "median": 21.0,
+      "max": 22
+    },
+    "fused_doc_counts": {
+      "5": 30
+    },
+    "r0_errors_reused": [
+      "DEV-075"
+    ]
+  }
+}

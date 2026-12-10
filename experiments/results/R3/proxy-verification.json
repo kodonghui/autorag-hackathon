@@ -1,0 +1,22 @@
+{
+  "caller": "exp:R3",
+  "source": "/home/orca/work/qwen-usage/usage.jsonl",
+  "calls": 60,
+  "http_status": {
+    "200": 60
+  },
+  "all_success": true,
+  "usage": {
+    "qwen3.7-plus": {
+      "calls": 30,
+      "prompt_tokens": 101696,
+      "completion_tokens": 2447
+    },
+    "qwen3.8-max": {
+      "calls": 30,
+      "prompt_tokens": 8617,
+      "completion_tokens": 1339
+    }
+  },
+  "matches_local_actual_usage": true
+}

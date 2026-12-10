@@ -1,0 +1,36 @@
+{
+  "sample": "S30",
+  "n": 30,
+  "checks": {
+    "fixed_S30_exact_order": true,
+    "kt_snapshot_sha256": true,
+    "graph_entity_and_row_order": true,
+    "rrf_math_and_top5": true,
+    "gold_type_hit_and_need": true,
+    "parsed_source_content": true,
+    "generation_cache_matches_fixed_prompt_and_answer": true,
+    "judge_cache_matches_fixed_prompt_and_verdict": true,
+    "answer_reuse_and_judgement_match_R0": true,
+    "latency_composition": true,
+    "no_generation_or_judge_errors": true,
+    "call_ledger_and_token_cap": true,
+    "summaries_match_raw": true,
+    "proxy_matches_all_calls": true,
+    "trace_readback_all_actual_calls": true,
+    "no_keys_in_outputs_or_caches": true
+  },
+  "all_checks_passed": true,
+  "secret_scan": {
+    "both_keys_present_for_check": true,
+    "files_checked": 91,
+    "files_with_key": 0
+  },
+  "raw_sha256": {
+    "s30.jsonl": "010bd2e19eb0c8db160b15b8aaf01f3f9fde9bfa9ce80c3f94495199afe6ffec",
+    "s30.judged.jsonl": "2251fbeb6fed44b576437117a60a93378337fc8ae8425c42acb1a71d493efa65",
+    "s30.graph.jsonl": "32460bbf3b46afacc5986d4471b07047334da987bc791f0e5344caf87e607b73",
+    "qwen.calls.jsonl": "aedf3a7cb3bd904984267187b1a03f3d30cb20c83955e9fdc319c099e4c7b8f0",
+    "s30.agent-answer.jsonl": "79cdb116b04b56b2b376007f895340a5a83aee6707765f30847c3ba0d5620190",
+    "s30.agent-answer.judged.jsonl": "2e7948e77fb4e7d978c0a046042d39475a6b0862ddf9e4357af5ff93ca7b25a6"
+  }
+}
