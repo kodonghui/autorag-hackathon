@@ -1,0 +1,322 @@
+"""V2 standard RAG evaluation. Immutable test settings and isolated caches."""
+import argparse
+from array import array
+import collections
+import concurrent.futures as cf
+import contextlib
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import urllib.error
+
+from g_rag_common import (DATASET, GEN_MODEL, JUDGE_MODEL, canonical, atomic_json,
+                          read_jsonl, write_jsonl, gold_files, gen_messages, sha256_file, now, kst)
+from g2_bm25 import BM25, tokenize
+from qwen_quota_guard import STOP, detect
+from all300_aggregate import wilson, mcnemar
+
+ROOT = Path('/home/orca/work/qwen-exp/results/V2')
+READY = ROOT/'_ready'
+USAGE = Path('/home/orca/work/qwen-usage')
+sys.path.insert(0,str(USAGE))
+from report import calculate_cost
+PRICES = json.loads((USAGE/'prices.json').read_text())
+CALLERS = {'exp:v2-gen','exp:V2-GEN-judge'}
+PROXY = 'http://127.0.0.1:18765/exp:v2-gen/v1'
+LIMIT = 8.0
+LOCK = threading.Lock()
+CALL_LOG = ROOT/'GEN-calls.jsonl'
+SLOTS = Path('/home/orca/work/qwen-exp/agent-demo-slots')
+CELLS={1:('bm25',),2:('embedding',),3:('kure',),4:('bm25','embedding'),
+       5:('bm25','embedding','rerank'),6:('bm25-kiwi',),
+       14:('bm25','kg-table'),15:('bm25','kg-graph')}
+
+def check_budget():
+    if STOP.exists():
+        raise RuntimeError('Qwen quota stop')
+    # Exact same price calculation as report.py, restricted to the assigned callers.
+    cost=0.; jc=jt=0
+    with (USAGE/'usage.jsonl').open() as f:
+        for line in f:
+            try: r=json.loads(line)
+            except ValueError: continue
+            if r.get('caller') not in CALLERS: continue
+            c,_=calculate_cost(r,PRICES)
+            cost+=float(c or 0)
+            if r.get('model')==JUDGE_MODEL and type(r.get('input_tokens')) is int:
+                jc+=1; jt+=r['input_tokens']
+    if cost>=LIMIT: raise RuntimeError('assigned caller cost cap')
+    if jc>=10 and jt/jc>1000: raise RuntimeError('JUDGE-v2 average input exceeds 1000')
+    return cost
+
+@contextlib.contextmanager
+def lease():
+    SLOTS.mkdir(exist_ok=True,mode=0o700)
+    slot=None
+    while slot is None and kst(now())<'2026-12-10T17:10:00+09:00':
+        if STOP.exists(): raise RuntimeError('Qwen quota stop')
+        for i in range(8):
+            path=SLOTS/str(i)
+            try:
+                fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+            except FileExistsError: continue
+            with os.fdopen(fd,'w') as f: json.dump({'pid':os.getpid(),'at':kst(now())},f)
+            slot=path; break
+        if slot is None: time.sleep(.3)
+    try: yield
+    finally:
+        if slot is not None: slot.unlink()
+
+def api(cell,qid,version,endpoint,payload):
+    key=hashlib.sha256(canonical([cell,qid,payload,version]).encode()).hexdigest()
+    path=ROOT/str(cell)/'cache'/f'{key}.json'
+    if path.exists(): return json.loads(path.read_text()),True
+    for a in range(3):
+        check_budget()
+        started=time.monotonic()
+        try:
+            with lease():
+                req=urllib.request.Request(PROXY+endpoint,data=canonical(payload).encode(),headers={
+                    'Authorization':'Bearer '+os.environ['QWEN_API_KEY'],'Content-Type':'application/json'})
+                with urllib.request.urlopen(req,timeout=120) as resp: result=json.load(resp)
+            if 'error' in result:
+                if detect(200,canonical(result['error']),'v2-gen'): raise RuntimeError('Qwen quota stop')
+                raise RuntimeError('provider error')
+            atomic_json(path,result)
+            with LOCK,CALL_LOG.open('a') as f:
+                f.write(canonical(dict(cell=cell,id=qid,version=version,model=payload['model'],
+                    usage=result.get('usage',{}),seconds=time.monotonic()-started,cache_key=key))+'\n')
+            return result,False
+        except urllib.error.HTTPError as e:
+            if detect(e.code,e.read(65536),'v2-gen'): raise RuntimeError('Qwen quota stop') from None
+            if e.code!=429 and e.code<500 or a==2: raise RuntimeError(f'HTTP {e.code}') from None
+        except (urllib.error.URLError,TimeoutError):
+            if a==2: raise RuntimeError('connection failure') from None
+        time.sleep(2**a)
+
+def bm25_load(name,chunks):
+    meta=json.loads((READY/f'index-{name}.done').read_text())
+    assert meta['chunks_sha256']==sha256_file(ROOT/'chunks.jsonl')
+    path=Path(meta['path']); assert meta['sha256']==sha256_file(path)
+    data=json.loads(path.read_text())
+    model=BM25.__new__(BM25)
+    model.chunks=chunks
+    model.__dict__.update(data)
+    if name=='bm25-kiwi':
+        from g2k_bm25 import KiwiTokenizer
+        model.tokenize=KiwiTokenizer()
+    else: model.tokenize=tokenize
+    return model
+
+def rank(scores): return sorted(range(len(scores)),key=lambda i:(-scores[i],i))
+
+def rrf(rankings,k=60):
+    scores=collections.defaultdict(float)
+    for rows in rankings:
+        for pos,i in enumerate(rows,1): scores[i]+=1/(k+pos)
+    return sorted(scores,key=lambda i:(-scores[i],i))
+
+def dense_load(chunks,questions):
+    meta=json.loads((READY/'index-embedding.done').read_text())
+    assert meta['chunks_sha256']==sha256_file(ROOT/'chunks.jsonl')
+    path=Path(meta['path']); assert meta['sha256']==sha256_file(path)
+    dim=meta['dimensions']; flat=array('f')
+    with path.open('rb') as f: flat.fromfile(f,len(chunks)*dim)
+    vectors=[flat[i:i+dim] for i in range(0,len(flat),dim)]
+    norms=[math.sqrt(math.sumprod(v,v)) for v in vectors]
+    out={}
+    # Shared query vector/result from cell 2 reused by cells 4/5;
+    # the common embedding's raw result cache is keyed by the same model/input.
+    for i in range(0,len(questions),10):
+        qs=questions[i:i+10]
+        result,_=api(2,'+'.join(q['id'] for q in qs),'EMB-v2','/embeddings',
+              dict(model='text-embedding-v4',input=[q['question'] for q in qs],dimensions=dim))
+        for item,q in zip(sorted(result['data'],key=lambda r:r['index']),qs):
+            v=item['embedding']; assert len(v)==dim
+            norm=math.sqrt(math.sumprod(v,v))
+            out[q['id']]=rank([math.sumprod(x,v)/(n*norm) for x,n in zip(vectors,norms)])[:50]
+    return lambda q:out[q['id']]
+
+def kure_load(chunks):
+    meta=json.loads((READY/'index-kure.done').read_text())
+    assert meta['chunks_sha256']==sha256_file(ROOT/'chunks.jsonl')
+    def retrieve_kure(q):
+        cmd=['/home/orca/work/qwen-prep/tools/bin/minsync','query','--format','json',
+             *meta['query_flags'],'-k','50',q['question']]
+        output=json.loads(subprocess.check_output(cmd,cwd=meta['path'],timeout=120))
+        import re
+        ids=[]
+        for h in output:
+            match=re.search(r'chunk-(\d+)\.md(?:\.txt)?$',h['path'])
+            if not match: raise RuntimeError('KURE chunk ID mapping failed')
+            cid=int(match.group(1)); assert chunks[cid]['id']==cid
+            if cid not in ids: ids.append(cid)
+        return ids
+    return retrieve_kure
+
+def retrieve(cell,q,chunks,models):
+    t=time.monotonic(); ranks=[]
+    for name in CELLS[cell]:
+        if name.startswith('bm25'):
+            ranks.append(rank(models[name].score(q['question']))[:50])
+        elif name in ('embedding','kure'):
+            ranks.append(models[name](q))
+    for name in ('kg-table','kg-graph'):
+        if name in CELLS[cell]:
+            ranks.append(models[name].search(q['question'],limit=50))
+    selected=rrf(ranks) if len(ranks)>1 else ranks[0]
+    if 'rerank' in CELLS[cell]:
+        cand=selected[:25]
+        obj,cache=api(cell,q['id'],'RERANK-v2','/reranks',dict(model='qwen3-rerank',
+                       query=q['question'],documents=[chunks[i]['text'] for i in cand]))
+        selected=[cand[x['index']] for x in sorted(obj['results'],key=lambda x:(-x['relevance_score'],x['index']))]
+    extra=[]
+    ids=selected[:5]; docs=list(dict.fromkeys(chunks[i]['doc'] for i in ids))
+    gold=gold_files(q)
+    return dict(id=q['id'],split=q['split'],type=q['type'],gold=gold,docs=docs,
+                hit=len(set(docs)&set(gold)),need=len(gold),chunk_ids=ids,knowledge=extra,
+                ms=(time.monotonic()-t)*1000)
+
+def generate(cell,q,row,chunks):
+    selected=[chunks[i] for i in row['chunk_ids']]
+    # Knowledge joins will be explicit in the frozen retrieval record, not hidden in the prompt.
+    selected+=row['knowledge']
+    result,cached=api(cell,q['id'],'GEN-v1','/chat/completions',
+        dict(model=GEN_MODEL,messages=gen_messages(q['question'],selected),temperature=0,enable_thinking=False))
+    answer=result['choices'][0]['message']['content']
+    assert isinstance(answer,str) and answer.strip()
+    return dict(id=q['id'],split=q['split'],type=q['type'],answer=answer,
+                usage=result.get('usage',{}),cache_hit=cached)
+
+def judge(cell,q,row):
+    check_budget()
+    os.environ['JUDGE_PROXY_CALLER']='exp:V2-GEN-judge'
+    import judge_v2
+    # Do not append to the old ALL300 files; use the same frozen evaluator
+    # and per-cell cache in our V2 result tree.
+    judge_v2.OUT=ROOT/str(cell)/'judge-cache'
+    judge_v2.IN=ROOT
+    judge_v2.OUT.mkdir(exist_ok=True)
+    result=judge_v2.judge_answer(q,row['answer'],arm=f'V2-GEN-{cell}')
+    if result.get('judge_err'): raise RuntimeError('judge failed: '+str(result['judge_err']))
+    return dict(id=q['id'],split=q['split'],type=q['type'],**result)
+
+def append_phase(cell,phase,questions,fun,workers):
+    path=ROOT/str(cell)/(phase+'.jsonl')
+    existing=read_jsonl(path) if path.exists() else []
+    seen={r['id'] for r in existing}
+    assert len(seen)==len(existing)
+    missing=[q for q in questions if q['id'] not in seen]
+    if not missing: return
+    with path.open('a') as f,cf.ThreadPoolExecutor(max_workers=workers) as pool:
+        queue=iter(missing)
+        active={}
+        def submit():
+            q=next(queue,None)
+            if q is not None: active[pool.submit(fun,q)]=q
+        for _ in range(workers): submit()
+        while active:
+            done,_=cf.wait(active,return_when=cf.FIRST_COMPLETED)
+            for future in done:
+                active.pop(future)
+                row=future.result()
+                f.write(canonical(row)+'\n'); f.flush()
+                seen.add(row['id'])
+                if len(seen)%25==0: print(cell,phase,len(seen),'/300',flush=True)
+                submit()
+    subprocess.run(['orca','bot','item','comment','319','--text',
+                    f'V2 GEN #{cell} {phase}: {len(seen)}/300'],check=False)
+
+def vectors(retrieval,judged):
+    return {'hit_all':{r['id']:r['hit']==r['need'] for r in retrieval if r['need']},
+            'hit_any':{r['id']:r['hit']>0 for r in retrieval if r['need']},
+            'value':{r['id']:r['value']=='correct' for r in judged},
+            'value_and_reason':{r['id']:r['value']=='correct' and r['reason']=='correct'
+                                for r in judged if r['reason']!='na'}}
+
+def metric(v):
+    n=len(v); k=sum(v.values())
+    return dict(k=k,n=n,rate=k/n if n else None,ci95=wilson(k,n))
+
+def summarize(cell):
+    d=ROOT/str(cell)
+    def get(name): return read_jsonl(d/(name+'.jsonl')) if (d/(name+'.jsonl')).exists() else []
+    r,j,g=get('retrieval'),get('judged'),get('generated')
+    f=json.loads((d/'freeze.json').read_text())
+    results={}
+    for split in ('dev','test','all'):
+        rr=[x for x in r if split=='all' or x['split']==split]
+        jj=[x for x in j if split=='all' or x['split']==split]
+        v=vectors(rr,jj)
+        metrics={k:metric(a) for k,a in v.items()}
+        if cell!=1 and (ROOT/'1'/'judged.jsonl').exists():
+            base=vectors(*[[x for x in read_jsonl(ROOT/'1'/name) if split=='all' or x['split']==split]
+                for name in ('retrieval.jsonl','judged.jsonl')])
+            metrics['mcnemar_vs_1']={k:mcnemar(a,base[k]) for k,a in v.items()}
+        results[split]=metrics
+    costs=0.
+    if CALL_LOG.exists():
+        for x in read_jsonl(CALL_LOG):
+            if x['cell']!=cell: continue
+            u=x['usage']; c,_=calculate_cost(dict(model=x['model'],input_tokens=u.get('prompt_tokens',u.get('total_tokens')),
+                 output_tokens=u.get('completion_tokens',0),thinking=False),PRICES)
+            costs+=float(c or 0)
+    for x in j:
+        if x.get('judge_cache_hit'):continue
+        u=x.get('judge_usage') or {}
+        c,_=calculate_cost(dict(model=JUDGE_MODEL,input_tokens=u.get('prompt_tokens'),output_tokens=u.get('completion_tokens'),thinking=False),PRICES)
+        costs+=float(c or 0)
+    start=dt.datetime.fromtimestamp((d/'freeze.json').stat().st_mtime,dt.timezone.utc)
+    summary=dict(cell=cell,components=CELLS[cell],retrieved=len(r),generated=len(g),judged=len(j),
+                 complete=len(r)==len(g)==len(j)==300,metrics=results,estimated_usd_list=costs,
+                 freeze=f,updated_kst=kst(now()),started_kst=kst(start),
+                 wall_seconds=(now()-start).total_seconds())
+    atomic_json(d/'summary.json',summary)
+    return summary
+
+def main():
+    p=argparse.ArgumentParser(); p.add_argument('cell',type=int,choices=CELLS);p.add_argument('phase',choices=['retrieve','generate','judge','summary']);p.add_argument('split',choices=['dev','test','all'],default='all',nargs='?');p.add_argument('--workers',type=int,default=2)
+    a=p.parse_args(); cell=a.cell; d=ROOT/str(cell); d.mkdir(exist_ok=True)
+    files=[DATASET/f'golden-{s}.jsonl' for s in ('dev','test')]
+    qs=[q for f in files for q in read_jsonl(f)]; assert len(qs)==300 and len({q['id'] for q in qs})==300
+    freeze=dict(cell=cell,components=CELLS[cell],chunks_sha256=sha256_file(ROOT/'chunks.jsonl'),
+                dataset={str(p):sha256_file(p) for p in files},top_k=5,rrf_k=60,rerank_candidates=25,
+                gen_model=GEN_MODEL,gen_version='GEN-v1',judge_model=JUDGE_MODEL,judge_version='JUDGE-v2.4',temperature=0)
+    if cell not in (1,6):
+        freeze['candidate_depth']=50
+        freeze['knowledge_join']='RRF over shared source chunk IDs, outside Agent' if cell in (14,15) else None
+    freeze=json.loads(canonical(freeze))
+    fp=d/'freeze.json'
+    if fp.exists(): assert json.loads(fp.read_text())==freeze
+    else: atomic_json(fp,freeze)
+    qs=[q for q in qs if a.split=='all' or q['split']==a.split]
+    chunks=read_jsonl(ROOT/'chunks.jsonl')
+    assert all(c['id']==i for i,c in enumerate(chunks))
+    if a.phase=='retrieve':
+        models={name:bm25_load(name,chunks) for name in CELLS[cell] if name.startswith('bm25')}
+        if 'embedding' in CELLS[cell]: models['embedding']=dense_load(chunks,qs)
+        if 'kure' in CELLS[cell]: models['kure']=kure_load(chunks)
+        if 'kg-table' in CELLS[cell]:
+            from v2_kg import KnowledgeTable
+            models['kg-table']=KnowledgeTable()
+        if 'kg-graph' in CELLS[cell]:
+            from v2_kg import KnowledgeGraph
+            models['kg-graph']=KnowledgeGraph()
+        append_phase(cell,'retrieval',qs,lambda q:retrieve(cell,q,chunks,models),a.workers)
+    elif a.phase=='generate':
+        rows={r['id']:r for r in read_jsonl(d/'retrieval.jsonl')}
+        append_phase(cell,'generated',qs,lambda q:generate(cell,q,rows[q['id']],chunks),a.workers)
+    elif a.phase=='judge':
+        rows={r['id']:r for r in read_jsonl(d/'generated.jsonl')}
+        append_phase(cell,'judged',qs,lambda q:judge(cell,q,rows[q['id']]),a.workers)
+    summarize(cell)
+
+if __name__=='__main__': main()
