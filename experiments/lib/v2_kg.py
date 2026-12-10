@@ -60,6 +60,8 @@ UNIFIED_PROMPT = """업무 인수인계 자료의 현재 청크에서 명시된 
 PROMPTS['unified']=('kg-v2-2', UNIFIED_PROMPT)
 FIELDS['unified']=FIELDS['graph']+('actor','target','linked_document')
 INPUT_CAP=2500
+LEASE_TOTAL=100
+RECORDING_RESERVED=2
 ALIASES = {
     '수량':'장비수량', '대상수량':'장비수량', '장비수량':'장비수량',
     '규격':'사양', '검수일자':'검수일', '납품일자':'납품일', '납품위치':'납품장소',
@@ -151,7 +153,7 @@ def lease():
         DEMO.mkdir(mode=0o700, exist_ok=True)
         while lease_active() and path is None:
             guard()
-            for i in range(8):
+            for i in range(RECORDING_RESERVED,LEASE_TOTAL):
                 candidate = DEMO / str(i)
                 try:
                     fd = os.open(candidate, os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600)
@@ -183,7 +185,7 @@ def extract_one(mode, chunk):
     body = {'model':MODEL,'temperature':0,'enable_thinking':False,
             'response_format':{'type':'json_object'},'max_tokens':5000 if mode=='unified' else 4000,
             'messages':[{'role':'system','content':prompt},{'role':'user','content':user}]}
-    for attempt in range(4):
+    for attempt in range(1):
         guard()
         with lease():
             with guard_lock:
@@ -249,11 +251,9 @@ def extract_one(mode, chunk):
                 if e.code == 429:
                     with guard_lock:
                         rate_limited += 1
-                if e.code != 429 or attempt == 3:
-                    raise RuntimeError(f'HTTP {e.code}') from None
+                raise RuntimeError(f'HTTP {e.code}') from None
             except (ValueError,KeyError,IndexError,TimeoutError,urllib.error.URLError) as e:
-                if attempt==3:
-                    raise RuntimeError('response schema, parsing or transport failed after four attempts') from None
+                raise RuntimeError('response schema, parsing or transport failed') from None
             finally:
                 with guard_lock:
                     inflight -= 1
@@ -268,9 +268,9 @@ def extract(mode, records):
     stats = Counter()
     by_id = {}
     errors=[]
-    # Four actively compete for lease slots during recording. Once the shared
-    # lease window ends, probe for the highest sustainable concurrency.
-    workers=4 if lease_active() else 2
+    # 17:05 user authorization: start directly at 100, shared lease bounds
+    # actual concurrent calls; retry only unresolved chunks after first pass.
+    workers=100
     def consume(ex, batch):
         futures={ex.submit(extract_one, mode, c):c for c in batch}
         for fut in concurrent.futures.as_completed(futures):
@@ -281,34 +281,44 @@ def extract(mode, records):
                 stats['cached' if cached else 'calls'] += 1
             except Exception as exc:
                 errors.append({'chunk_id':c['chunk_id'],'error_type':type(exc).__name__,
-                               'message':str(exc) if isinstance(exc,Stop) else 'details suppressed'})
+                               'message':str(exc) if isinstance(exc,(Stop,RuntimeError)) else 'details suppressed'})
             if stop.is_set():
                 for f in futures:
                     f.cancel()
-    i=0
-    while i<len(records):
-        if stop.is_set() or SHARED_STOP.exists():
+    for round_number in range(4):
+        pending=[c for c in records if c['chunk_id'] not in by_id]
+        if not pending or stop.is_set() or SHARED_STOP.exists():
             break
-        protected=lease_active()
-        active=min(workers,4) if protected else max(workers,1)
-        batch=records[i:i+(48 if protected else max(1,active*2))]
-        before=rate_limited
-        with concurrent.futures.ThreadPoolExecutor(active) as ex:
-            consume(ex,batch)
-        i+=len(batch)
-        limited=rate_limited-before
-        if not protected:
-            workers=max(1,active//2) if limited else min(32,active*2)
-        with (folder/'concurrency.jsonl').open('a') as f:
-            f.write(json.dumps({'at':datetime.now(KST).isoformat(),'active':active,
-                    'next':workers,'protected':protected,'429':limited,'completed':len(by_id)})+'\n')
-        # Reconcile with proxy tally periodically, never increase budget.
-        report=usage_report()
-        with guard_lock:
-            spent=max(spent,float(report.get('estimated_usd_before_context_cache_adjustment') or 0))
-        print(f'{mode}: {len(by_id)}/{len(records)}, spent USD {spent:.4f}',flush=True)
-        if errors or stop.is_set():
-            break
+        if round_number:
+            time.sleep(5*2**(round_number-1))
+        errors=[]
+        i=0
+        while i<len(pending):
+            if stop.is_set() or SHARED_STOP.exists():
+                break
+            protected=lease_active()
+            active=max(workers,1)
+            batch=pending[i:i+active]
+            before=rate_limited
+            with concurrent.futures.ThreadPoolExecutor(active) as ex:
+                consume(ex,batch)
+            i+=len(batch)
+            limited=rate_limited-before
+            if limited>=max(3,len(batch)//10):
+                workers=max(1,active//2)
+            with (folder/'concurrency.jsonl').open('a') as f:
+                f.write(json.dumps({'at':datetime.now(KST).isoformat(),'active':active,
+                        'next':workers,'protected':protected,'429':limited,'completed':len(by_id),
+                        'round':round_number})+'\n')
+            # Reconcile with proxy tally periodically, never increase budget.
+            report=usage_report()
+            with guard_lock:
+                spent=max(spent,float(report.get('estimated_usd_before_context_cache_adjustment') or 0))
+            print(f'{mode}: {len(by_id)}/{len(records)}, spent USD {spent:.4f}, workers {active}, rate_limited {limited}',flush=True)
+            if errors:
+                dump(folder/'retry-pending.json',{'round':round_number,'errors':errors})
+            if stop.is_set():
+                break
     rows = [r for c in records for r in by_id.get(c['chunk_id'],[])]
     dump_rows(folder/'rows.jsonl',rows)
     data={'mode':mode,'version':PROMPTS[mode][0],'prompt_sha256':digest(PROMPTS[mode][1]),
