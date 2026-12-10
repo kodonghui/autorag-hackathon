@@ -115,7 +115,7 @@ def config(cell):
     minsync=c0['minSync']
     # query embeddings use Agent caller; transport URL is not model identity.
     if 'embedding' in name:
-        minsync['embedder']['baseUrl']='http://127.0.0.1:18765/exp:v2-agent/v1'
+        minsync['embedder']['baseUrl']='http://127.0.0.1:18765/exp:v2-agent'
     c={'arm':f'V2-{cell}','topK':5,'searchPaths':c0['searchPaths'],'minSync':minsync,'rerank':False,
        'limits':{'mergedEvidenceCeiling':5,'minSyncTopK':5,'prefetch':{'minSyncTopK':5,'sectionLimit':5}}}
     if cell==12:
@@ -162,6 +162,8 @@ def invoke_agent(cell,split,ws,configpath,qs):
     env={**os.environ,'AGENT_TOKEN_CAP':'0','AGENT_CONCURRENCY':'60','AGENT_MAX_CONCURRENCY':'60',
          'AGENT_DEMO_TOTAL':'100','AGENT_RETRIES':'0','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
          'AGENT_BUDGET_STOP_FILE':str(OWN_STOP),'PYTHONDONTWRITEBYTECODE':'1'}
+    if CELLS[cell][0].endswith('embedding'):
+        env['AGENT_PROMPT_VERSION']='AGENT-2.16.4-V2-whole-chunk-embed-route-v2'
     if cell==7 and split=='dev':
         p=d/'parallel-workspaces-1943407'
         if p.exists():env['AGENT_REUSE_CLONE_BASE']=str(p)
@@ -341,6 +343,10 @@ def report():
             text.extend(['','### 16:52 KST · 공통 청크 재분할 발견',
               f'기존 #7 {old["raw_rows"]}문항 무효(재분할 색인), 삭제하지 않고 {d}에 보존. PREP 기존 1428 파일 → 2141 doc_id. 재색인 검증 후 새 답과 별개.', 
               '이전 호출 사용량은 호출자 총비용에 포함하되 유효 칸별 성능 및 비용에서는 제외.'])
+    for c in (9,11,12):
+        marker=ROOT/str(c)/'invalid-embed-route'/'INVALID.json'
+        if marker.exists():
+            x=json.loads(marker.read_text());text.extend(['',f'#{c}: 기존 dev {x["raw_rows"]}문항 무효(임베딩 경로 HTTP404), 보존. MinSync가 /v1/embeddings를 자동 추가함을 loopback 캡처로 확인; baseUrl=릴레이 호출자 루트로 수정 후 벡터 1건 성공 검증.'])
     (ROOT/'AGENT-REPORT.md').write_text('\n'.join(text)+'\n')
 def main():
     p=argparse.ArgumentParser();p.add_argument('--prep',action='store_true');p.add_argument('--single',type=int);p.add_argument('--cells',nargs='+',type=int,default=list(CELLS));a=p.parse_args()

@@ -21,7 +21,7 @@ const RERANK_BASE = BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
 const CACHE_BASE = process.env.AGENT_CACHE_BASE_URL ?? BASE;
 const CACHE_RERANK_BASE = CACHE_BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
 const MODEL = 'qwen3.7-plus';
-const VERSION = 'AGENT-2.16.4-V2-whole-chunk-v1';
+const VERSION = process.env.AGENT_PROMPT_VERSION ?? 'AGENT-2.16.4-V2-whole-chunk-v1';
 const V2 = join(EXP,'results','V2');
 // 0 means the coordinator's shared dollar guard is authoritative.
 const CAP = Number(process.env.AGENT_TOKEN_CAP ?? 3000000) || Infinity;
@@ -49,7 +49,7 @@ const workerDir=join(V2,'agent-worker-slots');
 const activeCells=join(V2,'_ready','agent-active-cells.json');
 function cellLimit(){
   let n=1;try{n=Math.max(1,JSON.parse(readFileSync(activeCells,'utf8')).length);}catch{}
-  return Math.max(1,Math.floor(leaseSettings().workerMax/n));
+  return Math.max(1,Math.min(Number(process.env.AGENT_CELL_LANE_CAP??60),Math.floor(leaseSettings().workerMax/n)));
 }
 async function workerSlot(){
   mkdirSync(workerDir,{recursive:true,mode:0o700});
