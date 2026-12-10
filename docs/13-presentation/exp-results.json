@@ -1,0 +1,16 @@
+{
+  "metric": null,
+  "n": null,
+  "source": null,
+  "unit": "%",
+  "max": 100,
+  "rows": [
+    {"arm": "G1", "name": "일반 RAG", "sub": "임베딩만", "group": "g", "value": null, "note": null},
+    {"arm": "G2", "name": "일반 RAG", "sub": "BM25만", "group": "g", "value": null, "note": null},
+    {"arm": "R0", "name": "AutoRAG Agent", "sub": "기본", "group": "r", "value": null, "note": null},
+    {"arm": "R1", "name": "AutoRAG Agent", "sub": "+ 임베딩", "group": "r", "value": null, "note": null},
+    {"arm": "R2", "name": "AutoRAG Agent", "sub": "+ 리랭커", "group": "r", "value": null, "note": null},
+    {"arm": "R3", "name": "AutoRAG Agent", "sub": "+ 지식 그래프", "group": "r", "value": null, "note": null},
+    {"arm": "R5", "name": "AutoRAG Agent", "sub": "모두 합침", "group": "r", "value": null, "note": null}
+  ]
+}

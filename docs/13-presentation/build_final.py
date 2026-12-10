@@ -108,14 +108,15 @@ CSS = r"""
 #sc12 .pn.on{opacity:1}
 #sc12 h2,#sc13 h2{position:absolute;left:110px;top:130px;font:900 64px/1.25 "Noto Serif KR",serif;letter-spacing:-1px}
 #sc12 .lead{position:absolute;left:110px;top:225px;font:600 32px Pretendard;color:#6b6457}
-.bars12{position:absolute;left:110px;top:330px;width:1700px}
-.bars12 .row{display:grid;grid-template-columns:420px 1fr 160px;align-items:center;height:118px;border-bottom:1px solid #d6cfbf}
-.bars12 .nm{font:800 34px Pretendard}
-.bars12 .nm small{display:block;font:600 24px Pretendard;color:#6b6457;margin-top:4px}
-.bars12 .tr{height:44px;background:rgba(255,253,247,.7);border:2px dashed #cfc6b4;position:relative}
+.bars12{position:absolute;left:110px;top:300px;width:1700px}
+.bars12 .row{display:grid;grid-template-columns:460px 1fr 180px;align-items:center;height:80px;border-bottom:1px solid #d6cfbf}
+.bars12 .row.gap{border-top:3px solid #b9b09d}
+.bars12 .nm{font:800 30px/1.15 Pretendard;word-break:keep-all}
+.bars12 .nm small{display:block;font:600 22px Pretendard;color:#6b6457;margin-top:2px}
+.bars12 .tr{height:36px;background:rgba(255,253,247,.7);border:2px dashed #cfc6b4;position:relative}
 .bars12 .fl{position:absolute;left:0;top:0;bottom:0;width:0;background:#E8732A;transition:width 1.2s cubic-bezier(.23,1,.32,1)}
-.bars12 .v{font:900 44px Pretendard;text-align:right;color:#8a8170}
-.bars12 .row.base .fl{background:#8a8170}
+.bars12 .v{font:900 40px Pretendard;text-align:right;color:#6b6457}
+.bars12 .row.g .fl{background:#8a8170}
 .src12{position:absolute;left:110px;top:900px;font:600 24px Pretendard;color:#6b6457}
 svg.g12{position:absolute;left:0;top:0;width:1920px;height:1080px}
 svg.g12 .nd rect{fill:#fffdf7;stroke:#1d1b17;stroke-width:3}
@@ -135,6 +136,11 @@ svg.g12 .nd rect,svg.g12 path.e{transition:stroke 300ms cubic-bezier(.23,1,.32,1
 svg.g12 .nd.hl rect{stroke:#C8321E;stroke-width:6}
 svg.g12 .eg.hl path.e{stroke:#C8321E;stroke-width:5;marker-end:url(#ah12r)}
 @media (prefers-reduced-motion:reduce){#sc12 [data-at]{transform:none}}
+body.idle #ctrl,body.idle #chap{opacity:0!important;pointer-events:none}
+/* 작은 화면(1366·1536)에서 글자가 24px 아래로 줄어 4.5:1이 필요해 회색·칩 색을 진하게 */
+#stage .no,#stage .no1,#stage .lbl4{color:#6b6457}
+#sc5 .draft{color:#736b5f}
+body.idle{cursor:none}
 .leg12{position:absolute;right:110px;top:150px;display:flex;gap:28px;font:700 26px Pretendard;color:#6b6457}
 .leg12 i{display:inline-block;width:34px;height:22px;border:4px solid;vertical-align:-3px;margin-right:10px;background:#fffdf7}
 #sc13 .steps{position:absolute;left:110px;top:250px;width:560px;list-style:none}
@@ -142,11 +148,11 @@ svg.g12 .eg.hl path.e{stroke:#C8321E;stroke-width:5;marker-end:url(#ah12r)}
 #sc13 .steps li b{display:block;font:800 34px/1.3 Pretendard;color:#857e72}
 #sc13 .steps li span{display:block;font:600 24px Pretendard;color:#6b6457;margin-top:2px}
 #sc13 .steps li.done b{color:#4a453d}
-#sc13 .steps li:not(.done):not(.now) .who{background:#857e72}
+#sc13 .steps li:not(.done):not(.now) .who{background:#6f685c}
 #sc13 .steps li.now{opacity:1;border-left-color:#C8321E;background:#fffdf7;box-shadow:0 14px 30px rgba(60,40,10,.12)}
 #sc13 .steps li.now b{color:#C8321E}
 #sc13 .who{display:inline-block;font:800 20px Pretendard;color:#fff;padding:2px 10px;margin-right:8px;vertical-align:4px}
-#sc13 .who.h{background:#2D5BD3}#sc13 .who.a{background:#E8732A}
+#sc13 .who.h{background:#2D5BD3}#sc13 .who.a{background:#B4521A}
 #sc13 .vid{position:absolute;left:740px;top:250px;width:1070px;height:602px;background:#1d1b17;box-shadow:0 30px 60px rgba(60,40,10,.22);overflow:hidden}
 #sc13 .vid video{width:100%;height:100%;object-fit:contain;display:block}
 #sc13 .cnt{position:absolute;left:740px;top:880px;font:900 40px Pretendard;color:#C8321E}
@@ -242,13 +248,28 @@ gb += edge("M810 445V560", True, "호출 실패", 900, 500)
 
 LEG = '<div class="leg12"><span><i style="border-color:#E8732A"></i>AI</span><span><i style="border-color:#2D5BD3"></i>사람</span><span><i style="border-color:#1d1b17;border-style:dashed"></i>조건 분기</span></div>'
 
-ARMS = [("기준선", "희소 검색", "base"), ("하이브리드", "희소 + 밀집", ""), ("리랭커", "하이브리드 + 재정렬", ""), ("지식 그래프", "그래프 검색", "")]
-bars = "".join(f'<div class="row {c}" data-at="{i*120}"><div class="nm">{a}<small>{b}</small></div><div class="tr"><div class="fl"></div></div><div class="v">—</div></div>' for i, (a, b, c) in enumerate(ARMS))
+# 검색 실험 값은 exp-results.json에서만 읽음. 값이 null이면 '—'와 빈 막대. 숫자를 여기서 만들지 않음.
+import json
+EXP = json.loads((ROOT / "exp-results.json").read_text(encoding="utf-8"))
+
+
+def bar_row(i, r, prev):
+    v = r.get("value")
+    w = 0 if v is None else max(0.0, min(100.0, float(v) / float(EXP.get("max") or 100) * 100))
+    txt = "—" if v is None else f"{v}{EXP.get('unit') or ''}"
+    sub = r["sub"] + (f" · {r['note']}" if r.get("note") else "")
+    gap = " gap" if prev is not None and prev.get("group") != r.get("group") else ""
+    return (f'<div class="row {r.get("group", "")}{gap}" data-at="{i*120}" data-w="{w:.1f}"><div class="nm">{r["name"]}<small>{sub}</small></div>'
+            f'<div class="tr"><div class="fl"></div></div><div class="v">{txt}</div></div>')
+
+
+bars = "".join(bar_row(i, r, EXP["rows"][i - 1] if i else None) for i, r in enumerate(EXP["rows"]))
+foot = " · ".join(x for x in [EXP.get("metric"), f"{EXP['n']}문항" if EXP.get("n") else None, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
 
 SC12 = f"""
  <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
   <div class="lbl4"><b>다섯 번째 장</b> · 오늘 만든 것</div>
-  <div class="pn" id="p120"><h2>검색 실험</h2><div class="lead">실제 문서 1,062건 · 같은 질문, 같은 모델</div><div class="bars12">{bars}</div><div class="src12">근거 문서를 찾은 비율</div></div>
+  <div class="pn" id="p120"><h2>검색 실험</h2><div class="lead">실제 문서 1,062건 · 같은 질문, 같은 모델</div><div class="bars12">{bars}</div><div class="src12">{foot}</div></div>
   <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080">{g_rag}</svg>{LEG}</div>
   <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{ga}</svg>{LEG}</div>
   <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{gb}</svg>{LEG}</div>
@@ -270,7 +291,7 @@ SC13 = f"""
   <div class="cnt" id="cnt13">1<small>/ 6</small></div>
  </div>"""
 NOTES = ('<aside class="notes" hidden>'
-         '<p>다섯 번째 장 검색 실험: 막대와 값은 1,062건 실험 결과가 나오면 넣는다(지표, 기준선 값, 결과 값). 대사 T2도 같은 값으로 채운다.</p>'
+         '<p>다섯 번째 장 검색 실험: 값은 docs/13-presentation/exp-results.json에 결과표(16:30) 숫자를 그대로 옮기고 다시 빌드한다(metric, n, source, rows[].value, AutoRAG 밖 결합이면 rows[].note). 줄은 결과표에 맞춰 고른다. 대사 T2도 같은 값으로 채운다.</p>'
          '<p>다섯 번째 장 검색 설계·알파봇·베타봇 그림: 명세 기준으로 그린 그림이다. LangGraph 그래프에서 뽑은 그림이 나오면 바꾼다.</p>'
          '<p>여섯 번째 장 시연: 오른쪽 칸에 실제 화면 녹화(video#v13)를 넣는다. 왼쪽 단계는 대사에 맞춰 켜진다.</p>'
          '<p>새 대사 T1~T8: 음성은 고동희 목소리로 만들어 audio/T1.mp3~T8.mp3로 넣는다. 지금은 같은 길이의 무음 대기다.</p>'
@@ -286,7 +307,7 @@ const SEQ=[
  {ch:2,s:2,st:1,a:'s2-1'},{s:2,st:2,a:'s2-2'},{s:2,st:3,a:'s2-3'},{s:2,st:4,a:'s2-4'},{s:2,st:5,t:7000,n:'T1'},
  {ch:3,s:3,st:4,a:'s3-4'},
  {ch:4,s:5,st:0,a:'s1-5'},{s:5,st:1,a:'s5-1'},{s:5,st:2,a:'s5-2'},{s:5,st:3,a:'s5-3'},
- {ch:5,s:12,st:0,t:9000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
+ {ch:5,s:12,st:0,t:10000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
  {ch:6,s:13,st:0,a:'s6-1',min:7000},{s:13,st:1,a:'s6-2',min:5400},{s:13,st:1,t:3600,n:'T6'},{s:13,st:2,a:'s6-3',min:5000},
  {s:13,st:3,t:9000,n:'T7'},{s:13,st:4,a:'s7-3',min:12000},{s:13,st:5,t:6000,n:'T8'},
  {ch:7,s:11,st:0,a:'s11-0'}
@@ -297,7 +318,7 @@ function vis(n){document.querySelectorAll('#stage > .scene').forEach(el=>el.clas
 let T12=[];
 function render12(h){T12.forEach(clearTimeout);T12=[];
  for(let j=0;j<4;j++){const P=$('p12'+j),on=j===h;P.classList.toggle('on',on);
-  P.querySelectorAll('[data-at]').forEach(el=>{el.classList.toggle('in',!on);if(on)T12.push(setTimeout(()=>el.classList.add('in'),+el.dataset.at))});
+  P.querySelectorAll('[data-at]').forEach(el=>{el.classList.toggle('in',!on);const f=el.querySelector('.fl');if(f)f.style.width=on?'0%':el.dataset.w+'%';if(on)T12.push(setTimeout(()=>{el.classList.add('in');if(f)T12.push(setTimeout(()=>f.style.width=el.dataset.w+'%',200))},+el.dataset.at))});
   P.querySelectorAll('[data-hl]').forEach(el=>{el.classList.remove('hl');if(on)T12.push(setTimeout(()=>el.classList.add('hl'),+el.dataset.hl))});}}
 function render13(h){for(let j=0;j<6;j++){const li=$('d13'+j);li.classList.toggle('now',j===h);li.classList.toggle('done',j<h)}$('cnt13').innerHTML=(h+1)+'<small>/ 6</small>'}
 function draw(it){const key=it.s+':'+it.st;if(key===LASTK)return;LASTK=key;if(it.s!==scene)vis(it.s);
@@ -311,6 +332,8 @@ function wait(ms){clearTimeout(TM2);TM2=null;REM=ms;T0=Date.now();if(paused)retu
 function markAuto(){document.body.dataset.reveal=RAUTO?'auto':'click';try{$('ctrl').setAttribute('aria-label',RAUTO?'자동 넘김':'수동 넘김')}catch(err){}}
 function toggleAuto(){RAUTO=!RAUTO;try{sessionStorage.setItem('deck-auto',RAUTO?'auto':'click')}catch(err){}markAuto();
  if(!RAUTO){if(TM2){clearTimeout(TM2);TM2=null;HELD=true}}else if(HELD){HELD=false;wait(350)}}
+let IDLE=0;function poke(){document.body.classList.remove('idle');clearTimeout(IDLE);IDLE=setTimeout(()=>document.body.classList.add('idle'),2500)}
+['mousemove','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,poke,{passive:true}));poke();
 document.addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){e.preventDefault();toggleAuto()}});markAuto();
 function play(k){clearTimeout(TM2);TM2=null;HELD=false;clearTimeout(tm);clearTimeout(tm2);POS=k;const it=SEQ[k];draw(it);prog();const st0=Date.now();
  if(it.a){const pid=++PID;au.onended=()=>{if(pid!==PID||paused)return;wait(Math.max(350,(it.min||0)-(Date.now()-st0)))};
