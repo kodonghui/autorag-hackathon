@@ -127,7 +127,7 @@ guard_lock = threading.Lock()
 spent = 0.0
 inflight = 0
 rate_limited = 0
-reserve = .009  # 4000 input + 4000 output at current public prices, rounded up
+reserve = .010  # 2500 input + 5000 output at public prices, rounded up
 LIMIT = 6
 
 def usage_report():
@@ -139,6 +139,9 @@ def guard():
     if stop.is_set() or SHARED_STOP.exists():
         raise Stop('quota/payment/shared stop or local stop')
 
+def lease_active():
+    return time.time()<DEMO_END and not (READY/'lease-released').exists()
+
 @contextmanager
 def lease():
     # Same exclusive-create lease protocol as agent_eval.mjs. Never unlink a
@@ -146,7 +149,7 @@ def lease():
     path = None
     try:
         DEMO.mkdir(mode=0o700, exist_ok=True)
-        while time.time() < DEMO_END and path is None:
+        while lease_active() and path is None:
             guard()
             for i in range(8):
                 candidate = DEMO / str(i)
@@ -178,7 +181,7 @@ def extract_one(mode, chunk):
         cached = json.loads(cp.read_text())
         return cached['rows'], True
     body = {'model':MODEL,'temperature':0,'enable_thinking':False,
-            'response_format':{'type':'json_object'},'max_tokens':4000,
+            'response_format':{'type':'json_object'},'max_tokens':5000 if mode=='unified' else 4000,
             'messages':[{'role':'system','content':prompt},{'role':'user','content':user}]}
     for attempt in range(4):
         guard()
@@ -211,9 +214,18 @@ def extract_one(mode, chunk):
                 if not isinstance(rows,list):
                     raise ValueError('rows not a list')
                 cleaned = []
+                skipped = 0
                 for row in rows:
-                    if not isinstance(row,dict) or row.get('value') is None:
+                    if not isinstance(row,dict):
                         raise ValueError('invalid extracted row')
+                    if row.get('value') is None:
+                        if mode!='unified':
+                            raise ValueError('invalid extracted row')
+                        # Empty values are not facts. Preserve a count, rather
+                        # than converting null to a literal or discarding other
+                        # valid rows from the same response.
+                        skipped += 1
+                        continue
                     rr = {k:row.get(k) for k in FIELDS[mode]}
                     rr.update(chunk_id=chunk['chunk_id'],source=chunk['source'])
                     if mode in ('graph','unified'):
@@ -226,7 +238,8 @@ def extract_one(mode, chunk):
                         if mode=='unified':
                             rr['item']=rr['relation']
                     cleaned.append(rr)
-                dump(cp, {'identity':identity,'usage':u,'cost_usd_before_cache':cost,'rows':cleaned})
+                dump(cp, {'identity':identity,'usage':u,'cost_usd_before_cache':cost,
+                          'skipped_null_value_rows':skipped,'rows':cleaned})
                 return cleaned, False
             except urllib.error.HTTPError as e:
                 from qwen_quota_guard import detect
@@ -238,6 +251,9 @@ def extract_one(mode, chunk):
                         rate_limited += 1
                 if e.code != 429 or attempt == 3:
                     raise RuntimeError(f'HTTP {e.code}') from None
+            except (ValueError,KeyError,IndexError,TimeoutError,urllib.error.URLError) as e:
+                if attempt==3:
+                    raise RuntimeError('response schema, parsing or transport failed after four attempts') from None
             finally:
                 with guard_lock:
                     inflight -= 1
@@ -254,7 +270,7 @@ def extract(mode, records):
     errors=[]
     # Four actively compete for lease slots during recording. Once the shared
     # lease window ends, probe for the highest sustainable concurrency.
-    workers=4 if time.time() < DEMO_END else 8
+    workers=4 if lease_active() else 2
     def consume(ex, batch):
         futures={ex.submit(extract_one, mode, c):c for c in batch}
         for fut in concurrent.futures.as_completed(futures):
@@ -273,16 +289,16 @@ def extract(mode, records):
     while i<len(records):
         if stop.is_set() or SHARED_STOP.exists():
             break
-        protected=time.time()<DEMO_END
+        protected=lease_active()
         active=min(workers,4) if protected else max(workers,1)
-        batch=records[i:i+max(48,active)]
+        batch=records[i:i+(48 if protected else max(1,active*2))]
         before=rate_limited
         with concurrent.futures.ThreadPoolExecutor(active) as ex:
             consume(ex,batch)
         i+=len(batch)
         limited=rate_limited-before
         if not protected:
-            workers=max(1,active//2) if limited else min(64,active*2)
+            workers=max(1,active//2) if limited else min(32,active*2)
         with (folder/'concurrency.jsonl').open('a') as f:
             f.write(json.dumps({'at':datetime.now(KST).isoformat(),'active':active,
                     'next':workers,'protected':protected,'429':limited,'completed':len(by_id)})+'\n')
