@@ -1,0 +1,247 @@
+"""멘토링 덱(12/9)에서 3분 영상용 덱을 만든다.
+실행: python3 -I docs/13-presentation/build_final.py  (저장소 루트에서)
+결과: docs/13-presentation/deck/index.html
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "source" / "mentoring-deck-2026-12-09.html"
+OUT = ROOT / "deck" / "index.html"
+
+s = SRC.read_text(encoding="utf-8")
+
+
+def rep(a, b, count=1):
+    global s
+    n = s.count(a)
+    assert n >= 1, f"not found: {a[:60]}"
+    s = s.replace(a, b, count)
+
+
+# 장 번호(새 순서)
+rep('<b>다섯 번째 장</b> · 해결 방법', '<b>네 번째 장</b> · 해결 방법')
+rep('<b>열한 번째 장</b> · 마무리', '<b>일곱 번째 장</b> · 마무리')
+
+# 2장 'AI도 같이 퇴사' 단계: 원래 23초 대사에 맞춘 움직임을 줄인 대사(약 8초)에 맞춤
+rep("[[300,'a20'],[3100,'a21'],[7700,'a22'],[12700,'a23'],[15500,'a24']]",
+    "[[200,'a20'],[900,'a21'],[2000,'a22'],[3300,'a23'],[4200,'a24']]")
+rep("},19600));T2.push(setTimeout(()=>$('a25').classList.add('on'),20600))",
+    "},5400));T2.push(setTimeout(()=>$('a25').classList.add('on'),6000))")
+
+# 원래 시작 코드(해시로 장 열기)는 새 재생 목록이 대신함
+i0 = s.index("const m=(location.hash||'')")
+i1 = s.index("</script></body></html>")
+s = s[:i0] + s[i1:]
+
+# ───────── 새 장면 CSS ─────────
+CSS = r"""
+/* ===== 5장 오늘 만든 것 · 6장 시연 ===== */
+#sc12,#sc13{background:#EFE9DC;color:#1d1b17}
+#sc12 .pn{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+#sc12 .pn.on{opacity:1}
+#sc12 h2,#sc13 h2{position:absolute;left:110px;top:130px;font:900 64px/1.25 "Noto Serif KR",serif;letter-spacing:-1px}
+#sc12 .lead{position:absolute;left:110px;top:225px;font:600 32px Pretendard;color:#6b6457}
+.bars12{position:absolute;left:110px;top:330px;width:1700px}
+.bars12 .row{display:grid;grid-template-columns:420px 1fr 160px;align-items:center;height:118px;border-bottom:1px solid #d6cfbf}
+.bars12 .nm{font:800 34px Pretendard}
+.bars12 .nm small{display:block;font:600 24px Pretendard;color:#6b6457;margin-top:4px}
+.bars12 .tr{height:44px;background:rgba(255,253,247,.7);border:2px dashed #cfc6b4;position:relative}
+.bars12 .fl{position:absolute;left:0;top:0;bottom:0;width:0;background:#E8732A;transition:width 1.2s cubic-bezier(.23,1,.32,1)}
+.bars12 .v{font:900 44px Pretendard;text-align:right;color:#8a8170}
+.bars12 .row.base .fl{background:#8a8170}
+.src12{position:absolute;left:110px;top:900px;font:600 24px Pretendard;color:#6b6457}
+svg.g12{position:absolute;left:0;top:0;width:1920px;height:1080px}
+svg.g12 .nd rect{fill:#fffdf7;stroke:#1d1b17;stroke-width:3}
+svg.g12 .nd.ai rect{stroke:#E8732A;stroke-width:4}
+svg.g12 .nd.hu rect{stroke:#2D5BD3;stroke-width:4}
+svg.g12 .nd.se rect{fill:#1d1b17}
+svg.g12 .nd.se text{fill:#fffdf7}
+svg.g12 .nd.dc rect{fill:#f6efe0;stroke-dasharray:10 6}
+svg.g12 text{font-family:Pretendard;font-weight:800;font-size:30px;fill:#1d1b17;text-anchor:middle;dominant-baseline:central}
+svg.g12 text.sm{font-size:24px;font-weight:700;fill:#6b6457}
+svg.g12 path.e{fill:none;stroke:#1d1b17;stroke-width:3;marker-end:url(#ah12)}
+svg.g12 path.e.c{stroke-dasharray:12 8}
+svg.g12 text.el{font-size:24px;font-weight:800;fill:#C8321E}
+.leg12{position:absolute;right:110px;top:150px;display:flex;gap:28px;font:700 26px Pretendard;color:#6b6457}
+.leg12 i{display:inline-block;width:34px;height:22px;border:4px solid;vertical-align:-3px;margin-right:10px;background:#fffdf7}
+#sc13 .steps{position:absolute;left:110px;top:250px;width:560px;list-style:none}
+#sc13 .steps li{position:relative;padding:16px 20px 16px 28px;border-left:8px solid #d6cfbf;margin-bottom:10px;transition:border-color .4s,background .4s,color .4s}
+#sc13 .steps li b{display:block;font:800 34px/1.3 Pretendard;color:#857e72}
+#sc13 .steps li span{display:block;font:600 24px Pretendard;color:#6b6457;margin-top:2px}
+#sc13 .steps li.done b{color:#4a453d}
+#sc13 .steps li:not(.done):not(.now) .who{background:#857e72}
+#sc13 .steps li.now{opacity:1;border-left-color:#C8321E;background:#fffdf7;box-shadow:0 14px 30px rgba(60,40,10,.12)}
+#sc13 .steps li.now b{color:#C8321E}
+#sc13 .who{display:inline-block;font:800 20px Pretendard;color:#fff;padding:2px 10px;margin-right:8px;vertical-align:4px}
+#sc13 .who.h{background:#2D5BD3}#sc13 .who.a{background:#E8732A}
+#sc13 .vid{position:absolute;left:740px;top:250px;width:1070px;height:602px;background:#1d1b17;box-shadow:0 30px 60px rgba(60,40,10,.22);overflow:hidden}
+#sc13 .vid video{width:100%;height:100%;object-fit:contain;display:block}
+#sc13 .cnt{position:absolute;left:740px;top:880px;font:900 40px Pretendard;color:#C8321E}
+#sc13 .cnt small{font:700 28px Pretendard;color:#6b6457;margin-left:6px}
+"""
+rep("</style></head>", CSS + "</style></head>")
+
+
+# ───────── 그래프 도우미(직선·직각 연결) ─────────
+def node(x, y, w, h, label, kind="", sub=""):
+    t = f'<g class="nd {kind}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{8 if kind!="se" else h//2}"/>'
+    if "|" in sub:
+        a, b = sub.split("|")
+        t += f'<text x="{x+w/2}" y="{y+h/2-30}">{label}</text><text class="sm" x="{x+w/2}" y="{y+h/2+8}">{a}</text><text class="sm" x="{x+w/2}" y="{y+h/2+40}">{b}</text>'
+    elif sub:
+        t += f'<text x="{x+w/2}" y="{y+h/2-16}">{label}</text><text class="sm" x="{x+w/2}" y="{y+h/2+20}">{sub}</text>'
+    else:
+        t += f'<text x="{x+w/2}" y="{y+h/2}">{label}</text>'
+    return t + "</g>"
+
+
+def edge(d, cond=False, label="", lx=0, ly=0):
+    t = f'<path class="e{" c" if cond else ""}" d="{d}"/>'
+    if label:
+        t += f'<text class="el" x="{lx}" y="{ly}">{label}</text>'
+    return t
+
+
+DEFS = '<defs><marker id="ah12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d1b17"/></marker></defs>'
+
+# 검색 설계(왼쪽 → 오른쪽 한 줄)
+pipe = [("자료", "", "xlsx · docx · pdf · eml"), ("개인정보 가리기", "", "정규식"), ("색인", "ai", "AutoRAG Agent"),
+        ("근거 검색", "ai", "AutoRAG Agent|승인본만"), ("답 쓰기", "ai", "Qwen · 근거만 보고")]
+g_rag = DEFS
+x = 110
+for k, (lb, kd, sb) in enumerate(pipe):
+    g_rag += node(x, 470, 300, 150, lb, kd, sb)
+    if k < len(pipe) - 1:
+        g_rag += edge(f"M{x+300} 545H{x+350}")
+    x += 350
+g_rag += node(1160, 720, 300, 110, "후임자 질문", "hu")
+g_rag += edge("M1310 720V620")
+g_rag += node(1510, 720, 300, 110, "답 + 근거", "hu")
+g_rag += edge("M1660 620V720")
+
+# 알파봇 그래프
+ga = DEFS
+ga += node(110, 330, 160, 90, "시작", "se")
+ga += node(330, 320, 300, 110, "값·날짜·출처 추출", "ai", "Qwen")
+ga += node(690, 320, 260, 110, "지식 표", "", "최신 후보")
+ga += node(1010, 320, 260, 110, "초안 쓰기", "ai", "Qwen")
+ga += node(1330, 320, 260, 110, "빈칸 검사", "dc")
+ga += node(1650, 330, 160, 90, "끝", "se")
+ga += edge("M270 375H330") + edge("M630 375H690") + edge("M950 375H1010") + edge("M1270 375H1330")
+ga += edge("M1590 375H1650", True, "빈칸 없음", 1620, 292)
+ga += node(1330, 560, 260, 110, "근거 찾기", "ai", "자료 다시 검색")
+ga += edge("M1460 430V560", True, "빈칸 있음", 1560, 500)
+ga += node(1330, 790, 260, 110, "보완 질문", "hu", "떠나는 사람에게")
+ga += edge("M1460 670V790", True, "근거 없음", 1560, 735)
+ga += node(1010, 560, 260, 110, "빈칸 채움", "", "출처 붙임")
+ga += edge("M1330 615H1270", True, "근거 있음", 1300, 532)
+ga += edge("M1140 560V430")
+ga += edge("M1590 845H1730V420", False)
+
+# 베타봇 그래프
+gb = DEFS
+gb += node(110, 330, 160, 90, "질문", "hu")
+gb += node(330, 320, 260, 110, "범위 검사", "dc")
+gb += node(650, 320, 320, 110, "근거 검색", "ai", "AutoRAG Agent")
+gb += node(1030, 320, 260, 110, "근거 판단", "dc")
+gb += node(1350, 320, 320, 110, "답 + 근거", "ai", "Qwen")
+gb += edge("M270 375H330") + edge("M590 375H650", True, "업무 안", 620, 292) + edge("M970 375H1030")
+gb += edge("M1290 375H1350", True, "있음", 1320, 292)
+gb += node(330, 560, 260, 110, "범위 밖 안내", "")
+gb += edge("M460 430V560", True, "업무 밖", 540, 500)
+gb += node(1030, 560, 260, 110, "모름", "")
+gb += edge("M1160 430V560", True, "없음", 1210, 500)
+gb += node(1030, 790, 260, 110, "팀장에게 문의", "hu", "문의 초안: Qwen")
+gb += edge("M1160 670V790")
+gb += node(650, 560, 320, 110, "실패 · 다시 시도", "")
+gb += edge("M810 430V560", True, "호출 실패", 900, 500)
+
+LEG = '<div class="leg12"><span><i style="border-color:#E8732A"></i>AI</span><span><i style="border-color:#2D5BD3"></i>사람</span><span><i style="border-color:#1d1b17;border-style:dashed"></i>조건 분기</span></div>'
+
+ARMS = [("기준선", "희소 검색", "base"), ("하이브리드", "희소 + 밀집", ""), ("리랭커", "하이브리드 + 재정렬", ""), ("지식 그래프", "그래프 검색", "")]
+bars = "".join(f'<div class="row {c}"><div class="nm">{a}<small>{b}</small></div><div class="tr"><div class="fl"></div></div><div class="v">—</div></div>' for a, b, c in ARMS)
+
+SC12 = f"""
+ <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
+  <div class="lbl4"><b>다섯 번째 장</b> · 오늘 만든 것</div>
+  <div class="pn" id="p120"><h2>검색 실험</h2><div class="lead">실제 문서 1,062건 · 같은 질문, 같은 모델</div><div class="bars12">{bars}</div><div class="src12">근거 문서를 찾은 비율</div></div>
+  <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080">{g_rag}</svg>{LEG}</div>
+  <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{ga}</svg>{LEG}</div>
+  <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{gb}</svg>{LEG}</div>
+ </div>"""
+
+STEPS = [("자료 올리기", "h", "떠나는 사람", "개인정보 가리기 · 원본 삭제"),
+         ("알파봇 초안", "a", "Qwen", "빈칸은 근거부터, 없으면 질문"),
+         ("승인", "h", "팀장", "승인본만 후임자에게"),
+         ("질문과 답", "a", "AutoRAG Agent · Qwen", "근거와 함께 답"),
+         ("모름 → 문의 → 새 버전", "h", "팀장", "답이 인수인계서 v2로"),
+         ("패키지", "h", "후임자", "Claude Code에 바로")]
+lis = "".join(f'<li id="d13{k}"><b>{t}</b><span><em class="who {c}">{w}</em>{d}</span></li>' for k, (t, c, w, d) in enumerate(STEPS))
+SC13 = f"""
+ <div class="scene off" id="sc13"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
+  <div class="lbl4"><b>여섯 번째 장</b> · 시연</div>
+  <h2 style="top:130px">떠나는 사람에서 팀장을 거쳐 후임자까지</h2>
+  <ol class="steps">{lis}</ol>
+  <div class="vid"><video id="v13" muted playsinline preload="auto"></video></div>
+  <div class="cnt" id="cnt13">1<small>/ 6</small></div>
+ </div>"""
+NOTES = ('<aside class="notes" hidden>'
+         '<p>다섯 번째 장 검색 실험: 막대와 값은 1,062건 실험 결과가 나오면 넣는다(지표, 기준선 값, 결과 값). 대사 T2도 같은 값으로 채운다.</p>'
+         '<p>다섯 번째 장 검색 설계·알파봇·베타봇 그림: 명세 기준으로 그린 그림이다. LangGraph 그래프에서 뽑은 그림이 나오면 바꾼다.</p>'
+         '<p>여섯 번째 장 시연: 오른쪽 칸에 실제 화면 녹화(video#v13)를 넣는다. 왼쪽 단계는 대사에 맞춰 켜진다.</p>'
+         '<p>새 대사 T1~T8: 음성은 고동희 목소리로 만들어 audio/T1.mp3~T8.mp3로 넣는다. 지금은 같은 길이의 무음 대기다.</p>'
+         '</aside>')
+rep('</div></div></div>\n </div>\n</div>\n<div id="gate">', '</div></div></div>\n </div>' + SC12 + SC13 + NOTES + '\n</div>\n<div id="gate">')
+
+# ───────── 재생 목록(3분) ─────────
+JS = r"""
+<script>
+/* SEQ: s=장면, st=단계, a=원본 음성, t=새 음성 자리(무음, ms), min=최소 길이(ms), ch=장 시작 */
+const SEQ=[
+ {ch:1,s:1,st:0,a:'s1-0'},{s:1,st:3,a:'s1-3'},
+ {ch:2,s:2,st:1,a:'s2-1'},{s:2,st:2,a:'s2-2'},{s:2,st:3,a:'s2-3'},{s:2,st:4,a:'s2-4'},{s:2,st:5,t:7000,n:'T1'},
+ {ch:3,s:3,st:4,a:'s3-4'},
+ {ch:4,s:5,st:0,a:'s1-5'},{s:5,st:1,a:'s5-1'},{s:5,st:2,a:'s5-2'},{s:5,st:3,a:'s5-3'},
+ {ch:5,s:12,st:0,t:8000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
+ {ch:6,s:13,st:0,a:'s6-1',min:7000},{s:13,st:1,a:'s6-2',min:5400},{s:13,st:1,t:3600,n:'T6'},{s:13,st:2,a:'s6-3',min:5000},
+ {s:13,st:3,t:9000,n:'T7'},{s:13,st:4,a:'s7-3',min:12000},{s:13,st:5,t:6000,n:'T8'},
+ {ch:7,s:11,st:0,a:'s11-0'}
+];
+const CH2=['문제 제기','원인','시장','해결 방법','오늘 만든 것','시연','마무리'];
+let POS=0,TM2=null,T0=0,REM=0,LASTK='';
+function vis(n){document.querySelectorAll('#stage > .scene').forEach(el=>el.classList.toggle('off',el.id!=='sc'+n));scene=n}
+function render12(h){for(let j=0;j<4;j++)$('p12'+j).classList.toggle('on',j===h)}
+function render13(h){for(let j=0;j<6;j++){const li=$('d13'+j);li.classList.toggle('now',j===h);li.classList.toggle('done',j<h)}$('cnt13').innerHTML=(h+1)+'<small>/ 6</small>'}
+function draw(it){const key=it.s+':'+it.st;if(key===LASTK)return;LASTK=key;if(it.s!==scene)vis(it.s);
+ if(it.s===1){i=it.st;sc1.innerHTML=`<div class="no1"><b>첫 번째 장</b> · 문제 제기</div><div class="shot">${shotsA[i]()}</div>`}
+ else if(it.s===2){b=it.st;render2()}else if(it.s===3){c=it.st;render3()}else if(it.s===5){e=it.st;render5()}
+ else if(it.s===11){k11=it.st;render11()}else if(it.s===12){render12(it.st)}else if(it.s===13){render13(it.st)}
+ markChap()}
+function prog(){pg.style.transition='none';pg.style.opacity=.6;pg.style.width=(POS/(SEQ.length-1)*100)+'%'}
+function wait(ms){clearTimeout(TM2);REM=ms;T0=Date.now();if(paused)return;TM2=setTimeout(()=>{if(POS<SEQ.length-1)play(POS+1)},ms)}
+function play(k){clearTimeout(TM2);clearTimeout(tm);clearTimeout(tm2);POS=k;const it=SEQ[k];draw(it);prog();const st0=Date.now();
+ if(it.a){const pid=++PID;au.onended=()=>{if(pid!==PID||paused)return;wait(Math.max(350,(it.min||0)-(Date.now()-st0)))};
+  au.src=A('audio/'+it.a+'.mp3');au.currentTime=0;if(paused)return;au.play().catch(err=>{if(pid!==PID||err.name==='AbortError')return;blocked()})}
+ else{++PID;au.onended=null;au.pause();wait(it.t)}}
+function next(){if(POS<SEQ.length-1)play(POS+1)}
+function prev(){if(POS>0){LASTK='';play(POS-1)}}
+function goScene(ch){const k=SEQ.findIndex(x=>x.ch===ch);if(k>=0){LASTK='';play(k)}}
+function setScene(){goScene(1)}
+function show(){}
+function hash(){}
+function autoNext(){}
+function chapNow(){let ch=1;for(let k=0;k<=POS;k++)if(SEQ[k].ch)ch=SEQ[k].ch;return ch}
+function markChap(){const cn=chapNow();[...chap.children].forEach((x,k)=>x.classList.toggle('cur',k+1===cn))}
+function unblock(){BLK=false;$('gate').classList.remove('on');paused=false;try{ppIcon()}catch(err){}LASTK='';play(POS)}
+function togglePause(){if(BLK){unblock();return}paused=!paused;try{ppIcon()}catch(err){}
+ if(paused){au.pause();clearTimeout(TM2);REM=Math.max(0,REM-(Date.now()-T0))}
+ else{const it=SEQ[POS];if(it.a&&au.src&&!au.ended){au.play().catch(()=>{})}else{wait(REM)}}}
+chap.innerHTML='';CH2.forEach((t,k)=>{const bt=document.createElement('button');bt.textContent=(k+1)+' '+t;bt.onclick=ev=>{ev.stopPropagation();goScene(k+1)};chap.appendChild(bt)});
+['cPs','cNs'].forEach(id=>{const o=$(id),n=o.cloneNode(true);o.replaceWith(n);n.addEventListener('click',ev=>{ev.stopPropagation();const c0=chapNow();goScene(id==='cPs'?Math.max(1,c0-1):Math.min(7,c0+1))})});
+(function(){const m=(location.hash||'').match(/^#p(\d+)$/);if(m){paused=true;try{ppIcon()}catch(err){}const k=Math.min(SEQ.length-1,+m[1]);POS=k;LASTK='';vis(SEQ[k].s);draw(SEQ[k]);prog()}else{play(0)}})();
+</script>"""
+rep("</script></body></html>", "</script>" + JS + "</body></html>")
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text(s, encoding="utf-8")
+print(OUT, len(s))
