@@ -126,6 +126,17 @@ def attach_reused_answer(split, rows, r0_judged_paths):
         other = baseline_judged.get(r['id'])
         if other is None:
             continue
+        if r.get('err'):
+            # R0's 15:08 error rule clears failed Agent answers before scoring.
+            # Preserve the actual raw answer for audit, but never credit it.
+            if other.get('verdict') is not None or not other.get('judge_err'):
+                raise ValueError(f'failed R0 answer was scored: {r["id"]}')
+            judged.append({
+                **r, 'verdict': None, 'reason': None, 'judge_usage': {},
+                'judge_err': other.get('judge_err'),
+                'judgement_source': 'R0 failed question, no credit',
+            })
+            continue
         if (other.get('answer') or '') != r['answer']:
             raise ValueError(f'R0 answer changed before judgement: {r["id"]}')
         judged.append({
@@ -145,14 +156,22 @@ def attach_reused_answer(split, rows, r0_judged_paths):
 
 def validate(split, r0_paths, judged_paths):
     if split == 'test':
-        frozen = verify_freeze()
+        if (OUT / 'test.operational.policy.json').exists():
+            from r3_all300_operations import verify_operational_freeze
+            frozen = verify_operational_freeze()
+        else:
+            frozen = verify_freeze()
         marker = obj(OUT / 'test.run.started.json')
         assert marker['attempt'] == 1 and marker['freeze_sha256'] == sha256_file(OUT / 'config.freeze.json')
         assert dt.datetime.fromisoformat(marker['started_kst']) >= dt.datetime.fromisoformat(frozen['frozen_at_kst'])
     qs = read_jsonl(DATASET / f'golden-{split}.jsonl')
     ids = [q['id'] for q in qs]
     all_ids = set(ids)
-    r0 = available_rows(r0_paths, all_ids)
+    if split == 'test' and (OUT / 'test.operational.policy.json').exists():
+        from r3_all300_operations import normalized_r0_rows
+        r0 = normalized_r0_rows(r0_paths, all_ids)
+    else:
+        r0 = available_rows(r0_paths, all_ids)
     bundles = read_jsonl(OUT / f'{split}.progress.jsonl')
     by_id = {b['id']: b for b in bundles}
     generated = read_jsonl(OUT / f'{split}.generated.jsonl')
