@@ -60,7 +60,7 @@ export function setValue(db:Store,key:string,value:string|null,unknown=false,can
   db.run("UPDATE knowledge_items SET is_latest=0,confirmed_by_a=0 WHERE case_id=? AND version=0 AND key=?",CASE,key);
   db.run("INSERT INTO knowledge_items(id,case_id,version,key,label,value,source_kind,previous_value,author_role,is_latest,confirmed_by_a,created_at) VALUES(?,?,0,?,?,?,'A',?,'A',1,1,?)",uid(),CASE,key,old.label,clean,previous,now());
   const fileValue=system.find(r=>r.is_latest)?.value??system[0]?.value??null;
-  items[i]={key,label:old.label,value:clean,source:{kind:'A'},state:unknown?'unknown':unknownValue(clean)?'empty':'filled',fileValue,candidates:system.map(knowledgeDTO)};
+  items[i]={key,label:old.label,value:clean,source:{kind:'A'},state:unknown||(!!clean&&unknownValue(clean))?'unknown':unknownValue(clean)?'empty':'filled',fileValue,candidates:system.map(knowledgeDTO)};
  }
  const q=db.get('SELECT * FROM questions WHERE case_id=? AND item_key=?',CASE,key);
  if(q){

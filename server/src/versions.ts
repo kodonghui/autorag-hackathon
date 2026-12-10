@@ -34,7 +34,8 @@ export function commitVersion(db:Store,sourceId:string,cause:'approval'|'inquiry
  const next=(db.case().latestVersion??0)+1;
  const id=CASE+':v'+next,at=now();
  db.run("INSERT INTO rag_indexes(id,case_id,scope,version,status,agent_index_ref,created_at) VALUES(?,?,'approved',?,'building','pending',?)",id,CASE,next,at);
- db.run('INSERT INTO versions(case_id,version,cause,source_id,approved_at,items_json,markdown,index_id) VALUES(?,?,?,?,?,?,?,?)',CASE,next,cause,sourceId,at,JSON.stringify(items),body,id);
+ const publicItems=items.map(({candidates,fileValue,...selected})=>selected);
+ db.run('INSERT INTO versions(case_id,version,cause,source_id,approved_at,items_json,markdown,index_id) VALUES(?,?,?,?,?,?,?,?)',CASE,next,cause,sourceId,at,JSON.stringify(publicItems),body,id);
  for(const r of snapshot){
   db.run("INSERT INTO knowledge_items(id,case_id,version,key,label,value,decided_date,source_kind,source_file,source_locator,previous_value,reason,author_role,is_latest,confirmed_by_a,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)",
     id+':'+uid(),CASE,next,r.key,r.label,r.value,r.decided_date??null,r.source_kind,r.source_file??null,r.source_locator??null,r.previous_value??null,r.reason??null,r.author_role,r.confirmed_by_a??0,at);
