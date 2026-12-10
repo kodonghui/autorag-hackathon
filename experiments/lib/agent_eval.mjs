@@ -17,6 +17,9 @@ const SOURCE = '/home/orca/data/bootcamp-dummynator-scale';
 // Explicit opt-in prevents changing URL-bearing cache identities in old runs.
 const BASE = process.env.AGENT_QWEN_BASE_URL ?? 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1';
 const RERANK_BASE = BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
+// Transport can use the usage proxy while preserving pre-proxy cache identity.
+const CACHE_BASE = process.env.AGENT_CACHE_BASE_URL ?? BASE;
+const CACHE_RERANK_BASE = CACHE_BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
 const MODEL = 'qwen3.7-plus';
 const VERSION = 'AGENT-2.16.4-v1';
 // 0 means the coordinator's shared dollar guard is authoritative.
@@ -173,7 +176,9 @@ async function main() {
         if (body.stream) body.stream_options = { ...body.stream_options, include_usage: true };
       }
       const payload = JSON.stringify(body);
-      const hash = createHash('sha256').update(body.model + '\n' + VERSION + '\n' + url + '\n' + payload).digest('hex');
+      const cacheUrl = url.startsWith(BASE + '/') ? CACHE_BASE + url.slice(BASE.length) :
+        CACHE_RERANK_BASE + url.slice(RERANK_BASE.length);
+      const hash = createHash('sha256').update(body.model + '\n' + VERSION + '\n' + cacheUrl + '\n' + payload).digest('hex');
       const cachedPath = join(cacheDir, hash + '.json');
       const call = { question_id: q.id, call_id: randomUUID(), model: body.model, cache_key: hash, api_called: false, cache_hit: false, usage: null };
       const start = new Date();
