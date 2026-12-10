@@ -1,0 +1,20 @@
+{
+  "project": "autorag-hackathon",
+  "arm": "G2-K",
+  "checked_at_kst": "2026-12-10T14:36:51.768702+09:00",
+  "readback": true,
+  "sample_runs": 1,
+  "run_id": "4f1e511b-a3b1-43a5-9cbc-4c8a7d737831",
+  "run_type": "llm",
+  "both_tags_present": true,
+  "project_matches": true,
+  "inputs_full_mask": true,
+  "outputs_full_mask": true,
+  "metadata_arm_matches": true,
+  "trace_usage_metadata": {
+    "input_tokens": 246,
+    "output_tokens": 34,
+    "total_tokens": 280
+  },
+  "valid": true
+}

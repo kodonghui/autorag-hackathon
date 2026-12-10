@@ -1,0 +1,25 @@
+{
+  "arm": "G2-K",
+  "chunks": 1428,
+  "documents": 976,
+  "chunk_source": "/home/orca/work/qwen-exp/results/G2/chunks.jsonl",
+  "chunks_sha256": "cc1d5219e3a34d022792df47363b154ccf3bd2e10e00eada47b69983f430853a",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+  "tokenizer": "kiwi",
+  "kiwi_version": "0.25.1",
+  "kiwi_model_type": "cong",
+  "kiwi_PJ018_tokens": [
+    "pj",
+    "-",
+    "018"
+  ],
+  "g2_PJ018_tokens": [
+    "pj",
+    "018"
+  ],
+  "k1": 1.5,
+  "b": 0.75,
+  "idf": "log(1+(N-df+0.5)/(df+0.5))",
+  "avgdl": 294.07282913165267,
+  "vocabulary": 1928
+}

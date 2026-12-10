@@ -1,0 +1,88 @@
+{
+  "checked_at_kst": "2026-12-10T14:31:14.153+09:00",
+  "started_kst": "2026-12-10T14:31:09.635+09:00",
+  "wall_seconds": 4.517974,
+  "n": 100,
+  "chunks": 1428,
+  "staging_entries": 986,
+  "nonempty_documents": 976,
+  "input_limit_official_tokens_per_row": 8192,
+  "max_batch_rows_official": 10,
+  "max_chunk_chars": 1000,
+  "max_chunk_utf8_bytes": 1704,
+  "max_question_chars": 50,
+  "max_question_utf8_bytes": 106,
+  "original_embedding_batches_verified": 154,
+  "original_batch_max_rows": 10,
+  "max_batch_prompt_tokens": 6139,
+  "batches_total_tokens_above_single_row_limit": 0,
+  "model": "text-embedding-v4",
+  "dimensions": 1024,
+  "document_vectors_verified": 1428,
+  "question_vectors_verified": 100,
+  "document_norm_min": 0.9999998979495289,
+  "document_norm_max": 1.0000001715328557,
+  "query_norm_min": 0.9999998849484888,
+  "query_norm_max": 1.0000001122986262,
+  "cosine_top5_exact_logged": 100,
+  "dot_top5_order_agreement": 100,
+  "dot_top5_set_agreement": 100,
+  "cosine": {
+    "n": 100,
+    "with_evidence": 85,
+    "all_found": 4,
+    "any_found": 16
+  },
+  "dot": {
+    "n": 100,
+    "with_evidence": 85,
+    "all_found": 4,
+    "any_found": 16
+  },
+  "cosine_top50_chunks": {
+    "n": 100,
+    "with_evidence": 85,
+    "all_found": 18,
+    "any_found": 31
+  },
+  "median_first_gold_chunk_rank_among_reachable": 75.5,
+  "reachable_evidence_questions": 80,
+  "unique_gold_files": 136,
+  "gold_files_with_no_chunk": 5,
+  "evidence_questions_all_gold_indexed": 80,
+  "evidence_questions_any_gold_indexed": 80,
+  "pj_number": {
+    "G1": {
+      "n": 100,
+      "with_evidence": 85,
+      "all_found": 4,
+      "any_found": 16
+    },
+    "G2": {
+      "n": 100,
+      "with_evidence": 85,
+      "all_found": 30,
+      "any_found": 50
+    }
+  },
+  "no_pj_number": {
+    "G1": {
+      "n": 0,
+      "with_evidence": 0,
+      "all_found": 0,
+      "any_found": 0
+    },
+    "G2": {
+      "n": 0,
+      "with_evidence": 0,
+      "all_found": 0,
+      "any_found": 0
+    }
+  },
+  "pj_regex": "(?i)\\bPJ\\s*[-–]?\\s*\\d+\\b",
+  "document_mapping_verified": true,
+  "batch_index_alignment_verified": true,
+  "original_chunks_sha256": "cc1d5219e3a34d022792df47363b154ccf3bd2e10e00eada47b69983f430853a",
+  "original_vectors_sha256": "a7b50bc2ec55811f0314e4155e5316b4982ec5b75fd3baf029cc1990e58471bb",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d"
+}

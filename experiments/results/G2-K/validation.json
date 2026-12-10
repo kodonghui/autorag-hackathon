@@ -1,0 +1,30 @@
+{
+  "valid": true,
+  "n": 100,
+  "chunks": 1428,
+  "chunk_parity_G2": true,
+  "kiwi_version": "0.25.1",
+  "bm25_ranking_verified": 100,
+  "G2_rank_unchanged": 100,
+  "retrieval_generation_alignment": 100,
+  "generation_cache_verified": 100,
+  "judge_cache_verified": 100,
+  "documents_per_top5_chunks": {
+    "4": 17,
+    "5": 83
+  },
+  "generation_cache_hits": 0,
+  "judging_cache_hits": 0,
+  "ledger": {
+    "calls": 200,
+    "success": 200,
+    "failure": 0,
+    "usage_verified": true,
+    "response_caches_verified": 200,
+    "tracing": {
+      "succeeded": 200,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+}

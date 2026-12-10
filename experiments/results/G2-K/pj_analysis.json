@@ -1,0 +1,104 @@
+{
+  "n": 100,
+  "baseline_G2": {
+    "n": 100,
+    "evidence_n": 85,
+    "hit_all": 30,
+    "hit_any": 50,
+    "correct": 66,
+    "partial": 25,
+    "wrong": 9
+  },
+  "G2_K": {
+    "n": 100,
+    "evidence_n": 85,
+    "hit_all": 18,
+    "hit_any": 39,
+    "correct": 58,
+    "partial": 11,
+    "wrong": 31
+  },
+  "same_document_order": 0,
+  "paired_changes": {
+    "hit_all": {
+      "n": 85,
+      "improved": 2,
+      "regressed": 14,
+      "unchanged": 69
+    },
+    "hit_any": {
+      "n": 85,
+      "improved": 3,
+      "regressed": 14,
+      "unchanged": 68
+    },
+    "correct": {
+      "n": 100,
+      "improved": 5,
+      "regressed": 13,
+      "unchanged": 82
+    }
+  },
+  "pj_questions": {
+    "n": 100,
+    "regex": "(?i)\\bPJ\\s*[-–]?\\s*(\\d+)\\b",
+    "multi_project_questions": 0,
+    "distinct_requested_pj_occurrences_by_question": 100,
+    "G2": {
+      "n": 100,
+      "evidence_n": 85,
+      "hit_all": 30,
+      "hit_any": 50,
+      "correct": 66,
+      "partial": 25,
+      "wrong": 9
+    },
+    "G2-K": {
+      "n": 100,
+      "evidence_n": 85,
+      "hit_all": 18,
+      "hit_any": 39,
+      "correct": 58,
+      "partial": 11,
+      "wrong": 31
+    },
+    "query_tokens_contain_pj_and_all_numeric_ids": {
+      "G2": 100,
+      "G2-K": 100
+    },
+    "topk_project_folder_match": {
+      "G2": {
+        "any_requested_pj_folder": 94,
+        "all_requested_pj_folders": 94,
+        "requested_pj_folder_hits": 94
+      },
+      "G2-K": {
+        "any_requested_pj_folder": 84,
+        "all_requested_pj_folders": 84,
+        "requested_pj_folder_hits": 84
+      }
+    }
+  },
+  "non_pj_questions": {
+    "n": 0,
+    "G2": {
+      "n": 0,
+      "evidence_n": 0,
+      "hit_all": 0,
+      "hit_any": 0,
+      "correct": 0,
+      "partial": 0,
+      "wrong": 0
+    },
+    "G2-K": {
+      "n": 0,
+      "evidence_n": 0,
+      "hit_all": 0,
+      "hit_any": 0,
+      "correct": 0,
+      "partial": 0,
+      "wrong": 0
+    }
+  },
+  "note": "Project-folder match is a separate proxy, not gold-evidence hit. If all questions contain PJ, no non-PJ control exists."
+}

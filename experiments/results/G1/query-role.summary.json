@@ -1,0 +1,22 @@
+{
+  "role": "query",
+  "document_control": {
+    "n": 10,
+    "min_cosine": 0.9999991315582859,
+    "median_cosine": 1.0
+  },
+  "query_cosine_to_original": {
+    "n": 100,
+    "min": 0.9999982838290674,
+    "median": 1.0,
+    "max": 1.0000000000000002
+  },
+  "retrieval": {
+    "n": 100,
+    "with_evidence": 85,
+    "all_found": 4,
+    "any_found": 16
+  },
+  "same_top5_chunk_order": 99,
+  "same_document_order": 99
+}

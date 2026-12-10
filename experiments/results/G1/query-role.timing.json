@@ -1,0 +1,20 @@
+{
+  "phase": "role_check",
+  "start_kst": "2026-12-10T14:32:27.605+09:00",
+  "end_kst": "2026-12-10T14:32:36.052+09:00",
+  "wall_seconds": 8.447413,
+  "usage": {
+    "text-embedding-v4": {
+      "calls": 11,
+      "cached_hits": 0,
+      "prompt_tokens": 7994,
+      "completion_tokens": 0,
+      "total_tokens": 7994
+    }
+  },
+  "tracing": {
+    "succeeded": 11,
+    "failed": 0,
+    "skipped": 0
+  }
+}

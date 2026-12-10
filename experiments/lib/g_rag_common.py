@@ -157,8 +157,13 @@ class Qwen:
 
     def _bump(self, model, calls=0, cached_hits=0, usage=None):
         usage = usage or {}
+        prompt_tokens = usage.get('prompt_tokens', usage.get('input_tokens', 0)) or 0
+        # The documented native DashScope embedding response only reports
+        # total_tokens: all of those tokens are input tokens.
+        if model == EMBED_MODEL and 'prompt_tokens' not in usage and 'input_tokens' not in usage:
+            prompt_tokens = usage.get('total_tokens', 0) or 0
         delta = {'calls': calls, 'cached_hits': cached_hits,
-                 'prompt_tokens': int(usage.get('prompt_tokens', 0) or 0),
+                 'prompt_tokens': int(prompt_tokens),
                  'completion_tokens': int(usage.get('completion_tokens', 0) or 0),
                  'total_tokens': int(usage.get('total_tokens', 0) or 0)}
         with self.lock, (self.result_dir / 'usage.lock').open('a') as lockfile:
@@ -195,14 +200,23 @@ class Qwen:
                 return
         try:
             from lstrace import trace_llm
+            is_embedding = version.startswith('emb-')
+            values = payload.get('input', [])
+            if isinstance(values, dict):
+                values = values.get('texts', [])
             inputs = {'prompt_version': version, 'input': '[MASKED]',
-                      'input_count': len(payload.get('input', [])) if version == 'emb-v1' else 1}
+                      'input_count': len(values) if is_embedding else 1}
             outputs = {'output': '[MASKED]'} if response is not None else {}
+            base_arm = self.arm.split('-', 1)[0]
+            extra_tags = (base_arm,) if base_arm != self.arm else ()
+            trace_usage = dict(response.get('usage') or {}) if response else None
+            if is_embedding and trace_usage and 'prompt_tokens' not in trace_usage:
+                trace_usage['prompt_tokens'] = trace_usage.get('input_tokens', trace_usage.get('total_tokens', 0))
             result = trace_llm(self.arm, version, model, inputs, outputs,
-                               usage=response.get('usage') if response else None,
+                               usage=trace_usage,
                                start=start, end=end, error=error,
-                               run_type='embedding' if version == 'emb-v1' else 'llm',
-                               metadata={'cache_id': cache_id})
+                               run_type='embedding' if is_embedding else 'llm',
+                               metadata={'cache_id': cache_id}, extra_tags=extra_tags)
         except Exception as exc:
             # Do not print arbitrary exception strings (may include credentials).
             print(f'[trace] {type(exc).__name__}', file=sys.stderr, flush=True)

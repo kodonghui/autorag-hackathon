@@ -1,0 +1,9 @@
+{
+  "text-embedding-v4": {
+    "calls": 11,
+    "cached_hits": 0,
+    "prompt_tokens": 7994,
+    "completion_tokens": 0,
+    "total_tokens": 7994
+  }
+}

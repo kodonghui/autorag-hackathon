@@ -27,12 +27,13 @@ def tokenize(text):
 
 
 class BM25:
-    def __init__(self, chunks):
+    def __init__(self, chunks, tokenizer=tokenize):
         self.chunks = chunks
+        self.tokenize = tokenizer
         self.postings = defaultdict(list)
         lengths = []
         for i, chunk in enumerate(chunks):
-            freq = Counter(tokenize(chunk['text']))
+            freq = Counter(self.tokenize(chunk['text']))
             lengths.append(sum(freq.values()))
             for term, count in freq.items():
                 self.postings[term].append((i, count))
@@ -45,7 +46,7 @@ class BM25:
 
     def score(self, query):
         scores = [0.0] * self.n
-        for term, qtf in Counter(tokenize(query)).items():
+        for term, qtf in Counter(self.tokenize(query)).items():
             if term not in self.postings:
                 continue
             idf = self.idf[term] * qtf
