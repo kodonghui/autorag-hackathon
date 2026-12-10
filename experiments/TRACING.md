@@ -18,7 +18,7 @@
   프로세스 시작 때 `wrapFetchForQwen({ arm, base: QWEN_BASE_URL, rerankBase: '<compatible-api/v1>' })`, 질문마다 `setTraceContext({ question_id })`. Agent 안의 chat·embeddings·reranks 호출이 각각 run 하나로 올라간다(스트리밍 응답은 복제본에서 읽음).
 - 사용량 기록(`usage.jsonl`, 병렬 worker 가 `/home/orca/work/qwen-usage/` 에 만드는 로깅 프록시)은 따로 유지한다. 프록시 주소가 오면 `QWEN_BASE_URL` 을 그 주소로 바꾸고, `wrapFetchForQwen` 의 `base` 도 같은 주소로 준다.
 
-## 확인(12/10 14:18 KST)
+## 확인(12/10 14:15 KST)
 - Python: qwen3.7-plus 호출 1회를 tag `SMOKE` 로 보냄 → `GET /runs/<id>` 로 다시 읽어 이름 `smoke-chat`, tags `['SMOKE']`, 입력이 `[이름]([전화])` 로 마스킹된 것, total_tokens 41 을 확인. 프로젝트 `autorag-hackathon` 이 생김(`GET /sessions?name=autorag-hackathon`).
 - Node: `traceLLM` 1회 POST 성공(run id 받음), 마스킹 함수가 이름·전화·이메일을 바꾼 것 확인. `wrapFetchForQwen` 의 스트리밍 경로는 Agent 실행에서 처음 쓰이므로 R0 runner 가 첫 질문 뒤 LangSmith 에서 run 이 보이는지 확인한다.
 - 테스트 run 2개(tag `SMOKE`)가 프로젝트에 남아 있다. 결과 표에는 영향 없음.
