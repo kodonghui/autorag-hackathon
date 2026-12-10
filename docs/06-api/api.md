@@ -7,8 +7,9 @@
 - 기준 주소 `/api`, JSON(UTF-8). 내려받기만 zip.
 - 역할: 모든 요청에 `X-Role: A | C | B` 헤더. 빠지면 400, 허용되지 않은 역할이면 403.
 - 오류 형식: `{"error": {"code": "LOCKED", "message": "승인 대기 중에는 고칠 수 없습니다"}}`
-- 오류 코드: `BAD_REQUEST`(400), `FORBIDDEN_ROLE`(403), `NOT_FOUND`(404), `LOCKED`·`INVALID_STATE`(409), `UNSUPPORTED_TYPE`(415), `MISSING_ITEMS`(422).
-- 외부 호출 결과 `status`: `ok`(근거 있음) · `unknown`(근거 없음) · `failed`(시간 초과·호출 오류, `reason` 포함).
+- 오류 코드: `BAD_REQUEST`(400), `FORBIDDEN_ROLE`(403), `NOT_FOUND`(404), `NOT_APPROVED`(403), `LOCKED`·`INVALID_STATE`·`COLLECTION_CLOSED`·`PACKAGE_NOT_READY`(409), `UNSUPPORTED_TYPE`(415), `MISSING_ITEMS`(422).
+- 외부 호출 결과 `status`: `ok`(근거 있음) · `unknown`(근거 없음) · `out_of_scope`(업무 외 질문) · `failed`(시간 초과·호출 오류, `reason` 포함).
+- 승인본이 없을 때 B의 열람·질문·내려받기는 403 `NOT_APPROVED`.
 - 시연 건 ID는 서버가 시작할 때 하나 만듦: `case-1`.
 
 ## 목록
@@ -17,33 +18,35 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | API-01 | `GET /api/health` | 모두 | - | `{ok, qwen: "ok"\|"failed", autorag: "ok"\|"failed"}` | - | SPEC-14 |
 | API-02 | `GET /api/cases/:caseId` | 모두 | - | `Case` | 404 | 공통 |
-| API-03 | `POST /api/cases/:caseId/files` | A | multipart `files[]` | `{accepted: File[], rejected: [{name, reason}]}` | 409 `LOCKED` | SPEC-01 |
+| API-03 | `POST /api/cases/:caseId/files` | A | multipart `files[]` | `{accepted: File[], rejected: [{name, reason: "unsupported_type"}]}` | 409 `COLLECTION_CLOSED`·`LOCKED` | SPEC-01 |
 | API-04 | `GET /api/cases/:caseId/files` | A·C | - | `File[]` | - | SPEC-01 |
-| API-05 | `POST /api/cases/:caseId/extract` | A | - | `{status: "ok"\|"failed", done, failed, knowledge: KnowledgeItem[]}` (가리기 → 추출 → 최신 후보) | 409 | SPEC-02, SPEC-03 |
+| API-05 | `POST /api/cases/:caseId/collect/close` | A | - | `{status: "ok"\|"failed", files: File[], knowledge: KnowledgeItem[], draft: Draft}` (수집 끝내기 → 가리기 → 색인 → 추출 → 지식 표 → 알파봇 초안·보완 질문. 처리 중 진행은 API-04로 조회) | 409 `COLLECTION_CLOSED` | SPEC-01~05 |
 | API-06 | `GET /api/cases/:caseId/knowledge?version=work\|N` | A·C(work), 모두(N) | - | `KnowledgeItem[]` | 404 | SPEC-03, SPEC-09 |
-| API-07 | `POST /api/cases/:caseId/draft` | A | - | `Draft` (알파봇 초안 + 보완 질문 생성) | 409 | SPEC-04, SPEC-05 |
+| API-07 | `POST /api/cases/:caseId/draft` | A | - | `Draft` (알파봇 초안·보완 질문 다시 만들기, 실패 뒤 다시 하기용) | 409 | SPEC-04, SPEC-05, SPEC-14 |
 | API-08 | `GET /api/cases/:caseId/draft` | A·C | - | `Draft` | 404 | SPEC-04 |
 | API-09 | `PATCH /api/cases/:caseId/draft/items/:key` | A | `{value}` | `Draft` (출처 'A 작성') | 409 `LOCKED` | SPEC-06 |
 | API-10 | `POST /api/cases/:caseId/questions/:questionId/answer` | A | `{answer}` 또는 `{unknown: true}` | `Draft` | 404, 409 | SPEC-05 |
 | API-11 | `POST /api/cases/:caseId/submit` | A | - | `Draft` (`status: "pending"`) | 422 `MISSING_ITEMS` + `items: [key]`, 409 | SPEC-07 |
-| API-12 | `POST /api/cases/:caseId/approve` | C | - | `Version` | 403, 409 | SPEC-08 |
+| API-12 | `POST /api/cases/:caseId/approve` | C | `{reviewId}` | `Version` (`packageStatus: "building"`) | 403, 409(대기 중이 아니거나 가장 최근 요청이 아님) | SPEC-08 |
 | API-13 | `POST /api/cases/:caseId/reject` | C | `{reason}` | `Draft` (`status: "draft"`, `rejectReason`) | 400, 403, 409 | SPEC-08 |
-| API-14 | `GET /api/cases/:caseId/versions/latest` | 모두 | - | `Version` | 404 | SPEC-09 |
+| API-14 | `GET /api/cases/:caseId/versions/latest` | 모두 | - | `Version` | 403 `NOT_APPROVED`(B), 404 | SPEC-09 |
 | API-15 | `GET /api/cases/:caseId/versions` | 모두 | - | `[{version, approvedAt, cause}]` | - | SPEC-09 |
-| API-16 | `POST /api/cases/:caseId/ask` | B | `{question}` | `Answer` | 404(승인본 없음) | SPEC-10, SPEC-14 |
-| API-17 | `POST /api/cases/:caseId/inquiries` | B | `{question, answerId}` | `Inquiry` (같은 질문의 `open` 문의가 있으면 그것) | 400 | SPEC-11 |
+| API-16 | `POST /api/cases/:caseId/ask` | B | `{question}` | `Answer` | 403 `NOT_APPROVED` | SPEC-10, SPEC-14 |
+| API-17 | `POST /api/cases/:caseId/inquiries` | B | `{answerId}` | `Inquiry` (Qwen이 채운 문의 초안 포함. 같은 답의 `open` 문의가 있으면 그것) | 400(`unknown` 답이 아님) | SPEC-11 |
 | API-18 | `GET /api/cases/:caseId/inquiries?status=open\|answered` | C·B | - | `Inquiry[]` | - | SPEC-11 |
-| API-19 | `POST /api/cases/:caseId/inquiries/:inquiryId/answer` | C | `{answer, itemKey?}` | `{inquiry: Inquiry, version: Version}` (답변 완료 = 승인, 새 버전) | 400, 403, 409 | SPEC-12 |
-| API-20 | `GET /api/cases/:caseId/package?version=N` | B·C | - | zip (`handover-v{N}.zip`, 7개 파일) | 404 | SPEC-13 |
+| API-19 | `POST /api/cases/:caseId/inquiries/:inquiryId/answer` | C | `{answer, itemKey?}` | `{inquiry: Inquiry, version: Version}` (답변 완료 = 승인, 새 버전. 이미 답변된 문의면 같은 결과를 다시 돌려줌) | 400, 403 | SPEC-12 |
+| API-20 | `GET /api/cases/:caseId/package?version=N` | B·C | - | zip (`handover-v{N}.zip`, 7개 파일) | 403 `NOT_APPROVED`, 409 `PACKAGE_NOT_READY` | SPEC-13 |
 | API-21 | `GET /api/cases/:caseId/notifications` | B | - | `[{id, type: "knowledge_updated", version, read}]` | - | SPEC-15 |
 | API-22 | `POST /api/cases/:caseId/notifications/:id/read` | B | - | `{ok: true}` | 404 | SPEC-15 |
+| API-23 | `GET /api/cases/:caseId/handover.md?version=N` | B·C | - | 마크다운 파일 | 403 `NOT_APPROVED` | SPEC-17 |
+| API-24 | `GET /api/cases/:caseId/audit` | C | - | `[{at, role, action, targetId}]` | 403 | SPEC-18 |
 
 ## 자료형
 
 ```ts
 type Role = "A" | "C" | "B";
-type Case = { id: string; title: string; status: "draft" | "pending" | "approved"; latestVersion: number | null; members: { A: string; C: string; B: string } };
-type File = { id: string; name: string; type: string; status: "queued" | "processing" | "done" | "failed"; error?: string };
+type Case = { id: string; title: string; status: "collecting" | "processing" | "draft" | "pending" | "approved"; collectionClosed: boolean; latestVersion: number | null; members: { A: string; C: string; B: string } };
+type File = { id: string; name: string; type: string; stage: "uploaded" | "masked" | "indexed" | "extracted"; status: "queued" | "processing" | "done" | "failed"; error?: string };
 type KnowledgeItem = {
   key: string;            // 고정 양식 키(customer, po_number, spec, quantity, delivery_date, delivery_site, unit_cost, open_issues) 또는 C 답변으로 추가된 키
   label: string;
@@ -54,21 +57,21 @@ type KnowledgeItem = {
   reason: string | null;  // 변경 이유
   isLatest: boolean;      // 최신 후보
 };
-type DraftItem = { key: string; label: string; value: string | null; source: KnowledgeItem["source"] | null; state: "filled" | "empty" | "needs_check" };
+type DraftItem = { key: string; label: string; value: string | null; source: KnowledgeItem["source"] | null; state: "filled" | "empty" | "unknown"; fileValue?: string | null; candidates?: KnowledgeItem[] };  // fileValue: A 값과 다른 자료 값, candidates: 최신 후보 확인용
 type Question = { id: string; itemKey: string; text: string; state: "open" | "answered" | "unknown" };
-type Draft = { status: "draft" | "pending" | "approved"; items: DraftItem[]; markdown: string; questions: Question[]; rejectReason?: string; basedOnVersion: number | null };
-type Version = { version: number; approvedAt: string; cause: "approval" | "inquiry"; markdown: string; items: DraftItem[]; packageUrl: string };
+type Draft = { status: "draft" | "pending" | "approved"; reviewId: string | null; items: DraftItem[]; markdown: string; questions: Question[]; rejectReason?: string; basedOnVersion: number | null; canSubmit: boolean; missingItems: string[] };
+type Version = { version: number; approvedAt: string; cause: "approval" | "inquiry"; markdown: string; items: DraftItem[]; packageStatus: "building" | "ready" | "failed"; packageUrl: string | null };
 type Evidence = { itemKey?: string; file?: string; locator?: string; snippet: string };
 type Answer = {
   id: string;
-  status: "ok" | "unknown" | "failed";
+  status: "ok" | "unknown" | "out_of_scope" | "failed";
   text: string | null;
   evidence: Evidence[];
   version: number;
   reason?: "timeout" | "error";
-  trace: { autorag: { called: true; query: string; ms: number; hits: number }; qwen: { called: boolean; model: string; ms: number } };
+  trace: { autorag: { called: boolean; ok: boolean; query: string; ms: number; hits: number; evidenceIds: string[] }; qwen: { called: boolean; model: string; ms: number }; fallback?: string };  // fallback: Agent 대신 다른 검색을 썼을 때 그 경로 이름
 };
-type Inquiry = { id: string; question: string; answerId: string; status: "open" | "answered"; answer?: string; answeredAt?: string; version?: number };
+type Inquiry = { id: string; question: string; draft: string; answerId: string; status: "open" | "answered"; answer?: string; answeredAt?: string; version?: number };  // draft: Qwen이 채운 문의 초안
 ```
 
 - `Answer.trace`는 시연 화면에서 AutoRAG Agent 호출과 Qwen 호출을 보여 주는 데 씀. `autorag.query`에는 실제 AutoRAG Agent에 전달한 검색어를 넣고, `evidence`에는 답변에 연결한 실제 근거를 넣음(화면에서 질문을 검색어로 추정하지 않음). 키·프롬프트 원문은 넣지 않음.
