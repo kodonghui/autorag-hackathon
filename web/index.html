@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f3b">
+  <title>인수인계 워크스페이스</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">본문으로 이동</a>
+  <header class="app-header" data-shell>
+    <div class="header-inner">
+      <div class="brand" aria-label="인수인계 워크스페이스">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+            <path d="M7 10.5h12.5l-4-4m4 4-4 4M27 23.5H14.5l4 4m-4-4 4-4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 15.5v5a3 3 0 0 0 3 3M26 18.5v-5a3 3 0 0 0-3-3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="brand-text"><strong>인수인계</strong><span>WORKSPACE</span></div>
+      </div>
+      <nav class="role-switch" aria-label="역할 전환">
+        <button type="button" data-role="A" aria-pressed="true"><span class="role-letter">A</span><span>전임자</span></button>
+        <button type="button" data-role="C" aria-pressed="false"><span class="role-letter">C</span><span>상급자</span></button>
+        <button type="button" data-role="B" aria-pressed="false"><span class="role-letter">B</span><span>후임자</span></button>
+      </nav>
+      <div class="header-status" id="header-status" aria-live="polite"></div>
+    </div>
+  </header>
+  <main id="main" class="app-main" tabindex="-1"></main>
+  <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="edit-dialog" aria-labelledby="edit-title" class="edit-dialog"></dialog>
+  <noscript><div class="noscript-notice">인수인계 워크스페이스를 이용하려면 JavaScript가 필요합니다.</div></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
