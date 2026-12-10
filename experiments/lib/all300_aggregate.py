@@ -282,7 +282,8 @@ def main():
             '|---|---|---:|---|---|---|---:|']
         obj['qwen4']={}
         for d,manifest,label,jd in q4:
-            obj['qwen4'][d.name]={'manifest':manifest,'splits':{}}
+            selection=json.loads((d/'selection.json').read_text())
+            obj['qwen4'][d.name]={'manifest':manifest,'selection':selection,'splits':{}}
             for s in ('all','dev','test'):
                 j=jd[s]; r={id:x for id,x in j.items()}
                 x=result(r,j,300 if s=='all' else len(gold[s]))
@@ -292,7 +293,7 @@ def main():
                 obj['qwen4'][d.name]['splits'][s]={**x,'paired_original':pair}
                 n=f'{len(j)}/{x["target_n"]}'+(' 미완' if len(j)<x['target_n'] else '')
                 lines.append(f'| {label} | {s} | {n} | {fmt_metric(base["accuracy"])} | {fmt_metric(x["accuracy"])} | {fmt_pair(pair)} | {x["judge_errors"]} |')
-            lines.append(f'원본 GEN 캐시 검증 {manifest["old_final_gen_cache_verified_n"]}/{manifest["n"]}, 예측 생성 비용 USD {manifest["qwen4_final_gen_cost_estimate_usd"]:.4f}(채점 별도).')
+            lines.append(f'\n선택 근거: {selection["basis"]}. 원본 GEN 캐시 검증 {manifest["old_final_gen_cache_verified_n"]}/{manifest["n"]}, 예측 생성 비용 USD {manifest["qwen4_final_gen_cost_estimate_usd"]:.4f}(채점 별도).')
     lines += ['\n## 실행 자원·비용', '실행 시작 전/Phase 3 준비 시점 자원: [resources.txt](resources.txt).', '| Agent 칸 | dev 동시 실행 범위 | test 동시 실행 범위 |','|---|---|---|']
     for label,x in con.items():
         vals=[f'{x[s]["min"]}–{x[s]["max"]} (wave {x[s]["waves"]})' if s in x else '미확인/미실행' for s in splits]

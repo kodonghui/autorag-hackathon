@@ -20,3 +20,4 @@
 - G1 test 질의 벡터 0/200 캐시로 Phase 1에는 모델 호출하지 않았으며 Phase 2에서 200 질의 임베딩만 생성했습니다. Kiwi venv Python 3.11은 math.sumprod 미지원으로 벡터 캐시 생성 직후(검색 결과를 쓰기 전) 종료했으므로 동일 cosine 구현을 시스템 Python 3.12에서 최초 test 순위 측정했습니다.
 - R5/R1의 MinSync 로컬 relay 주소는 전송 위치만 변경(동일 text-embedding-v4 모델·cache key). R5 dev 이후 test 설정 해시는 `/home/orca/work/qwen-exp/results/ALL300/R5/test-freeze.sha256`에 기록.
 - qwen4-max 단계는 동희님 15:16/15:19 지시에 따른 별도 사후 평가. 1단계에서 완료된 300문항 답 정확도 기준 최고 조합을 선택하고, 동률이면 test 정확도→hit_all 순으로 비교합니다. 같은 test 재사용이므로 새로운 독립 일반화 증거가 아닙니다. GEN-v1 원본 캐시 해시 및 답변 일치 확인 후 최종 생성 모델만 교체.
+- 15:58 코디네이터 승인(msg_1edb143a1f33): 2단계는 16:00 기준 완료된 칸 중 최고였던 R3로 실행. R0-X/K는 색인/300문항 계속하며 이후 더 높아도 결과에 그대로 표시하고 qwen4-max는 R3 한 번만 진행. R3 207/300(69.0%), test 138/200(69.0%); R5 완료 후 199/300(66.3%), test 136/200(68.0%). 선택 근거 `ALL300/R3-Q4/selection.json`.
