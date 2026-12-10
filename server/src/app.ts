@@ -5,16 +5,18 @@ import {FileService} from './files.ts';
 import {extractKnowledge,knowledgeRoutes} from './knowledge.ts';
 import {AlphaService} from './alpha.ts';
 import {VersionService} from './versions.ts';
+import {BetaService} from './beta.ts';
 import {type Store} from './db.ts';
 
 export function makeApplication(config=settings(),runtimeFactory=(cfg:Settings,db:Store)=>new AIRuntime(cfg,db)){
- let ai!:AIRuntime, files!:FileService,alpha!:AlphaService,versions!:VersionService;
+ let ai!:AIRuntime, files!:FileService,alpha!:AlphaService,versions!:VersionService,beta!:BetaService;
  const base=makeServer(config,db=>{
   ai=runtimeFactory(config,db);
   files=new FileService(db,config,ai.librarian,(row,text,traceId)=>extractKnowledge(db,ai,row,text,traceId),traceId=>alpha.generate(traceId));
   alpha=new AlphaService(db,ai,files);
   versions=new VersionService(db,ai);
-  return [...files.routes(),...knowledgeRoutes(db),...alpha.routes(),...versions.routes()];
+  beta=new BetaService(db,ai,versions);
+  return [...files.routes(),...knowledgeRoutes(db),...alpha.routes(),...versions.routes(),...beta.routes()];
  },()=>({ok:true,...ai.status}));
- return {...base,ai,files,alpha,versions};
+ return {...base,ai,files,alpha,versions,beta};
 }
