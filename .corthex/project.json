@@ -10,10 +10,11 @@
   "note": "해커톤용 변형 순서, docs/ORDER.md 참고",
   "stages": {
     "01-domain": {
-      "human": "github",
+      "human": "miro",
       "source": "docs/01-domain/",
       "truth": "source",
-      "note": "오늘 범위만 한 장. Miro 보드 없이 저장소 문서로 봄(시간 제약, 12/10)"
+      "note": "Miro 보드 「해커톤_나갈게 디벨롭 DDD」에서 스텝 0부터 진행. 초안 쓰고 고치기, 매 스텝마다 멈춤, 다음 프레임은 앞 프레임 복사 후 오른쪽(동희님 12/10 13:33·13:43)",
+      "link": "https://miro.com/app/board/uXjVEEA7Uew=/"
     },
     "02-prd": {
       "human": "notion",
