@@ -1,0 +1,37 @@
+{
+  "arm": "R4-X",
+  "split": "test",
+  "n": 200,
+  "n_with_evidence": 170,
+  "correct": 135,
+  "correct_rate": 0.675,
+  "wilson95": [
+    0.6073198511602996,
+    0.7360842846076571
+  ],
+  "paired_accuracy": {
+    "G2": {
+      "paired_n": 200,
+      "improved": 30,
+      "worse": 2,
+      "delta_pp": 14.0,
+      "p_exact": 2.4633482098579407e-07
+    }
+  },
+  "cost_new_calls": {
+    "actual_calls": 1377,
+    "unknown_price_or_usage_calls": 8,
+    "known_list_usd": 2.8524032,
+    "known_list_usd_per_question": 0.014262016
+  },
+  "cost_with_seed_S30": {
+    "actual_calls": 1377,
+    "unknown_price_or_usage_calls": 8,
+    "known_list_usd": 2.8524032,
+    "known_list_usd_per_question": 0.014262016
+  },
+  "price_source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+  "price_checked_at_kst": "2026-12-10T14:15:25+09:00",
+  "cost_policy": "Observed token list-price estimate, excludes cache discounts and unknown usage; actual invoice unverified.",
+  "cost_measurement_source": "relay actual calls when proxied, local ledger and complete orphan cache responses when direct"
+}

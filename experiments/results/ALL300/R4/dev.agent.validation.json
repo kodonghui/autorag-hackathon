@@ -1,0 +1,74 @@
+{
+  "arm": "R4",
+  "split": "dev",
+  "n": 100,
+  "checks": {
+    "ids_and_counts": true,
+    "failed_not_credited": true,
+    "all_replayable_agent_calls_cached": true,
+    "agent_call_ids_unique": true,
+    "judge_usage_matches_phase_ledger": true,
+    "concurrency_max_32": true,
+    "local_masked_traces_exist": true,
+    "local_trace_text_masked": true,
+    "no_key_values_in_checked_files": true
+  },
+  "structure_passed": true,
+  "agent_missing_usage_calls": 3,
+  "interrupted_unreplayable_calls": 3,
+  "interrupted_calls": [
+    {
+      "call_id": "c453f4d1-7773-4e38-b078-78fd5427414f",
+      "question_id": "DEV-058",
+      "model": "qwen3.7-plus",
+      "cache_key": "4a1a7c5fd6cce1867276fe89d89576167001dc86893c1ab9819f715a6ba23ded",
+      "http": 200,
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError",
+      "usage": null,
+      "replayable": false
+    },
+    {
+      "call_id": "3b1e6d5c-573f-455f-aae9-c72ea7d28e97",
+      "question_id": "DEV-084",
+      "model": "qwen3.7-plus",
+      "cache_key": "6929c550226b1692568869d816a932d5af8d7a44e8b9a99d488285cf17e30b69",
+      "http": 200,
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError",
+      "usage": null,
+      "replayable": false
+    },
+    {
+      "call_id": "41859acb-67b5-447d-b375-965aa0329afb",
+      "question_id": "DEV-091",
+      "model": "qwen3.7-plus",
+      "cache_key": "125ac4684072cc004914f2f9e6d313d80b3a2f63ced5b6a782a0c7c0f19912d0",
+      "http": 200,
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError",
+      "usage": null,
+      "replayable": false
+    }
+  ],
+  "cache_missing_or_usage_mismatch": 0,
+  "relay_observed_usage": {
+    "qwen3.8-max": {
+      "calls": 69,
+      "prompt_tokens": 22670,
+      "completion_tokens": 3398,
+      "missing_usage": 0,
+      "outcomes": {
+        "success": 69
+      },
+      "total_tokens": 26068,
+      "matches_local_known_usage": true
+    }
+  },
+  "recovered_actual_calls_without_local_ledger": 0,
+  "orphan_cache_responses": 0,
+  "relay_scope": "all test Agent and judge; dev R0/R4 judge only, dev R4-X/K both; timestamps exclude historic S30",
+  "relay_concurrent_partial_last_line_ignored": false,
+  "secret_scan": {
+    "checked": true,
+    "files_checked": 1368,
+    "files_with_key": 0
+  }
+}

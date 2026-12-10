@@ -1,0 +1,170 @@
+{
+  "arm": "R4-K",
+  "split": "test",
+  "target_n": 200,
+  "n": 200,
+  "n_with_evidence": 170,
+  "completion": "complete",
+  "hit_all": 76,
+  "hit_any": 137,
+  "latency_median_ms": 43720.0,
+  "correct": 125,
+  "partial": 50,
+  "wrong": 25,
+  "agent_failed": 0,
+  "judge_failed_nonagent": 0,
+  "failed_ids": [],
+  "seeded_s30": 0,
+  "new_usage": {
+    "qwen3.8-max": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 78904,
+      "completion_tokens": 9545,
+      "total_tokens": 88449,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 1473,
+      "cached_hits": 214,
+      "prompt_tokens": 11040415,
+      "completion_tokens": 256968,
+      "total_tokens": 11297383,
+      "missing_usage": 11
+    }
+  },
+  "historical_seed_usage": {
+    "qwen3.8-max": {
+      "calls": 0,
+      "cached_hits": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "missing_usage": 0
+    }
+  },
+  "full_observed_usage": {
+    "qwen3.8-max": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 78904,
+      "completion_tokens": 9545,
+      "total_tokens": 88449,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 1473,
+      "cached_hits": 214,
+      "prompt_tokens": 11040415,
+      "completion_tokens": 256968,
+      "total_tokens": 11297383,
+      "missing_usage": 11
+    }
+  },
+  "new_agent_actual_trace_success": 0,
+  "new_agent_actual_trace_failed": 1473,
+  "judge_trace": {
+    "succeeded": 0,
+    "failed": 0,
+    "skipped": 200
+  },
+  "judge_usage_matches_timing": true,
+  "langsmith_unregistered_new_calls": 1673,
+  "local_masked_traces_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/test.local-masked-traces.jsonl",
+  "concurrency_waves": [
+    {
+      "time": "2026-12-10T06:24:00.022Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:25:42.997Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:27:44.714Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:30:18.550Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:34:17.275Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 16,
+      "failures": 0,
+      "overloaded": true
+    },
+    {
+      "time": "2026-12-10T06:38:20.636Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 8,
+      "failures": 0,
+      "overloaded": true
+    },
+    {
+      "time": "2026-12-10T06:39:52.643Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:41:07.213Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:42:48.306Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:44:51.999Z",
+      "attempted": 8,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    }
+  ],
+  "max_concurrency": 32,
+  "retries_logged": 2,
+  "resources_before": "2026-12-10T15:22:06+09:00\n               total        used        free      shared  buff/cache   available\nMem:              94          32          20           0          42          61\nSwap:             31           0          31\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/vda1       225G  178G   47G  80% /\n",
+  "start_kst": "2026-12-10T15:22:35+09:00",
+  "agent_end_kst": "2026-12-10T15:44:52+09:00",
+  "end_kst": "2026-12-10T15:46:55+09:00",
+  "agent_wall_seconds": 1336.25,
+  "judge_wall_seconds": 57.97,
+  "raw_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/test.agent.jsonl",
+  "scored_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/test.agent.score.jsonl",
+  "judged_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/test.agent.judged.jsonl",
+  "raw_sha256": "bcd611bbc36f25230f4ca73e8d17fffe66820881c4ff791de576b755b5ebf6a6",
+  "golden_sha256": "9237a13a052b2ac1fb03ce0ea15b92644d264091a61eec6d20b996436c056a28",
+  "config_sha256": "cbe8e913ebbaabdef30cd8fddb8366dee7c5abb6b69a227c8c340199d30b137f"
+}

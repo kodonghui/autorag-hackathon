@@ -1,0 +1,168 @@
+{
+  "arm": "R4-X",
+  "split": "dev",
+  "n": 100,
+  "new_observed_usage": {
+    "qwen3.8-max": {
+      "calls": 70,
+      "cached_hits": 30,
+      "prompt_tokens": 22052,
+      "completion_tokens": 3288,
+      "total_tokens": 25340,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 579,
+      "cached_hits": 81,
+      "prompt_tokens": 4567941,
+      "completion_tokens": 64866,
+      "total_tokens": 4632807,
+      "missing_usage": 3
+    }
+  },
+  "full_observed_usage": {
+    "qwen3.7-plus": {
+      "calls": 786,
+      "cached_hits": 110,
+      "prompt_tokens": 5951998,
+      "completion_tokens": 88561,
+      "total_tokens": 6040559,
+      "missing_usage": 6
+    },
+    "qwen3.8-max": {
+      "calls": 100,
+      "cached_hits": 30,
+      "prompt_tokens": 31223,
+      "completion_tokens": 4611,
+      "total_tokens": 35834,
+      "missing_usage": 0
+    }
+  },
+  "recovered_actual_calls_without_local_ledger": 14,
+  "orphan_cache_responses": [
+    {
+      "cache_key": "7f5f21e4ae3746d6817f22f4671144beed497c0f97871467568db45b2ab1ecbf",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 686,
+        "completion_tokens": 18,
+        "total_tokens": 704
+      }
+    },
+    {
+      "cache_key": "29e2c27978cb169086ea0d9736c7154d6c5254047b7e61546ebfa3eef244cd03",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 14462,
+        "completion_tokens": 108,
+        "total_tokens": 14570
+      }
+    },
+    {
+      "cache_key": "0c80384c45c2d053ecbc2b77cf2e7aaf5e01dffb8692e810e632ae138f605221",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 15463,
+        "completion_tokens": 271,
+        "total_tokens": 15734
+      }
+    },
+    {
+      "cache_key": "702a9dabacebf3b79d62a6b4860509e1b3bfc5a35f3b5fbf78bc9d75dc5d227e",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 14988,
+        "completion_tokens": 82,
+        "total_tokens": 15070
+      }
+    },
+    {
+      "cache_key": "2179ac77135eccd1deb296fc765c73067ea6142202737e266c10a37f6dad9608",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12718,
+        "completion_tokens": 121,
+        "total_tokens": 12839
+      }
+    },
+    {
+      "cache_key": "f47c53833e2e4b98ebefe6f99ec4c12aa9d29bc2436360b8161261992405b99b",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 14198,
+        "completion_tokens": 113,
+        "total_tokens": 14311
+      }
+    },
+    {
+      "cache_key": "00721ef507f3f2cc78159c2a75959574ff723b3e78ff3c1a351100e9cfe58eae",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 14337,
+        "completion_tokens": 99,
+        "total_tokens": 14436
+      }
+    },
+    {
+      "cache_key": "9ff75621af04c4dd79aaa5daf546342a7352bda0259274ec38dc26ee35b1be4f",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 644,
+        "completion_tokens": 18,
+        "total_tokens": 662
+      }
+    },
+    {
+      "cache_key": "55072a2b8840879989f0a33f7fb833a5ed9306506b704a27757ebdf9df7bd200",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 14596,
+        "completion_tokens": 120,
+        "total_tokens": 14716
+      }
+    },
+    {
+      "cache_key": "6f250869083dbd481ba8a872594dff3732a63e3b1617a1134aa81f6dc24f6c92",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12865,
+        "completion_tokens": 107,
+        "total_tokens": 12972
+      }
+    },
+    {
+      "cache_key": "ef4fbadf41679ee1ac2b5abbc8689ba92ef7f1a1b85d7a8a95e421906b2dc595",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 13742,
+        "completion_tokens": 141,
+        "total_tokens": 13883
+      }
+    },
+    {
+      "cache_key": "329d35fd6022ebf2701d4f5c59ec36f0f43541dbe38b387fdd8cce2f8de710c7",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12522,
+        "completion_tokens": 16,
+        "total_tokens": 12538
+      }
+    }
+  ],
+  "direct_unobserved_calls_possible": false,
+  "langsmith_confirmed_unregistered_new_calls": 567,
+  "additional_calls_registration_unknown": 14,
+  "method": "relay actual calls and known tokens for proxy; local ledger plus complete orphan cache responses for direct; cache hits observed in local ledger"
+}

@@ -1,0 +1,154 @@
+{
+  "arm": "R4-X",
+  "split": "test",
+  "target_n": 200,
+  "n": 200,
+  "n_with_evidence": 170,
+  "completion": "complete",
+  "hit_all": 77,
+  "hit_any": 143,
+  "latency_median_ms": 29670.5,
+  "correct": 135,
+  "partial": 40,
+  "wrong": 25,
+  "agent_failed": 0,
+  "judge_failed_nonagent": 0,
+  "failed_ids": [],
+  "seeded_s30": 0,
+  "new_usage": {
+    "qwen3.7-plus": {
+      "calls": 1177,
+      "cached_hits": 200,
+      "prompt_tokens": 6054341,
+      "completion_tokens": 145788,
+      "total_tokens": 6200129,
+      "missing_usage": 8
+    },
+    "qwen3.8-max": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 71415,
+      "completion_tokens": 9096,
+      "total_tokens": 80511,
+      "missing_usage": 0
+    }
+  },
+  "historical_seed_usage": {
+    "qwen3.8-max": {
+      "calls": 0,
+      "cached_hits": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "missing_usage": 0
+    }
+  },
+  "full_observed_usage": {
+    "qwen3.7-plus": {
+      "calls": 1177,
+      "cached_hits": 200,
+      "prompt_tokens": 6054341,
+      "completion_tokens": 145788,
+      "total_tokens": 6200129,
+      "missing_usage": 8
+    },
+    "qwen3.8-max": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 71415,
+      "completion_tokens": 9096,
+      "total_tokens": 80511,
+      "missing_usage": 0
+    }
+  },
+  "new_agent_actual_trace_success": 0,
+  "new_agent_actual_trace_failed": 1177,
+  "judge_trace": {
+    "succeeded": 0,
+    "failed": 0,
+    "skipped": 200
+  },
+  "judge_usage_matches_timing": true,
+  "langsmith_unregistered_new_calls": 1377,
+  "local_masked_traces_path": "/home/orca/work/qwen-exp/results/ALL300/R4-X/test.local-masked-traces.jsonl",
+  "concurrency_waves": [
+    {
+      "time": "2026-12-10T06:24:14.916Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:25:31.176Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:26:57.547Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:28:47.888Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:31:20.087Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:33:46.088Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:36:08.672Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:38:09.527Z",
+      "attempted": 16,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    }
+  ],
+  "max_concurrency": 32,
+  "retries_logged": 0,
+  "resources_before": "2026-12-10T15:22:35+09:00\n               total        used        free      shared  buff/cache   available\nMem:              94          36          16           0          42          57\nSwap:             31           0          31\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/vda1       225G  179G   47G  80% /\n",
+  "start_kst": "2026-12-10T15:23:20+09:00",
+  "agent_end_kst": "2026-12-10T15:38:09+09:00",
+  "end_kst": "2026-12-10T15:39:47+09:00",
+  "agent_wall_seconds": 888.63,
+  "judge_wall_seconds": 51.68,
+  "raw_path": "/home/orca/work/qwen-exp/results/ALL300/R4-X/test.agent.jsonl",
+  "scored_path": "/home/orca/work/qwen-exp/results/ALL300/R4-X/test.agent.score.jsonl",
+  "judged_path": "/home/orca/work/qwen-exp/results/ALL300/R4-X/test.agent.judged.jsonl",
+  "raw_sha256": "21d81e60aa2f7cf606c2cec964f78d29053d9353236d4c43a60dc0bcc0a400ee",
+  "golden_sha256": "9237a13a052b2ac1fb03ce0ea15b92644d264091a61eec6d20b996436c056a28",
+  "config_sha256": "49ce0653f0ef6345f59904650c68609ca0b1bc87b302ba932061a654b1f18bbb"
+}

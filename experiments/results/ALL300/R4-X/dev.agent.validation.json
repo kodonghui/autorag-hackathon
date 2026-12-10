@@ -1,0 +1,66 @@
+{
+  "arm": "R4-X",
+  "split": "dev",
+  "n": 100,
+  "checks": {
+    "ids_and_counts": true,
+    "failed_not_credited": true,
+    "all_replayable_agent_calls_cached": true,
+    "agent_call_ids_unique": true,
+    "judge_usage_matches_phase_ledger": true,
+    "concurrency_max_32": true,
+    "local_masked_traces_exist": true,
+    "local_trace_text_masked": true,
+    "no_key_values_in_checked_files": true
+  },
+  "structure_passed": true,
+  "agent_missing_usage_calls": 1,
+  "interrupted_unreplayable_calls": 1,
+  "interrupted_calls": [
+    {
+      "call_id": "4f5313b7-82ba-41cb-ace5-03ea5b398ca3",
+      "question_id": "DEV-030",
+      "model": "qwen3.7-plus",
+      "cache_key": "8572f9da05d5e79e3fb4bbd70541fffec4ee831cca57c1325ec0fa8688e21c9b",
+      "http": 200,
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError",
+      "usage": null,
+      "replayable": false
+    }
+  ],
+  "cache_missing_or_usage_mismatch": 0,
+  "relay_observed_usage": {
+    "qwen3.7-plus": {
+      "calls": 579,
+      "prompt_tokens": 4567941,
+      "completion_tokens": 64866,
+      "missing_usage": 3,
+      "outcomes": {
+        "success": 576,
+        "interrupted": 3
+      },
+      "total_tokens": 4632807,
+      "matches_local_known_usage": false
+    },
+    "qwen3.8-max": {
+      "calls": 70,
+      "prompt_tokens": 22052,
+      "completion_tokens": 3288,
+      "missing_usage": 0,
+      "outcomes": {
+        "success": 70
+      },
+      "total_tokens": 25340,
+      "matches_local_known_usage": true
+    }
+  },
+  "recovered_actual_calls_without_local_ledger": 14,
+  "orphan_cache_responses": 12,
+  "relay_scope": "all test Agent and judge; dev R0/R4 judge only, dev R4-X/K both; timestamps exclude historic S30",
+  "relay_concurrent_partial_last_line_ignored": false,
+  "secret_scan": {
+    "checked": true,
+    "files_checked": 1245,
+    "files_with_key": 0
+  }
+}

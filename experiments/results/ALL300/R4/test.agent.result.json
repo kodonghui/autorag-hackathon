@@ -1,0 +1,154 @@
+{
+  "arm": "R4",
+  "split": "test",
+  "target_n": 200,
+  "n": 200,
+  "n_with_evidence": 170,
+  "completion": "complete",
+  "hit_all": 75,
+  "hit_any": 143,
+  "latency_median_ms": 34594.5,
+  "correct": 132,
+  "partial": 45,
+  "wrong": 23,
+  "agent_failed": 0,
+  "judge_failed_nonagent": 0,
+  "failed_ids": [],
+  "seeded_s30": 0,
+  "new_usage": {
+    "qwen3.7-plus": {
+      "calls": 1154,
+      "cached_hits": 205,
+      "prompt_tokens": 5700065,
+      "completion_tokens": 142269,
+      "total_tokens": 5842334,
+      "missing_usage": 7
+    },
+    "qwen3.8-max": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 69904,
+      "completion_tokens": 9214,
+      "total_tokens": 79118,
+      "missing_usage": 0
+    }
+  },
+  "historical_seed_usage": {
+    "qwen3.8-max": {
+      "calls": 0,
+      "cached_hits": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "missing_usage": 0
+    }
+  },
+  "full_observed_usage": {
+    "qwen3.7-plus": {
+      "calls": 1154,
+      "cached_hits": 205,
+      "prompt_tokens": 5700065,
+      "completion_tokens": 142269,
+      "total_tokens": 5842334,
+      "missing_usage": 7
+    },
+    "qwen3.8-max": {
+      "calls": 200,
+      "cached_hits": 0,
+      "prompt_tokens": 69904,
+      "completion_tokens": 9214,
+      "total_tokens": 79118,
+      "missing_usage": 0
+    }
+  },
+  "new_agent_actual_trace_success": 0,
+  "new_agent_actual_trace_failed": 1154,
+  "judge_trace": {
+    "succeeded": 0,
+    "failed": 0,
+    "skipped": 200
+  },
+  "judge_usage_matches_timing": true,
+  "langsmith_unregistered_new_calls": 1354,
+  "local_masked_traces_path": "/home/orca/work/qwen-exp/results/ALL300/R4/test.local-masked-traces.jsonl",
+  "concurrency_waves": [
+    {
+      "time": "2026-12-10T06:22:57.000Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:24:50.261Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:26:06.887Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:29:59.248Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 16,
+      "failures": 0,
+      "overloaded": true
+    },
+    {
+      "time": "2026-12-10T06:31:07.338Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:33:32.618Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:35:27.741Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:37:40.946Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    }
+  ],
+  "max_concurrency": 32,
+  "retries_logged": 1,
+  "resources_before": "2026-12-10T15:21:47+09:00\n               total        used        free      shared  buff/cache   available\nMem:              94          30          22           0          42          63\nSwap:             31           0          31\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/vda1       225G  178G   47G  80% /\n",
+  "start_kst": "2026-12-10T15:22:06+09:00",
+  "agent_end_kst": "2026-12-10T15:37:41+09:00",
+  "end_kst": "2026-12-10T15:39:48+09:00",
+  "agent_wall_seconds": 934.8,
+  "judge_wall_seconds": 52.76,
+  "raw_path": "/home/orca/work/qwen-exp/results/ALL300/R4/test.agent.jsonl",
+  "scored_path": "/home/orca/work/qwen-exp/results/ALL300/R4/test.agent.score.jsonl",
+  "judged_path": "/home/orca/work/qwen-exp/results/ALL300/R4/test.agent.judged.jsonl",
+  "raw_sha256": "f94936bf86c6697e8ec0b4e48a5580698320f3889c4691062af2722303a72cc3",
+  "golden_sha256": "9237a13a052b2ac1fb03ce0ea15b92644d264091a61eec6d20b996436c056a28",
+  "config_sha256": "204cb96d83cf2ee867c97a4ef409531fce508e9d690b2e824378969ff5acc615"
+}

@@ -1,0 +1,308 @@
+{
+  "arm": "R0",
+  "split": "dev",
+  "n": 100,
+  "new_observed_usage": {
+    "qwen3.7-plus": {
+      "calls": 585,
+      "cached_hits": 159,
+      "prompt_tokens": 5024907,
+      "completion_tokens": 75883,
+      "total_tokens": 5100790,
+      "missing_usage": 2
+    },
+    "qwen3.8-max": {
+      "calls": 68,
+      "cached_hits": 29,
+      "prompt_tokens": 21352,
+      "completion_tokens": 3270,
+      "total_tokens": 24622,
+      "missing_usage": 0
+    }
+  },
+  "full_observed_usage": {
+    "qwen3.8-max": {
+      "calls": 97,
+      "cached_hits": 29,
+      "prompt_tokens": 29735,
+      "completion_tokens": 4583,
+      "total_tokens": 34318,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 758,
+      "cached_hits": 187,
+      "prompt_tokens": 6013512,
+      "completion_tokens": 97626,
+      "total_tokens": 6111138,
+      "missing_usage": 2
+    }
+  },
+  "recovered_actual_calls_without_local_ledger": 26,
+  "orphan_cache_responses": [
+    {
+      "cache_key": "963923d1c86bd11c8fbc674ba51f21c3f800d7acb5e6e75ff1de38c6dd3a86db",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 23492,
+        "completion_tokens": 78,
+        "total_tokens": 23570
+      }
+    },
+    {
+      "cache_key": "75f56f7047ad6feaefc917489a2a49951d218d359e2f933b5bbd2c694c1f7fed",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 24329,
+        "completion_tokens": 91,
+        "total_tokens": 24420
+      }
+    },
+    {
+      "cache_key": "bb1f2864eb71785bd1d99eefcc66d7a1a75250cf3279cea1af251c0a10923cb0",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12213,
+        "completion_tokens": 124,
+        "total_tokens": 12337
+      }
+    },
+    {
+      "cache_key": "65c04653f306313df6f79754caf8af7695b6d21f85c595db3375b030523b969b",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12929,
+        "completion_tokens": 99,
+        "total_tokens": 13028
+      }
+    },
+    {
+      "cache_key": "3d6ef9d5084c481e494f2b3a672accb55cf98f03a7a1150f34be086020e7a84d",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12363,
+        "completion_tokens": 87,
+        "total_tokens": 12450
+      }
+    },
+    {
+      "cache_key": "3943a2663092b983a79db53424af6778f04cd74bed653e6d9fffa2c30195b088",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 36731,
+        "completion_tokens": 124,
+        "total_tokens": 36855
+      }
+    },
+    {
+      "cache_key": "1bdc08de886e9608b0342ea35ad6371334dcb69f729b4c26602a2238167ab8f2",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 21368,
+        "completion_tokens": 158,
+        "total_tokens": 21526
+      }
+    },
+    {
+      "cache_key": "db845a4dd6a35345edbeb681e5f4ef84147f7f0b2db5bb282805f65d3f0cce62",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 22120,
+        "completion_tokens": 88,
+        "total_tokens": 22208
+      }
+    },
+    {
+      "cache_key": "f416eafb06e1aef4ca7918edc86ded96e1fd19842253b564c79b804abd8b7b0e",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12761,
+        "completion_tokens": 107,
+        "total_tokens": 12868
+      }
+    },
+    {
+      "cache_key": "ee8aced2e2d9e01613d01241c9a1a6b1eb9bfed782bef37a31063956de467ee3",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 13565,
+        "completion_tokens": 110,
+        "total_tokens": 13675
+      }
+    },
+    {
+      "cache_key": "b20e9e0eb4d76e3376a205fd87a93eb90d083f210e44e4aa811f4769381d4399",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 22655,
+        "completion_tokens": 98,
+        "total_tokens": 22753
+      }
+    },
+    {
+      "cache_key": "a3e03ea8a0fb05132bd94a2e183f42dab3e2822408f4edb623fa3caf9b22ed47",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 24658,
+        "completion_tokens": 96,
+        "total_tokens": 24754
+      }
+    },
+    {
+      "cache_key": "a82b9f1c7ad5dbc9920466677eb795899f51397e6b43bdc9a0b4229089202dd0",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 12074,
+        "completion_tokens": 113,
+        "total_tokens": 12187
+      }
+    },
+    {
+      "cache_key": "eb79bc99ad6370857da29a7b60a205335865e0205d9a63c29d8c2d4fa0e5d748",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 13330,
+        "completion_tokens": 83,
+        "total_tokens": 13413
+      }
+    },
+    {
+      "cache_key": "6b446a59037c3a16adc33584a67e95037d198aea74bc642bf2ac1d895f45db15",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 13086,
+        "completion_tokens": 108,
+        "total_tokens": 13194
+      }
+    },
+    {
+      "cache_key": "3e69f44acf08d23b7a1777abb847630abf2b66021f7259db31cadd9647de9158",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 13439,
+        "completion_tokens": 100,
+        "total_tokens": 13539
+      }
+    },
+    {
+      "cache_key": "46f6f53a4c3fe8c9918373fb5a211656dfab60883de47543f3a65ba4d0c4185b",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 13218,
+        "completion_tokens": 86,
+        "total_tokens": 13304
+      }
+    },
+    {
+      "cache_key": "d263e0e32392ea304890ebb17b3e07f9675606240399b3a67982f2f9d28f99de",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 23916,
+        "completion_tokens": 78,
+        "total_tokens": 23994
+      }
+    },
+    {
+      "cache_key": "91248012b2c6c78179a56bd7c0f1eb93120f28aafe7144d21e4131e1998fff50",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 21552,
+        "completion_tokens": 109,
+        "total_tokens": 21661
+      }
+    },
+    {
+      "cache_key": "bec92986ae4e6926f436a5d4669a7f3f71340d101b8d0f8e35b3ce018fdd410d",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 36562,
+        "completion_tokens": 143,
+        "total_tokens": 36705
+      }
+    },
+    {
+      "cache_key": "c47a5481ec0197018ba46be6e29fad8f2dcfe2b384ea592c05269b4022b44323",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 11858,
+        "completion_tokens": 26,
+        "total_tokens": 11884
+      }
+    },
+    {
+      "cache_key": "69df8e460a9f8e0d1bb6c4f5f639abc2aa9f7f2f171b9eb62fe2ddd11f2e900e",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 644,
+        "completion_tokens": 18,
+        "total_tokens": 662
+      }
+    },
+    {
+      "cache_key": "33c288d8d0975919df9094070aa63e373862160f7e63d87c680b7a4a214d6345",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 36878,
+        "completion_tokens": 388,
+        "total_tokens": 37266
+      }
+    },
+    {
+      "cache_key": "b422346ee6f95534ea20e927646151dc3e116102e4e8964610bbc40f54dd966e",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 696,
+        "completion_tokens": 18,
+        "total_tokens": 714
+      }
+    },
+    {
+      "cache_key": "8b7651334f5f9dd35eeaaf11564eed95c80040f53e0221079074e5be1f3282d9",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 24790,
+        "completion_tokens": 108,
+        "total_tokens": 24898
+      }
+    },
+    {
+      "cache_key": "0671b5ef4c0adbe73851f3ff7aaf0cbf3e9fefbdbdefdf80eae3ca3933890e7d",
+      "model": "qwen3.7-plus",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 23060,
+        "completion_tokens": 96,
+        "total_tokens": 23156
+      }
+    }
+  ],
+  "direct_unobserved_calls_possible": true,
+  "langsmith_confirmed_unregistered_new_calls": 521,
+  "additional_calls_registration_unknown": 26,
+  "method": "relay actual calls and known tokens for proxy; local ledger plus complete orphan cache responses for direct; cache hits observed in local ledger"
+}

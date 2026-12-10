@@ -1,0 +1,47 @@
+{
+  "arm": "R4-K",
+  "split": "dev",
+  "n": 100,
+  "new_observed_usage": {
+    "qwen3.8-max": {
+      "calls": 70,
+      "cached_hits": 30,
+      "prompt_tokens": 22402,
+      "completion_tokens": 3271,
+      "total_tokens": 25673,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 469,
+      "cached_hits": 76,
+      "prompt_tokens": 3306731,
+      "completion_tokens": 66056,
+      "total_tokens": 3372787,
+      "missing_usage": 2
+    }
+  },
+  "full_observed_usage": {
+    "qwen3.8-max": {
+      "calls": 100,
+      "cached_hits": 30,
+      "prompt_tokens": 31777,
+      "completion_tokens": 4670,
+      "total_tokens": 36447,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 691,
+      "cached_hits": 105,
+      "prompt_tokens": 4995761,
+      "completion_tokens": 99056,
+      "total_tokens": 5094817,
+      "missing_usage": 2
+    }
+  },
+  "recovered_actual_calls_without_local_ledger": 0,
+  "orphan_cache_responses": [],
+  "direct_unobserved_calls_possible": false,
+  "langsmith_confirmed_unregistered_new_calls": 412,
+  "additional_calls_registration_unknown": 0,
+  "method": "relay actual calls and known tokens for proxy; local ledger plus complete orphan cache responses for direct; cache hits observed in local ledger"
+}

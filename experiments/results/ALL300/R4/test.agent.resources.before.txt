@@ -1,0 +1,6 @@
+2026-12-10T15:21:47+09:00
+               total        used        free      shared  buff/cache   available
+Mem:              94          30          22           0          42          63
+Swap:             31           0          31
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       225G  178G   47G  80% /

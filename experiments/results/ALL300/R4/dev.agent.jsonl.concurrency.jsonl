@@ -1,0 +1,4 @@
+{"time":"2026-12-10T06:10:02.667Z","attempted":8,"concurrency":8,"next":16,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:11:30.458Z","attempted":16,"concurrency":16,"next":32,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:13:58.225Z","attempted":32,"concurrency":32,"next":32,"failures":1,"overloaded":false}
+{"time":"2026-12-10T06:15:59.166Z","attempted":14,"concurrency":32,"next":32,"failures":0,"overloaded":false}

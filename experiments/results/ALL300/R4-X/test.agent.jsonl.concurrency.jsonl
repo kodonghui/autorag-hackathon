@@ -1,0 +1,8 @@
+{"time":"2026-12-10T06:24:14.916Z","attempted":8,"concurrency":8,"next":16,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:25:31.176Z","attempted":16,"concurrency":16,"next":32,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:26:57.547Z","attempted":32,"concurrency":32,"next":32,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:28:47.888Z","attempted":32,"concurrency":32,"next":32,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:31:20.087Z","attempted":32,"concurrency":32,"next":32,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:33:46.088Z","attempted":32,"concurrency":32,"next":32,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:36:08.672Z","attempted":32,"concurrency":32,"next":32,"failures":0,"overloaded":false}
+{"time":"2026-12-10T06:38:09.527Z","attempted":16,"concurrency":32,"next":32,"failures":0,"overloaded":false}

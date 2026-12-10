@@ -1,0 +1,130 @@
+{
+  "arm": "R4-K",
+  "split": "dev",
+  "target_n": 100,
+  "n": 100,
+  "n_with_evidence": 85,
+  "completion": "complete",
+  "hit_all": 41,
+  "hit_any": 64,
+  "latency_median_ms": 29011.0,
+  "correct": 60,
+  "partial": 32,
+  "wrong": 8,
+  "agent_failed": 0,
+  "judge_failed_nonagent": 0,
+  "failed_ids": [],
+  "seeded_s30": 30,
+  "new_usage": {
+    "qwen3.8-max": {
+      "calls": 70,
+      "cached_hits": 30,
+      "prompt_tokens": 22402,
+      "completion_tokens": 3271,
+      "total_tokens": 25673,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 469,
+      "cached_hits": 76,
+      "prompt_tokens": 3306731,
+      "completion_tokens": 66056,
+      "total_tokens": 3372787,
+      "missing_usage": 2
+    }
+  },
+  "historical_seed_usage": {
+    "qwen3.8-max": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 9375,
+      "completion_tokens": 1399,
+      "total_tokens": 10774,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 222,
+      "cached_hits": 29,
+      "prompt_tokens": 1689030,
+      "completion_tokens": 33000,
+      "total_tokens": 1722030,
+      "missing_usage": 0
+    }
+  },
+  "full_observed_usage": {
+    "qwen3.8-max": {
+      "calls": 100,
+      "cached_hits": 30,
+      "prompt_tokens": 31777,
+      "completion_tokens": 4670,
+      "total_tokens": 36447,
+      "missing_usage": 0
+    },
+    "qwen3.7-plus": {
+      "calls": 691,
+      "cached_hits": 105,
+      "prompt_tokens": 4995761,
+      "completion_tokens": 99056,
+      "total_tokens": 5094817,
+      "missing_usage": 2
+    }
+  },
+  "new_agent_actual_trace_success": 127,
+  "new_agent_actual_trace_failed": 342,
+  "judge_trace": {
+    "succeeded": 0,
+    "failed": 5,
+    "skipped": 65
+  },
+  "judge_usage_matches_timing": true,
+  "langsmith_unregistered_new_calls": 412,
+  "local_masked_traces_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/dev.local-masked-traces.jsonl",
+  "concurrency_waves": [
+    {
+      "time": "2026-12-10T06:09:49.377Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:10:55.456Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:14:26.065Z",
+      "attempted": 32,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:15:40.737Z",
+      "attempted": 14,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    }
+  ],
+  "max_concurrency": 32,
+  "retries_logged": 1,
+  "resources_before": "2026-12-10T15:08:37+09:00\n               total        used        free      shared  buff/cache   available\nMem:              94          33           1           0          60          60\nSwap:             31           0          31\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/vda1       225G  189G   36G  85% /\n",
+  "start_kst": "2026-12-10T15:08:50+09:00",
+  "agent_end_kst": "2026-12-10T15:15:40+09:00",
+  "end_kst": "2026-12-10T15:16:31+09:00",
+  "agent_wall_seconds": 410.17,
+  "judge_wall_seconds": 18.76,
+  "raw_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/dev.agent.jsonl",
+  "scored_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/dev.agent.score.jsonl",
+  "judged_path": "/home/orca/work/qwen-exp/results/ALL300/R4-K/dev.agent.judged.jsonl",
+  "raw_sha256": "29bb5c40a6c743b06ef0876ebb9871d32da9eecb1c58990ca18e12307fb854d0",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+  "config_sha256": "cbe8e913ebbaabdef30cd8fddb8366dee7c5abb6b69a227c8c340199d30b137f"
+}
