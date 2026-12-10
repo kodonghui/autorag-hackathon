@@ -6,17 +6,19 @@ import {extractKnowledge,knowledgeRoutes} from './knowledge.ts';
 import {AlphaService} from './alpha.ts';
 import {VersionService} from './versions.ts';
 import {BetaService} from './beta.ts';
+import {InquiryService} from './inquiries.ts';
 import {type Store} from './db.ts';
 
 export function makeApplication(config=settings(),runtimeFactory=(cfg:Settings,db:Store)=>new AIRuntime(cfg,db)){
- let ai!:AIRuntime, files!:FileService,alpha!:AlphaService,versions!:VersionService,beta!:BetaService;
+ let ai!:AIRuntime, files!:FileService,alpha!:AlphaService,versions!:VersionService,beta!:BetaService,inquiries!:InquiryService;
  const base=makeServer(config,db=>{
   ai=runtimeFactory(config,db);
   files=new FileService(db,config,ai.librarian,(row,text,traceId)=>extractKnowledge(db,ai,row,text,traceId),traceId=>alpha.generate(traceId));
   alpha=new AlphaService(db,ai,files);
   versions=new VersionService(db,ai);
   beta=new BetaService(db,ai,versions);
-  return [...files.routes(),...knowledgeRoutes(db),...alpha.routes(),...versions.routes(),...beta.routes()];
+  inquiries=new InquiryService(db,beta,versions);
+  return [...files.routes(),...knowledgeRoutes(db),...alpha.routes(),...versions.routes(),...beta.routes(),...inquiries.routes()];
  },()=>({ok:true,...ai.status}));
- return {...base,ai,files,alpha,versions,beta};
+ return {...base,ai,files,alpha,versions,beta,inquiries};
 }

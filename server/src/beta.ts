@@ -76,7 +76,9 @@ export class BetaService {
   if(s.status==='failed')return s;
   const items:DraftItem[]=JSON.parse(versionRow(this.db,s.version).items_json);
   const question=norm(s.question).replace(/[?!.,·]/g,'');
-  const asksKnownUnknown=items.some(i=>(i.state!=='filled'||unknownValue(i.value))&&question.includes(norm(i.label).replace(/[?!.,·]/g,'')));
+  const labelNorm=(v:string)=>norm(v).replace(/[?!.,·]/g,'');
+  const asksKnownUnknown=items.some(i=>(i.state!=='filled'||unknownValue(i.value))&&question.includes(labelNorm(i.label))&&
+   !items.some(k=>k.state==='filled'&&!unknownValue(k.value)&&labelNorm(k.label)===labelNorm(i.label)));
   if(asksKnownUnknown||!(s.evidence?.length))return {...s,status:'unknown' as const,text:'모름',evidence:[]};
   return s;
  }
@@ -97,6 +99,20 @@ export class BetaService {
    const valid=evidence.length>0&&new Set(r.value.evidenceIds).size===evidence.length&&!!r.value.text?.trim()&&!unknownValue(r.value.text);
    if(!valid)return {...s,status:'unknown' as const,text:'모름',evidence:[]};
    return {...s,status:'ok' as const,text:redact(r.value.text!),evidence};
+  }finally{s.trace.qwen.ms+=Date.now()-start;}
+ }
+ async composeInquiry(s:BetaState){
+  const start=Date.now();s.trace.qwen.called=true;
+  try{
+   const r=await this.ai.model(this.meta(s,'compose_inquiry'),{
+    task:'compose_inquiry',inputId:s.id,input:JSON.stringify({question:s.question,version:s.version,recipient:'C'}),json:true,maxTokens:512,
+    instruction:'후임자가 승인본에서 확인하지 못한 업무 질문을 상급자 C에게 전달합니다. 질문의 의미를 바꾸거나 답을 지어내지 말고, 확인해 달라는 간결한 업무 문의 초안을 JSON {"draft":"..."}로 작성하세요.',
+    validate:v=>{
+     const draft=(v as any)?.draft;if(typeof draft!=='string'||!draft.trim()||draft.length>2000)throw Error('invalid inquiry draft');
+     return redact(draft.trim());
+    },
+   });
+   return {...s,inquiryDraft:r.value};
   }finally{s.trace.qwen.ms+=Date.now()-start;}
  }
  async ask(question:unknown,traceId:string){
@@ -140,11 +156,13 @@ export function buildBetaGraph(service:BetaService){
   .addNode('read_knowledge',async s=>({data:await service.node(s.data,'read_knowledge',()=>service.read(s.data))}))
   .addNode('decide_unknown',async s=>({data:await service.node(s.data,'decide_unknown',()=>service.decide(s.data))}))
   .addNode('compose_answer',async s=>({data:await service.node(s.data,'compose_answer',()=>service.compose(s.data))}))
-  .addEdge(START,'classify_scope')
+  .addNode('compose_inquiry',async s=>({data:await service.node(s.data,'compose_inquiry',()=>service.composeInquiry(s.data))}))
+  .addConditionalEdges(START,s=>s.data.mode==='inquiry'?'compose_inquiry':'classify_scope',['compose_inquiry','classify_scope'])
   .addConditionalEdges('classify_scope',s=>s.data.status?END:'search_approved',[END,'search_approved'])
   .addConditionalEdges('search_approved',s=>s.data.status=== 'failed'?END:'read_knowledge',[END,'read_knowledge'])
   .addConditionalEdges('read_knowledge',s=>s.data.status==='failed'?END:'decide_unknown',[END,'decide_unknown'])
   .addConditionalEdges('decide_unknown',s=>s.data.status?END:'compose_answer',[END,'compose_answer'])
   .addEdge('compose_answer',END)
+  .addEdge('compose_inquiry',END)
   .compile({name:'beta'});
 }
