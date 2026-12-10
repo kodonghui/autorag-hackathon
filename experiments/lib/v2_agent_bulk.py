@@ -31,8 +31,9 @@ bm25='bm25' in name
 minsync['embedder']={'id':'openai:text-embedding-v4','baseUrl':os.environ.get('V2_EMBED_BASE',''),
                      'dimension':1024,'apiKeyEnv':'QWEN_API_KEY','batchSize':10,'maxConcurrent':1,
                      'maxRetries':1} if dense else {'id':'none'}
+native_sparse_url='http://127.0.0.1:'+(ROOT/'kure-server'/'port').read_text().strip() if sparse else ''
 minsync['sparse']={'id':'tei:nlpai-lab/KURE-Sparse-nano',
-    'baseUrl':'http://127.0.0.1:'+(ROOT/'kure-server'/'port').read_text().strip()} if sparse else {'id':'none'}
+    'baseUrl':os.environ.get('V2_SPARSE_CACHE_BASE',native_sparse_url)} if sparse else {'id':'none'}
 minsync['bm25']={'enabled':bm25,'language':'multilingual'}
 atomic_json(base/'config.json',cfg)
 binary=minsync['binaryPath']
@@ -68,6 +69,10 @@ if dense:
     agent_url='http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1'
     config.write_text(config.read_text().replace(minsync['embedder']['baseUrl'],agent_url))
     minsync['embedder']['baseUrl']=agent_url
+    atomic_json(base/'config.json',cfg)
+if sparse and minsync['sparse']['baseUrl']!=native_sparse_url:
+    config.write_text(config.read_text().replace(minsync['sparse']['baseUrl'],native_sparse_url))
+    minsync['sparse']['baseUrl']=native_sparse_url
     atomic_json(base/'config.json',cfg)
 shutil.copy2(src/'.autorag'/'refresh-complete.json',base/'.autorag'/'refresh-complete.json')
 agent_verify(name)
