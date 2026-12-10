@@ -157,13 +157,15 @@ docker compose -f compose.dev.yaml up --build
 
 LangSmith 대신 사용량 기록 장치와 서버 실행 기록을 사용합니다. 호출별 입력·출력 토큰, 호출 시각·소요 시간, 모델을 기록하며 서버 실행 기록과 API 응답은 `requestTraceId`로 연결합니다. 베타봇 답변의 `trace.autorag.called` 및 `trace.qwen.called`는 실제 호출 여부를 표시합니다. 실제 모델 요청과 서버 요청 ID 연계는 확인했으며 공유 사용량 로그와의 ID 연계는 추가 검증 항목입니다.
 
+**Qwen 실제 사용액: 콘솔 기준 약 25달러(2026-12-10 16:26 KST).**
+
 `report.py`의 2026-12-10 16:20:12 KST 집계(당일 전체 기록, 실험·전처리·서비스 합산):
 
 | 호출 수 | 입력 토큰 | 출력 토큰 | 토큰 미확인 호출 | 정가표 기준 추정 비용(USD) |
 | ---: | ---: | ---: | ---: | ---: |
 | 24,582 | 117,784,748 | 2,953,908 | 204 | $29.74 |
 
-비용은 [모델 정가표](https://www.alibabacloud.com/help/en/model-studio/model-pricing) 기반 추정치이며 실제 청구액이 아닙니다. 토큰 미확인 호출은 임의로 채우지 않아 비용 추정은 일부 기록만 포함합니다.
+report.py 비용은 정가표 기반 추정 29.74달러(16:20:12)입니다. [모델 정가표](https://www.alibabacloud.com/help/en/model-studio/model-pricing)·캐시 할인 가정에 따른 추정치이며 일부 호출은 미포함될 수 있습니다.
 
 ## 통합 검증
 
