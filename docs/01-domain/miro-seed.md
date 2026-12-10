@@ -66,7 +66,7 @@
 - 관계 패턴: Qwen·AutoRAG Agent는 부패 방지 계층(ACL). LangSmith·LangGraph.js·Claude Code는 순응자. 서버 안이라 외부가 아닌 것: 개인정보 가리기, 최신본 후보 비교, 저장, 감사 기록.
 - 봇 도구 초안(동희님 쪽 에이전트 14:14, 결정 아님): 알파봇 6개(자료 검색, 지식 표 조회, 최신본 후보 비교, 초안 쓰기, 보완 질문 만들기, A 답 반영), 베타봇 6개(범위 판단, AutoRAG Agent 검색, 지식 표 조회, 근거 붙은 답, '모름' 판단, 문의 초안).
 - 임베딩 근거: 실험 색인 도구(`qwen-prep/scripts/index.ts`)는 dense 임베딩 없이(`embedder: none`) 희소 모델 KURE-Sparse-nano와 BM25를 씀.
-- 질문 Q1~Q6: LangGraph를 분홍으로 둘지, 알파봇 검색도 Agent로 할지, 승인본 버전과 색인, 임베딩을 외부에서 부를지, 범위·'모름' 판단 방식, LangSmith 키 위치.
+- 질문 Q1~Q6: LangGraph를 분홍으로 둘지, 알파봇 검색도 Agent로 할지, 승인본 버전과 색인, 임베딩을 외부에서 부를지, 범위·'모름' 판단 방식, LangSmith 키 위치(Q6은 코디네이터 확인으로 닫음, 12/10 14:22).
 
 ## Step 3 커맨드
 

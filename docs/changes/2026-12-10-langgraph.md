@@ -41,5 +41,5 @@
 ## 남은 것
 
 - 노션 원문(디벨롭 버전 서비스 기획서 Ⅺ-2·Ⅴ-2, 정책 정의서 POL-DEV-05)은 아직 고치지 않았음.
-- LangSmith 키가 어느 서버의 환경 변수에 있는지 확인하지 못했음. 이 작업 공간(서울 서버 walleye)의 환경 변수와 .env 파일에서는 LangSmith 이름을 찾지 못함(값은 보지 않음).
+- LangSmith 키 위치: AI 키 파일(`/home/orca/.config/corthex/ai-keys.env`)에 `LANGSMITH_API_KEY` 이름으로 있음. 기본으로는 환경 변수에 내보내지 않고, 실험(kodonghui/retrieval-exp)은 `experiments/lib/load_langsmith_key.sh`로 그 변수 하나만 읽음. Docker에는 환경 변수 전달로 넘김(코디네이터 확인 12/10 14:22, 값은 보지 않음).
 - 03 이후 각 단계는 그 단계를 할 때 위 영향대로 고치고, 그 단계 체크포인트에서 이 변경을 이름으로 알림.

@@ -242,7 +242,7 @@ flowchart LR
 | H-05 | 고정 양식의 필수 항목 목록과 시연에 쓸 사업(건) 하나 | CTX-002 | 닫힘 | 시연 건 PJ-018, 필수 항목 8개 양식. 날짜 충돌·자료로 채울 빈칸·A에게 물을 빈칸이 모두 있음(동희님 13:49, [DEC-003](../decisions.md)) |
 | H-06 | 워크플로우 패키지를 넣을 AI 도구·폴더와 Windows 설치 파일 확장자 | CTX-005 | 닫힘 | 확정 질문 3: Claude Code, `.claude` 폴더로 복사, `agent.md` → `CLAUDE.md`, Windows는 .ps1, 훅 등은 범위 밖(동희님 "클라우드 코드로 하죠", [DEC-001](../decisions.md)) |
 | H-07 | AutoRAG Agent를 서비스 서버에서 qwen3.7-plus로 실제 호출한 기록이 아직 없음 | CTX-006 | 열림 | 11 개발의 첫 게이트에서 확인(독립 검토 H05) |
-| H-09 | LangSmith 키가 어느 서버 환경 변수에 있는지. 이 작업 공간에서는 이름을 찾지 못함(값은 보지 않음) | 공통 | 열림 | Step 2 질문 Q6. 11 개발 첫 게이트에서 확인 |
+| H-09 | LangSmith 키가 어느 서버 환경 변수에 있는지 | 공통 | 닫힘 | AI 키 파일(`/home/orca/.config/corthex/ai-keys.env`)에 `LANGSMITH_API_KEY` 이름으로 있음. 기본으로는 환경 변수에 내보내지 않고, 실험(kodonghui/retrieval-exp)은 `experiments/lib/load_langsmith_key.sh`로 그 변수 하나만 읽음. Docker에는 환경 변수 전달로 넘김(코디네이터 확인 12/10 14:22, 값은 보지 않음). Step 2 Q6 |
 | H-08 | 원본 문서 간 충돌: 종료 기한, 회사 데이터 DB 단위, 지식 단위(건마다 vs 회사마다) | 공통 | 열림, 오늘 범위 밖 | 정식 구현 전 정함 |
 
 ## 7. 용어
