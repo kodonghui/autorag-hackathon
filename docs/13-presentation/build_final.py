@@ -118,7 +118,7 @@ CSS = r"""
 #sc6 svg.flow6{transition:transform 900ms cubic-bezier(.23,1,.32,1),opacity 900ms cubic-bezier(.23,1,.32,1);transform-origin:1094px 635px}
 #sc6.zoom6 svg.flow6{transform:scale(1.8);opacity:.15}
 @media (prefers-reduced-motion:reduce){#sc6 svg.flow6{transition:opacity 900ms cubic-bezier(.23,1,.32,1)}#sc6.zoom6 svg.flow6{transform:none}}
-.bars12{position:absolute;left:110px;top:236px;width:1700px} /* [화면 맞춤] 실험 칸 전부, 한 칸 한 줄 */
+.bars12{position:absolute;left:110px;top:286px;width:1700px} /* [화면 맞춤] 실험 칸 전부, 한 칸 한 줄 */
 .bars12 .gh{font:800 24px/28px Pretendard;color:#1d1b17;padding-top:6px;border-bottom:2px solid #b9b09d}
 .bars12 .row{display:grid;grid-template-columns:960px 470px 230px;column-gap:20px;align-items:center;min-height:32px;border-bottom:1px solid #ddd5c4}
 .bars12 .nm{font:700 24px/1.2 Pretendard;color:#3a362f;word-break:keep-all;padding:1px 0}
@@ -133,7 +133,7 @@ CSS = r"""
 .bars12 .ci::after{content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:#1d1b17}
 .bars12 .v{font:800 26px/1.1 Pretendard;text-align:right;color:#6b6457;white-space:nowrap}
 .bars12 .v small{font:700 24px Pretendard}
-.bars12 .row.best .nm,.bars12 .row.best .v{color:#C8321E}
+.bars12 .row.best .nm,.bars12 .row.best .v{color:#A82A17} /* [화면 맞춤] 1366 폭 대비 4.5:1 */
 .bars12 .row.best .fl{background:#C8321E}
 .bars12 .row.base .v{color:#1d1b17}
 .bars12 .row.s2{margin-top:12px;border-top:3px solid #C8321E}
@@ -143,7 +143,7 @@ CSS = r"""
 .bars12 .base12 span{position:absolute;top:-34px;left:-60px;width:120px;text-align:center;font:800 24px Pretendard;color:#1d1b17}
 .big12{position:absolute;right:110px;top:112px;text-align:right;font:800 34px Pretendard;color:#3a362f}
 .big12 b{font:900 76px/1 Pretendard;color:#C8321E}
-.big12 span{display:block;font:800 26px Pretendard;color:#C8321E;margin-top:6px}
+.big12 span{display:block;font:800 26px Pretendard;color:#A82A17;margin-top:6px}
 .src12{position:absolute;left:110px;bottom:24px;font:600 24px/1.5 Pretendard;color:#6b6457}
 svg.g12{position:absolute;left:0;top:0;width:1920px;height:1080px}
 svg.g12 .nd rect{fill:#fffdf7;stroke:#1d1b17;stroke-width:3}
@@ -418,21 +418,31 @@ if s2dd and s2acc is not None:
     s2lab += f'<span class="cmp">{dtext(s2dd, "같은 검색 대비")}</span>'
     if s2dd[0] <= 0:  # [화면 맞춤] 2단계 결론(추천안, 동희님 판단 오면 이 문장만 바꿈)
         s2lab += '<span class="cmp">같은 검색에 답변 모델만 키워도 나아지지 않음</span>'
-bars += row_html(None, s2lab, s2acc, s2ci, s2n, S2.get("target_n"), "s2", k * 70 + 900)
+# [화면 맞춤] 동희님 결정(16:20) "답변 모델을 키우는 거는 그냥 발표하지 말고": 2단계 줄을 장표에 넣지 않음(결과는 exp-results.json·실험 보고서에 남김)
+SHOW_S2 = False
+if SHOW_S2:
+    bars += row_html(None, s2lab, s2acc, s2ci, s2n, S2.get("target_n"), "s2", k * 70 + 900)
 big12 = f'<b>{NDONE}</b>가지 검색 구성 × <b>{SETN}</b>문항' if NDONE and SETN else ""
 cmp12 = ""
 if BEST12 is not None and BEST12 is not BASE12 and diff(BEST12.get("paired")):
     cmp12 = f'{esc(BASE12["code"]) if BASE12 else "기준"} 대비 최고 {esc(BEST12["code"])}: ' + dtext(diff(BEST12["paired"]), "").strip()
-lead12 = f"{EXP['dataset']} · 같은 질문 · 1단계 답변 {S1['answer_model']} · 채점 {S1['judge_model']}"
+if BEST12 is not None and BEST12.get("partial_incl") is not None:
+    cmp12 += (f'<br>{esc(BEST12["code"])}: 정답 {BEST12["_acc"]:.1f}% · 부분 정답 포함 {BEST12["partial_incl"]:.1f}%'
+              + (f' · 근거 문서 찾음 {BEST12["hit_any"]:.1f}%' if BEST12.get("hit_any") is not None else ""))
+lead12 = f"{EXP['dataset']} · 같은 질문 · 답변 {S1['answer_model']} · 채점 {S1['judge_model']}"
 UNDONE = [a["code"] for a in S1["arms"] if a.get("status") != "완료"]
 undone12 = f"미완 {len(UNDONE)}칸({' · '.join(map(esc, UNDONE))})" if UNDONE else None  # [화면 맞춤] 못 끝낸 칸은 줄에서 빼고 근거 줄에
-foot1 = " · ".join(x for x in [lead12, EXP.get("metric"), undone12, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
+MDEF = f"정답률: 채점 모델 {S1['judge_model']}이 완전히 맞다고 판정한 비율"  # [화면 맞춤] 정합성 검토 16:24 ④
+foot1 = " · ".join(x for x in [lead12, MDEF if EXP.get("metric") else None, undone12, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
 use = [f"호출 {US['calls']:,}회" if US.get("calls") is not None else None,
        f"토큰 {US['tokens']:,}" if US.get("tokens") is not None else None,
        f"추정 비용 US${US['cost_usd']:,.2f}({US['price_basis']})" if US.get("cost_usd") is not None else None]
 foot2 = " · ".join(x for x in use if x)
 if foot2:
     foot2 += f" · {US['source']}"
+# [화면 맞춤] 16:29 지시: 비용은 콘솔 기준만 씀(report.py 추정 비용·사용량은 장표에 쓰지 않음)
+if US.get("console_note"):
+    foot2 = US["console_note"]
 foot = "<br>".join(x for x in [foot1, foot2] if x)
 
 # 검색 설계 그림 [화면 맞춤] 동희님 의견(15:51): 공통 뼈대 자료 → 형식별 파서 → 개인정보 가리기 → 청킹 → 색인 → AutoRAG Agent → 근거 판단 → Qwen 답.
@@ -466,12 +476,15 @@ def sv(key, fmt):
 PARTS = [("BM25", "BM25", "ix"), ("희소 KURE", "희소 KURE", "ix"), ("밀집 임베딩", "text-embedding-v4", "ix"),
          ("Kiwi 형태소", "Kiwi", "ix"), ("원문 미러", "원문 미러", "ix"),
          ("리랭커 qwen3-rerank", "qwen3-rerank", "ag"), ("지식 그래프 RRF · Agent 밖", "지식 그래프|RRF", "ag")]
-BESTC = (BEST12 or {}).get("components") or ""
+# [화면 맞춤] 정합성 검토 16:24 ③: 빨강은 제품 검색 구성(R0 = BM25 + 희소 KURE). 실험 최고 칸(R3)과 구분
+PROD = next((a for a in S1["arms"] if a["code"] == "R0"), None)
+BESTC = (PROD or {}).get("components") or ""
+SRC_PROD = "빨강: 제품 검색(BM25 + 희소 KURE-Sparse-nano) · 칸 코드: 그 부품을 쓴 실험 칸<br>" if BESTC else ""
 
 
 def part_chip(x, y, w, label, key):
     has = lambda c: all(t in c for t in key.split("|"))  # '|'로 나눈 말이 모두 있으면 그 부품을 쓴 칸
-    codes = [a["code"] for a in S1["arms"] if has(a.get("components") or "")]
+    codes = [a["code"] for a in S1["arms"] if a.get("status") == "완료" and has(a.get("components") or "")]
     on = "on" if (BESTC and has(BESTC)) else ("off" if BESTC else "")
     t = f'<g class="pc {on}"{attrs(None)}><rect x="{x}" y="{y}" width="{w}" height="44" rx="8"/>'
     t += f'<text x="{x+14}" y="{y+22}" font-size="24" text-anchor="start" style="text-anchor:start">{label}</text>'
@@ -521,13 +534,13 @@ SC12 = f"""
  <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
   <div class="lbl4"><b>다섯 번째 장</b> · 오늘 만든 것</div>
   <div class="pn" id="p120"><h2>검색 실험</h2><div class="big12">{big12}<span>{cmp12}</span></div><div class="bars12">{bars}{basel}</div><div class="src12">{foot}</div></div>
-  <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{g_rag}</svg>{LEG}<div class="src12">{SRC_STATS}</div></div>
+  <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{g_rag}</svg>{LEG}<div class="src12">{SRC_PROD}{SRC_STATS}</div></div>
   <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{ga}</svg>{LEG2}</div>
   <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{gb}</svg>{LEG2}</div>
  </div>"""
 
 STEPS = [("자료 올리기", "h", "떠나는 사람", "개인정보 가리기 · 원본 삭제"),
-         ("알파봇 초안", "a", "Qwen", "빈칸은 근거부터, 없으면 질문"),
+         ("알파봇 초안", "a", "Qwen", "값 추출·검증, 빠진 것만 질문"),  # [화면 맞춤] 정합성 검토 16:24 ①
          ("승인", "h", "팀장", "승인본만 후임자에게"),
          ("질문과 답", "a", "AutoRAG Agent · Qwen", "근거와 함께 답"),
          ("모름 → 문의 → 새 버전", "h", "팀장", "답이 인수인계서 v2로"),
@@ -549,18 +562,23 @@ NOTES = ('<aside class="notes" hidden>'
          '</aside>')
 rep('</div></div></div>\n </div>\n</div>\n<div id="gate">', '</div></div></div>\n </div>' + SC12 + SC13 + NOTES + '\n</div>\n<div id="gate">')
 
+# [화면 맞춤] 새 대사 T1~T8 음성(고동희 복제 음성, ElevenLabs eleven_multilingual_v2, 16:20 승인)을 deck/audio/T*.mp3에서 읽어 넣음
+import base64
+_T = {f"audio/T{k}.mp3": base64.b64encode((ROOT / "deck" / "audio" / f"T{k}.mp3").read_bytes()).decode() for k in range(1, 9)}
+rep('const AUDB64={', 'const AUDB64={' + "".join(f'"{k}": "{v}", ' for k, v in _T.items()))
+
 # ───────── 재생 목록(3분) ─────────
 JS = r"""
 <script>
 /* SEQ: s=장면, st=단계, a=원본 음성, t=새 음성 자리(무음, ms), min=최소 길이(ms), ch=장 시작 */
 const SEQ=[
  {ch:1,s:1,st:0,a:'s1-0'},{s:1,st:3,a:'s1-3'},
- {ch:2,s:2,st:1,a:'s2-1'},{s:2,st:2,a:'s2-2'},{s:2,st:3,a:'s2-3'},{s:2,st:4,a:'s2-4'},{s:2,st:5,t:7000,n:'T1'},
+ {ch:2,s:2,st:1,a:'s2-1'},{s:2,st:2,a:'s2-2'},{s:2,st:3,a:'s2-3'},{s:2,st:4,a:'s2-4'},{s:2,st:5,a:'T1'},
  {ch:3,s:3,st:4,a:'s3-4'},
  {ch:4,s:5,st:0,a:'s1-5'},{s:5,st:1,a:'s5-1'},{s:5,st:2,a:'s5-2'},{s:5,st:3,a:'s5-3'},
- {ch:5,s:12,st:0,t:12000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:6,st:6,t:4000,n:'W'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
- {ch:6,s:13,st:0,a:'s6-1',min:7000},{s:13,st:1,a:'s6-2',min:5400},{s:13,st:1,t:3600,n:'T6'},{s:13,st:2,a:'s6-3',min:5000},
- {s:13,st:3,t:9000,n:'T7'},{s:13,st:4,a:'s7-3',min:12000},{s:13,st:5,t:6000,n:'T8'},
+ {ch:5,s:12,st:0,a:'T2'},{s:12,st:1,a:'T3'},{s:6,st:6,t:4000,n:'W'},{s:12,st:2,a:'T4'},{s:12,st:3,a:'T5'},
+ {ch:6,s:13,st:0,a:'s6-1',min:7000},{s:13,st:1,a:'s6-2',min:5400},{s:13,st:1,a:'T6',min:3600},{s:13,st:2,a:'s6-3',min:5000},
+ {s:13,st:3,a:'T7',min:9000},{s:13,st:4,a:'s7-3',min:12000},{s:13,st:5,a:'T8',min:6000},
  {ch:7,s:11,st:0,a:'s11-0'}
 ];
 const CH2=['문제 제기','원인','시장','해결 방법','오늘 만든 것','시연','마무리'];

@@ -40,6 +40,10 @@ def cell(r, base_key, structure):
     if structure:
         out.update({"correct": None, "acc": None, "ci": None, "failures": None, "paired": None})
         return out
+    ha = r.get("hit_any") or {}
+    out["partial_incl"] = round((m["k"] + r["partial"]) / m["n"] * 100, 4) if (m.get("n") and r.get("partial") is not None) else None  # 정답 + 부분 정답
+    out["hit_any"] = pct(ha.get("rate"))  # 근거 문서를 하나라도 찾은 비율(근거 문서가 있는 문항 중)
+    out["hit_any_n"] = ha.get("n")
     out.update({"correct": m.get("k"), "acc": pct(m.get("rate")), "ci": [pct(v) for v in m["ci95"]] if m.get("ci95") else None,
                 "failures": (r.get("search_errors") or 0) + (r.get("judge_errors") or 0)})
     pr = ((r.get("paired") or {}).get("accuracy")) or {}
