@@ -130,6 +130,7 @@ stop = threading.Event()
 guard_lock = threading.Lock()
 spent = 0.0
 inflight = 0
+reserved = 0
 peak_inflight = 0
 rate_limited = 0
 reserve = .010  # 2500 input + 5000 output at public prices, rounded up
@@ -162,21 +163,24 @@ def global_429_guard():
         f.seek(max(0,log.stat().st_size-2_000_000))
         lines=f.read().splitlines()
     count=0
+    total_calls=0
     for line in lines:
         try:
             r=json.loads(line)
-            if r.get('http_status')==429 and (str(r.get('caller','')).startswith('exp:v2-') or r.get('caller')=='exp:judge-v3'):
+            if str(r.get('caller','')).startswith('exp:v2-') or r.get('caller')=='exp:judge-v3':
                 if 0 <= (now-datetime.fromisoformat(r['time'])).total_seconds() <= 60:
-                    count+=1
+                    total_calls+=1
+                    count+=int(r.get('http_status')==429)
         except (ValueError,KeyError):
             pass
-    if count<=10:
+    cfg=lease_config()
+    if count<=int(cfg.get('limit429_per_minute',10)):
         return
     with (READY/'lease-control.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         cfg=lease_config()
-        stamp=cfg.get('updated_kst') or cfg.get('changed_at')
-        if cfg.get('reason','').startswith('429') and stamp:
+        stamp=cfg.get('last_reduced_kst')
+        if stamp:
             if (now-datetime.fromisoformat(stamp)).total_seconds()<60:
                 return
         prev=int(cfg['total'])
@@ -184,11 +188,31 @@ def global_429_guard():
         if new==prev:
             return
         cfg.update(total=new,updated_kst=now.isoformat(),changed_at=now.isoformat(),
-                   reason=f'429 global last minute: {count}')
+                   last_reduced_kst=now.isoformat(),reason=f'429 global last minute: {count}/{total_calls}')
         dump(LEASE_CONFIG,cfg)
         with (OUT/'lease-adjustments.jsonl').open('a') as f:
-            f.write(json.dumps({'at':now.isoformat(),'previous':prev,'total':new,'429':count})+'\n')
-        print(f'global 429: {count} last minute; lease {prev}->{new} at {now.isoformat()}',flush=True)
+            f.write(json.dumps({'at':now.isoformat(),'previous':prev,'total':new,'429':count,'calls':total_calls})+'\n')
+        print(f'global 429: {count}/{total_calls} last minute; lease {prev}->{new} at {now.isoformat()}',flush=True)
+
+@contextmanager
+def budget_reservation():
+    """Wait for conservative in-flight reservations to clear, not abort the run."""
+    global reserved
+    while True:
+        guard()
+        with guard_lock:
+            if spent+reserve>LIMIT:
+                stop.set()
+                raise Stop('estimated USD cap')
+            if spent+(reserved+1)*reserve<=LIMIT:
+                reserved+=1
+                break
+        time.sleep(.05+random.random()*.1)
+    try:
+        yield
+    finally:
+        with guard_lock:
+            reserved-=1
 
 @contextmanager
 def lease():
@@ -200,7 +224,9 @@ def lease():
         while lease_active() and path is None:
             guard()
             cfg=lease_config()
-            for i in range(int(cfg.get('recording_reserved',2)),int(cfg['total'])):
+            slots=list(range(int(cfg.get('recording_reserved',2)),int(cfg['total'])))
+            random.shuffle(slots)
+            for i in slots:
                 candidate = DEMO / str(i)
                 try:
                     fd = os.open(candidate, os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600)
@@ -234,12 +260,9 @@ def extract_one(mode, chunk):
             'messages':[{'role':'system','content':prompt},{'role':'user','content':user}]}
     for attempt in range(1):
         guard()
-        with lease():
+        with budget_reservation(),lease():
             with guard_lock:
                 guard()
-                if spent + (inflight+1)*reserve > LIMIT:
-                    stop.set()
-                    raise Stop('estimated USD cap (including in-flight reserve)')
                 inflight += 1
                 peak_inflight=max(peak_inflight,inflight)
             try:
@@ -319,7 +342,7 @@ def extract(mode, records):
     errors=[]
     # 17:10: a continuously filled executor queue, not an N-call barrier.
     # Shared lease bounds actual calls; retry only unresolved chunks.
-    workers=int(lease_config().get('worker_max',60))
+    workers=min(40,int(lease_config().get('worker_max',40)))
     def progress(active,before,round_number):
         global spent
         with (folder/'concurrency.jsonl').open('a') as f:
