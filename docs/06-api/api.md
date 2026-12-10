@@ -80,7 +80,7 @@ type DraftItem = { key: string; label: string; value: string | null; source: Kno
 type Question = { id: string; itemKey: string; text: string; state: "resolved" | "open" | "answered" | "unknown" };
 type Draft = { botStatus: "ok" | "failed" | "running"; botReason?: "timeout" | "error"; status: "draft" | "pending" | "approved"; reviewId: string | null; items: DraftItem[]; markdown: string; questions: Question[]; rejectReason?: string; basedOnVersion: number | null; canSubmit: boolean; missingItems: string[] };
 type Version = { version: number; approvedAt: string; cause: "approval" | "inquiry"; markdown: string; items: DraftItem[]; indexStatus: "building" | "ready" | "failed"; packageStatus: "building" | "ready" | "failed"; packageError?: string; indexError?: string; indexBuildMs?: number; packageUrl: string | null };
-type Evidence = { id: string; date?: string; sourceKind: "file" | "C"; itemKey?: string; file?: string; locator?: string; snippet: string };
+type Evidence = { id: string; date?: string; sourceKind: "file" | "A" | "C"; itemKey?: string; file?: string; locator?: string; snippet: string };
 type Answer = {
   id: string;
   status: "ok" | "unknown" | "out_of_scope" | "failed";
@@ -96,3 +96,5 @@ type InquiryFailure = { status: "failed"; reason: "timeout" | "error"; trace: An
 ```
 
 - `Answer.trace`는 시연 화면에서 AutoRAG Agent 호출과 Qwen 호출을 보여 주는 데 씀. `autorag.query`에는 실제 AutoRAG Agent에 전달한 검색어를 넣고, `evidence`에는 답변에 연결한 실제 근거를 넣음(화면에서 질문을 검색어로 추정하지 않음). 키·프롬프트 원문은 넣지 않음. requestTraceId는 TBL-13과 동일, langsmithRunId는 없으면 생략. TBL-07 trace_json에 가린 검색어만 저장한다.
+
+- CN-03b: Evidence.sourceKind는 KnowledgeItem.source.kind와 동일한 실제 출처 종류를 반환한다(file/A/C). A가 작성한 정기 점검 답변은 승인본 v1에서 B의 답 근거로 ‘A 작성’ 라벨을 표시하며 C 답변과 구분한다.
