@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse
 import re
+import zipfile
 from playwright.sync_api import sync_playwright, expect
 
 def run(base, output):
@@ -117,8 +118,51 @@ def run(base, output):
         expect(ready.get_by_text("답변 v2", exact=True)).to_be_visible()
         expect(ready.get_by_text("C 답변", exact=True)).to_be_visible()
         capture("SCR06-v2")
+        route("/handover")
+        expect(page.locator('select[name="version"]')).to_have_value("2")
+        expect(page.get_by_role("button", name="ZIP 내려받기")).to_be_enabled()
+        with page.expect_download() as dl:
+            page.get_by_role("button", name="ZIP 내려받기").click()
+        zip_path = output / dl.value.suggested_filename
+        dl.value.save_as(str(zip_path))
+        with zipfile.ZipFile(zip_path) as z:
+            assert z.testzip() is None
+            assert set(z.namelist()) == {"agent.md", "role.md", "reference.md", "skill.md", "인수인계서.md", "install.sh", "install.ps1"}
+            assert "유지보수 계약 체결됨" in z.read("인수인계서.md").decode()
+        page.locator('select[name="version"]').select_option("1")
+        with page.expect_download() as dl:
+            page.get_by_role("button", name="인수인계서 MD 내려받기").click()
+        assert dl.value.suggested_filename == "handover-v1.md"
+        md_path = output / dl.value.suggested_filename
+        dl.value.save_as(str(md_path))
+        assert "모름" in md_path.read_text() and "유지보수 계약 체결됨" not in md_path.read_text()
+        capture("SCR05-selected-v1")
+        role("C")
+        route("/versions")
+        expect(page.locator(".version-card")).to_have_count(2)
+        capture("SCR07-ready")
+        page.evaluate("import('/mock.js').then(m => {m.failMockBuild(2,'index');m.failMockBuild(2,'package')})")
+        page.get_by_role("button", name="새로고침").click()
+        expect(page.get_by_text("색인 생성 실패", exact=True)).to_be_visible()
+        expect(page.get_by_text("패키지 생성 실패", exact=True)).to_be_visible()
+        capture("SCR07-failed")
+        role("B")
+        route("/chat")
+        expect(page.get_by_text("v1 검색 중 · 최신 v2 색인 실패", exact=True)).to_be_visible()
+        failed_index = ask("유지보수 계약 체결 여부", "모름")
+        expect(failed_index.get_by_text("답변 v1", exact=True)).to_be_visible()
+        capture("SCR06-v2-index-failed")
+        role("C")
+        route("/versions")
+        page.locator('[data-act="retry-index:2"]').click()
+        expect(page.locator('[data-act="retry-index:2"]')).to_have_count(0)
+        page.locator('[data-act="retry-package:2"]').click()
+        expect(page.locator('[data-act="retry-package:2"]')).to_have_count(0)
+        capture("SCR07-retrying")
+        expect(page.locator(".version-card").first.get_by_text("준비 완료", exact=True)).to_have_count(2, timeout=20000)
+        capture("SCR07-recovered")
         assert not errors, errors
-        print("PASS: mock PJ-018 A→C→B→C→B (6 routes; version management in W06); 4 answer states, retry/403 lock, A/C evidence, stale v1→ready v2, no page errors")
+        print("PASS: mock PJ-018 A→C→B→C→B (7 routes); 4 answer states, retry/403 lock, A/C evidence, stale v1→ready v2, v2 index failure→v1 fallback, C build retry, ZIP CRC + 7 names, selected MD, no page errors")
         browser.close()
 
 if __name__ == "__main__":

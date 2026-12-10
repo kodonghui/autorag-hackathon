@@ -4,15 +4,17 @@
 /** @typedef {{kind:'file'|'A'|'C',file?:string,locator?:string}} Source */
 /** @typedef {{id:string,key:string,label:string,value:string|null,date:string|null,source:Source,previousValue:string|null,reason:string|null,isLatest:boolean,confirmedByA:boolean}} KnowledgeItem */
 /** @typedef {{key:string,label:string,value:string|null,source:Source|null,state:'filled'|'empty'|'unknown',fileValue?:string|null,candidates?:KnowledgeItem[]}} DraftItem */
-/** @typedef {{id:string,itemKey:string,text:string,state:'open'|'answered'|'unknown'}} Question */
-/** @typedef {{status:'draft'|'pending'|'approved',reviewId:string|null,items:DraftItem[],markdown:string,questions:Question[],rejectReason?:string,basedOnVersion:number|null,canSubmit:boolean,missingItems:string[]}} Draft */
-/** @typedef {{id:string,title:string,status:'collecting'|'processing'|'draft'|'pending'|'approved',collectionClosed:boolean,latestVersion:number|null,members:Record<Role,string>}} Case */
+/** @typedef {{id:string,itemKey:string,text:string,state:'resolved'|'open'|'answered'|'unknown'}} Question */
+/** @typedef {{status:'draft'|'pending'|'approved',reviewId:string|null,items:DraftItem[],markdown:string,questions:Question[],rejectReason?:string,basedOnVersion:number|null,canSubmit:boolean,missingItems:string[],botStatus:'ok'|'failed'|'running',botReason?:'timeout'|'error'}} Draft */
+/** @typedef {{id:string,title:string,status:'collecting'|'processing'|'draft'|'pending'|'approved',collectionClosed:boolean,latestVersion:number|null,searchableVersion:number|null,members:Record<Role,string>}} Case */
 /** @typedef {{id:string,name:string,type:string,stage:'uploaded'|'masked'|'indexed'|'extracted',status:'queued'|'processing'|'done'|'failed',error?:string}} CaseFile */
-/** @typedef {{version:number,approvedAt:string,cause:'approval'|'inquiry',packageStatus:'building'|'ready'|'failed',packageError?:string}} VersionSummary */
+/** @typedef {{version:number,approvedAt:string,cause:'approval'|'inquiry',indexStatus:'building'|'ready'|'failed',indexError?:string,indexBuildMs?:number,packageStatus:'building'|'ready'|'failed',packageError?:string}} VersionSummary */
 /** @typedef {VersionSummary & {markdown:string,items:DraftItem[],packageUrl:string|null}} Version */
-/** @typedef {{itemKey?:string,file?:string,locator?:string,snippet:string}} Evidence */
-/** @typedef {{id:string,status:'ok'|'unknown'|'out_of_scope'|'failed',text:string|null,evidence:Evidence[],version:number,reason?:'timeout'|'error',trace:{autorag:{called:boolean,ok:boolean,query:string,ms:number,hits:number,evidenceIds:string[]},qwen:{called:boolean,model:string,ms:number},fallback?:string}}} Answer */
+/** @typedef {{id:string,date?:string,sourceKind:'file'|'A'|'C',itemKey?:string,file?:string,locator?:string,snippet:string}} Evidence */
+/** @typedef {{autorag:{called:boolean,ok:boolean,query:string,ms:number,hits:number,toolCalls:number,evidenceIds:string[]},qwen:{called:boolean,model:string,ms:number},fallback?:string,requestTraceId:string,langsmithRunId?:string}} Trace */
+/** @typedef {{id:string,status:'ok'|'unknown'|'out_of_scope'|'failed',text:string|null,evidence:Evidence[],version:number,latestVersion:number,reason?:'timeout'|'error'|'index_building'|'index_failed',trace:Trace}} Answer */
 /** @typedef {{id:string,question:string,draft:string,answerId:string,status:'open'|'answered',answer?:string,answeredAt?:string,version?:number}} Inquiry */
+/** @typedef {{status:'failed',reason:'timeout'|'error',trace:Trace}} InquiryFailure */
 /** @typedef {{id:string,type:'knowledge_updated',version:number,read:boolean}} Notification */
 /** @typedef {{at:string,role:Role,action:string,targetId:string}} AuditEntry */
 
@@ -85,7 +87,7 @@ export const api = {
   },
   /** @returns {Promise<CaseFile[]>} */
   files: (role, signal) => get(role, '/files', signal),
-  /** @returns {Promise<{status:'ok'|'failed',files:CaseFile[],knowledge:KnowledgeItem[],draft:Draft,reason?:string}>} */
+  /** @returns {Promise<{status:'processing',files:CaseFile[]}>} */
   closeCollection: (role) => post(role, '/collect/close'),
   /** @returns {Promise<KnowledgeItem[]>} */
   knowledge: (role, version, signal) => get(role, `/knowledge?version=${segment(version)}`, signal),
@@ -107,11 +109,11 @@ export const api = {
   reject: (role, reviewId, reason) => post(role, '/reject', { reviewId, reason }),
   /** @returns {Promise<Version>} */
   latest: (role, signal) => get(role, '/versions/latest', signal),
-  /** @returns {Promise<VersionSummary[]>} */
+  /** @returns {Promise<Version[]>} */
   versions: (role, signal) => get(role, '/versions', signal),
   /** @returns {Promise<Answer>} */
   ask: (role, question) => post(role, '/ask', { question }),
-  /** @returns {Promise<Inquiry>} */
+  /** @returns {Promise<Inquiry|InquiryFailure>} */
   inquire: (role, answerId) => post(role, '/inquiries', { answerId }),
   /** @returns {Promise<Inquiry[]>} */
   inquiries: (role, status, signal) => get(role, `/inquiries?status=${segment(status)}`, signal),

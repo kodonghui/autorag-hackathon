@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import fixture from '../fixtures.js';
-import {mockRequest,resetMock} from '../mock.js';
+import {mockRequest,resetMock,failMockBuild} from '../mock.js';
 
 test('Every named JSON example matches the OpenAPI source',()=>{
   const spec=JSON.parse(readFileSync(new URL('../../docs/06-api/openapi.json',import.meta.url)));
@@ -120,6 +120,8 @@ test('C completes one inquiry and creates one immutable approval version',async(
   await assert.rejects(post('C','/inquiries/'+i.id+'/answer',{answer:'체결됨',itemKey:'extra_maintenance_contract'}),{status:400});
   const result=await post('C','/inquiries/'+i.id+'/answer',{answer:'유지보수 계약 체결됨',itemKey:'extra_maintenance_contract',reason:'계약 확인'});
   assert.equal(result.version.version,2);
+  await assert.rejects(mockRequest('B',b+'/package?version=2'),{status:409,code:'PACKAGE_NOT_READY'});
+  await assert.rejects(mockRequest('A',b+'/handover.md?version=2'),{status:403});
   assert.equal((await post('C','/inquiries/'+i.id+'/answer',{answer:'다른 답'})).version.version,2);
   const vs=await mockRequest('C',b+'/versions');
   assert.equal(vs.length,2);assert.equal(vs.find(v=>v.version===1).items.find(i=>i.key==='extra_maintenance_contract').state,'unknown');
@@ -131,4 +133,15 @@ test('C completes one inquiry and creates one immutable approval version',async(
   await new Promise(r=>setTimeout(r,9000));
   const ready=await post('B','/ask',{question:'유지보수 계약 체결 여부'});
   assert.equal(ready.status,'ok');assert.equal(ready.version,2);assert.equal(ready.evidence[0].sourceKind,'C');
+  const md1=await mockRequest('B',b+'/handover.md?version=1');
+  const md2=await mockRequest('B',b+'/handover.md?version=2');
+  assert.ok((await md1.text()).includes('모름'));assert.ok((await md2.text()).includes('유지보수 계약 체결됨'));
+  const zip=await mockRequest('B',b+'/package?version=2');assert.equal(zip.type,'application/zip');assert.ok(zip.size>100);
+  failMockBuild(2,'index');failMockBuild(2,'package');
+  const failedIndex=await post('B','/ask',{question:'유지보수 계약 체결 여부'});
+  assert.equal(failedIndex.version,1);assert.equal(failedIndex.status,'unknown');
+  await assert.rejects(post('B','/versions/2/index/retry'),{status:403});
+  assert.equal((await post('C','/versions/2/index/retry')).indexStatus,'building');
+  assert.equal((await post('C','/versions/2/package/retry')).packageStatus,'building');
+  await assert.rejects(post('C','/versions/2/package/retry'),{status:409});
 });

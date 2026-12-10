@@ -141,7 +141,7 @@ async function handle(role,path,method,json,form,q){
     return [...state.versions].reverse();
   }
   if((path==='/package'||path==='/handover.md')&&method==='GET'){
-    roleCheck(role,'BC');approved(role);
+    roleCheck(role,'BC');if(!state.case.latestVersion)fail(403,'NOT_APPROVED','아직 승인된 인수인계서가 없습니다.');
     const v=state.versions.find(x=>x.version===Number(q.get('version')));
     if(!v)fail(404,'NOT_FOUND','버전을 찾지 못했습니다.');
     if(path==='/handover.md')return new Blob([v.markdown],{type:'text/markdown;charset=utf-8'});
