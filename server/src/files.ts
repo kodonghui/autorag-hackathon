@@ -112,9 +112,15 @@ export class FileService {
     await mkdir(join(this.config.data,'masked'),{recursive:true,mode:0o700});
     await Promise.all(targets.map(async r=>{
       this.db.run("UPDATE files SET status='processing',error=NULL WHERE id=?",r.id);
-      if(r.masked_text_path)return;
       try{
-        const text=await parseMasked(this.raw(r.id),r.type);
+        // DEC-027: every retry passes through masking again. If the original
+        // was already safely deleted after indexing, re-mask the retained text.
+        let text:string;
+        try{await readFile(this.raw(r.id));text=await parseMasked(this.raw(r.id),r.type);}
+        catch(e){
+         if((e as NodeJS.ErrnoException).code!=='ENOENT'||!r.masked_text_path)throw e;
+         text=redact(await readFile(r.masked_text_path,'utf8'));
+        }
         await writeFile(this.masked(r.id),text,{mode:0o600});
         this.db.run("UPDATE files SET stage='masked',masked_text_path=? WHERE id=?",this.masked(r.id),r.id);
       }catch{this.db.run("UPDATE files SET status='failed',error='파일 파싱 또는 마스킹 실패' WHERE id=?",r.id);}

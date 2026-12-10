@@ -111,6 +111,8 @@ export async function extractKnowledge(db:Store,ai:AIRuntime,file:Row,text:strin
  });
  if(reply.value.length&&valid.length===0)throw Error('no evidence verified');
  db.tx(()=>{
+  // Retry replaces this source's extraction atomically, not duplicate rows.
+  db.run("DELETE FROM knowledge_items WHERE case_id=? AND version=0 AND author_role='system' AND id LIKE ?",CASE,file.id+':%');
   for(const r of valid){
    const id=file.id+':'+sha256(JSON.stringify([r.key,r.value,r.quote,r.date])).slice(0,20);
    const date=r.date&&documentNorm.includes(norm(r.date))?r.date:null;

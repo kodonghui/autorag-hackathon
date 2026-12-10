@@ -24,9 +24,10 @@ export class AIRuntime {
     const payload={requestTraceId:meta.traceId,caseId:CASE,graph:meta.graph,node:meta.node,version:meta.version,scope:meta.scope,result,ms,...details,...usage};
     // Only identifiers, counters and normalized enums; no raw prompt/output.
     if(provider)this.db.run('INSERT INTO ai_calls(id,case_id,request_trace_id,graph,node,provider,model,prompt_version,tool_name,input_tokens,output_tokens,cached_tokens,ms_total,result,stop_reason,answer_id,langsmith_run_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-      id,CASE,meta.traceId,meta.graph,meta.node,provider,QWEN_MODEL,PROMPT_VERSION,provider==='autorag_agent'?meta.node:null,usage?.inputTokens??null,usage?.outputTokens??null,usage?.cachedTokens??null,ms,result,String(details.stopReason??result),null,this.client?id:null,now());
+      id,CASE,meta.traceId,meta.graph,meta.node,provider,QWEN_MODEL,PROMPT_VERSION,provider==='autorag_agent'?meta.node:null,usage?.inputTokens??null,usage?.outputTokens??null,usage?.cachedTokens??null,ms,result,String(details.stopReason??result),null,null,now());
     if(this.client){
       const promise=this.client.createRun({id,name:meta.graph+'.'+meta.node+(provider?'.'+provider:''),run_type:provider==='qwen'?'llm':provider?'tool':'chain',project_name:'autorag-hackathon',start_time:start,end_time:end,inputs:{caseId:CASE,requestTraceId:meta.traceId},outputs:payload,extra:{metadata:{...payload,model:provider?QWEN_MODEL:undefined}}})
+        .then(()=>{if(provider)this.db.run('UPDATE ai_calls SET langsmith_run_id=? WHERE id=?',id,id);})
         .catch(()=>{console.error(JSON.stringify({traceId:meta.traceId,code:'LANGSMITH_TRACE_FAILED'}));});
       this.pending.add(promise);void promise.finally(()=>this.pending.delete(promise));
     }
