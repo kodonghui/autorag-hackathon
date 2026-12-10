@@ -62,6 +62,12 @@ svg.g12 text.sm{font-size:24px;font-weight:700;fill:#6b6457}
 svg.g12 path.e{fill:none;stroke:#1d1b17;stroke-width:3;marker-end:url(#ah12)}
 svg.g12 path.e.c{stroke-dasharray:12 8}
 svg.g12 text.el{font-size:24px;font-weight:800;fill:#C8321E}
+#sc12 [data-at]{opacity:0;transform:translateY(8px);transition:opacity 350ms cubic-bezier(.23,1,.32,1),transform 350ms cubic-bezier(.23,1,.32,1)}
+#sc12 [data-at].in{opacity:1;transform:none}
+svg.g12 .nd rect,svg.g12 path.e{transition:stroke 300ms cubic-bezier(.23,1,.32,1)}
+svg.g12 .nd.hl rect{stroke:#C8321E;stroke-width:6}
+svg.g12 .eg.hl path.e{stroke:#C8321E;stroke-width:5;marker-end:url(#ah12r)}
+@media (prefers-reduced-motion:reduce){#sc12 [data-at]{transform:none}}
 .leg12{position:absolute;right:110px;top:150px;display:flex;gap:28px;font:700 26px Pretendard;color:#6b6457}
 .leg12 i{display:inline-block;width:34px;height:22px;border:4px solid;vertical-align:-3px;margin-right:10px;background:#fffdf7}
 #sc13 .steps{position:absolute;left:110px;top:250px;width:560px;list-style:none}
@@ -83,8 +89,16 @@ rep("</style></head>", CSS + "</style></head>")
 
 
 # ───────── 그래프 도우미(직선·직각 연결) ─────────
-def node(x, y, w, h, label, kind="", sub=""):
-    t = f'<g class="nd {kind}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{8 if kind!="se" else h//2}"/>'
+ORD = [0]
+
+
+def attrs(hl):
+    ORD[0] += 1
+    return f' data-at="{(ORD[0]-1)*90}"' + (f' data-hl="{hl}"' if hl is not None else "")
+
+
+def node(x, y, w, h, label, kind="", sub="", hl=None):
+    t = f'<g class="nd {kind}"{attrs(hl)}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{8 if kind!="se" else h//2}"/>'
     if "|" in sub:
         a, b = sub.split("|")
         t += f'<text x="{x+w/2}" y="{y+h/2-30}">{label}</text><text class="sm" x="{x+w/2}" y="{y+h/2+8}">{a}</text><text class="sm" x="{x+w/2}" y="{y+h/2+40}">{b}</text>'
@@ -95,71 +109,74 @@ def node(x, y, w, h, label, kind="", sub=""):
     return t + "</g>"
 
 
-def edge(d, cond=False, label="", lx=0, ly=0):
-    t = f'<path class="e{" c" if cond else ""}" d="{d}"/>'
+def edge(d, cond=False, label="", lx=0, ly=0, hl=None):
+    t = f'<g class="eg"{attrs(hl)}><path class="e{" c" if cond else ""}" d="{d}"/>'
     if label:
         t += f'<text class="el" x="{lx}" y="{ly}">{label}</text>'
-    return t
+    return t + "</g>"
 
 
-DEFS = '<defs><marker id="ah12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d1b17"/></marker></defs>'
+DEFS = '<defs><marker id="ah12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d1b17"/></marker><marker id="ah12r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C8321E"/></marker></defs>'
 
 # 검색 설계(왼쪽 → 오른쪽 한 줄)
 pipe = [("자료", "", "xlsx · docx · pdf · eml"), ("개인정보 가리기", "", "정규식"), ("색인", "ai", "AutoRAG Agent"),
         ("근거 검색", "ai", "AutoRAG Agent|승인본만"), ("답 쓰기", "ai", "Qwen · 근거만 보고")]
+ORD[0] = 0
 g_rag = DEFS
 x = 110
 for k, (lb, kd, sb) in enumerate(pipe):
-    g_rag += node(x, 470, 300, 150, lb, kd, sb)
+    g_rag += node(x, 470, 300, 150, lb, kd, sb, {3: 600, 4: 2600}.get(k))
     if k < len(pipe) - 1:
         g_rag += edge(f"M{x+300} 545H{x+350}")
     x += 350
 g_rag += node(1160, 720, 300, 110, "후임자 질문", "hu")
-g_rag += edge("M1310 720V620")
+g_rag += edge("M1310 720V620", hl=600)
 g_rag += node(1510, 720, 300, 110, "답 + 근거", "hu")
-g_rag += edge("M1660 620V720")
+g_rag += edge("M1660 620V720", hl=2600)
 
 # 알파봇 그래프
+ORD[0] = 0
 ga = DEFS
 ga += node(110, 330, 160, 90, "시작", "se")
 ga += node(330, 320, 300, 110, "값·날짜·출처 추출", "ai", "Qwen")
 ga += node(690, 320, 260, 110, "지식 표", "", "최신 후보")
 ga += node(1010, 320, 260, 110, "초안 쓰기", "ai", "Qwen")
-ga += node(1330, 320, 260, 110, "빈칸 검사", "dc")
+ga += node(1330, 320, 260, 110, "빈칸 검사", "dc", hl=3000)
 ga += node(1650, 330, 160, 90, "끝", "se")
 ga += edge("M270 375H330") + edge("M630 375H690") + edge("M950 375H1010") + edge("M1270 375H1330")
 ga += edge("M1590 375H1650", True, "빈칸 없음", 1620, 292)
-ga += node(1330, 560, 260, 110, "근거 찾기", "ai", "자료 다시 검색")
-ga += edge("M1460 430V560", True, "빈칸 있음", 1560, 500)
-ga += node(1330, 790, 260, 110, "보완 질문", "hu", "떠나는 사람에게")
-ga += edge("M1460 670V790", True, "근거 없음", 1560, 735)
+ga += node(1330, 560, 260, 110, "근거 찾기", "ai", "자료 다시 검색", hl=3000)
+ga += edge("M1460 430V560", True, "빈칸 있음", 1560, 500, hl=3000)
+ga += node(1330, 790, 260, 110, "보완 질문", "hu", "떠나는 사람에게", hl=5000)
+ga += edge("M1460 670V790", True, "근거 없음", 1560, 735, hl=5000)
 ga += node(1010, 560, 260, 110, "빈칸 채움", "", "출처 붙임")
 ga += edge("M1330 615H1270", True, "근거 있음", 1300, 532)
 ga += edge("M1140 560V430")
 ga += edge("M1590 845H1730V420", False)
 
 # 베타봇 그래프
+ORD[0] = 0
 gb = DEFS
 gb += node(110, 330, 160, 90, "질문", "hu")
 gb += node(330, 320, 260, 110, "범위 검사", "dc")
-gb += node(650, 320, 320, 110, "근거 검색", "ai", "AutoRAG Agent")
+gb += node(650, 305, 320, 140, "근거 검색", "ai", "AutoRAG Agent|승인본만", hl=1200)
 gb += node(1030, 320, 260, 110, "근거 판단", "dc")
 gb += node(1350, 320, 320, 110, "답 + 근거", "ai", "Qwen")
 gb += edge("M270 375H330") + edge("M590 375H650", True, "업무 안", 620, 292) + edge("M970 375H1030")
 gb += edge("M1290 375H1350", True, "있음", 1320, 292)
 gb += node(330, 560, 260, 110, "범위 밖 안내", "")
 gb += edge("M460 430V560", True, "업무 밖", 540, 500)
-gb += node(1030, 560, 260, 110, "모름", "")
-gb += edge("M1160 430V560", True, "없음", 1210, 500)
-gb += node(1030, 790, 260, 110, "팀장에게 문의", "hu", "문의 초안: Qwen")
-gb += edge("M1160 670V790")
+gb += node(1030, 560, 260, 110, "모름", "", hl=3500)
+gb += edge("M1160 430V560", True, "없음", 1210, 500, hl=3500)
+gb += node(1030, 790, 260, 110, "팀장에게 문의", "hu", "문의 초안: Qwen", hl=3500)
+gb += edge("M1160 670V790", hl=3500)
 gb += node(650, 560, 320, 110, "실패 · 다시 시도", "")
-gb += edge("M810 430V560", True, "호출 실패", 900, 500)
+gb += edge("M810 445V560", True, "호출 실패", 900, 500)
 
 LEG = '<div class="leg12"><span><i style="border-color:#E8732A"></i>AI</span><span><i style="border-color:#2D5BD3"></i>사람</span><span><i style="border-color:#1d1b17;border-style:dashed"></i>조건 분기</span></div>'
 
 ARMS = [("기준선", "희소 검색", "base"), ("하이브리드", "희소 + 밀집", ""), ("리랭커", "하이브리드 + 재정렬", ""), ("지식 그래프", "그래프 검색", "")]
-bars = "".join(f'<div class="row {c}"><div class="nm">{a}<small>{b}</small></div><div class="tr"><div class="fl"></div></div><div class="v">—</div></div>' for a, b, c in ARMS)
+bars = "".join(f'<div class="row {c}" data-at="{i*120}"><div class="nm">{a}<small>{b}</small></div><div class="tr"><div class="fl"></div></div><div class="v">—</div></div>' for i, (a, b, c) in enumerate(ARMS))
 
 SC12 = f"""
  <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
@@ -202,7 +219,7 @@ const SEQ=[
  {ch:2,s:2,st:1,a:'s2-1'},{s:2,st:2,a:'s2-2'},{s:2,st:3,a:'s2-3'},{s:2,st:4,a:'s2-4'},{s:2,st:5,t:7000,n:'T1'},
  {ch:3,s:3,st:4,a:'s3-4'},
  {ch:4,s:5,st:0,a:'s1-5'},{s:5,st:1,a:'s5-1'},{s:5,st:2,a:'s5-2'},{s:5,st:3,a:'s5-3'},
- {ch:5,s:12,st:0,t:8000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
+ {ch:5,s:12,st:0,t:9000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
  {ch:6,s:13,st:0,a:'s6-1',min:7000},{s:13,st:1,a:'s6-2',min:5400},{s:13,st:1,t:3600,n:'T6'},{s:13,st:2,a:'s6-3',min:5000},
  {s:13,st:3,t:9000,n:'T7'},{s:13,st:4,a:'s7-3',min:12000},{s:13,st:5,t:6000,n:'T8'},
  {ch:7,s:11,st:0,a:'s11-0'}
@@ -210,7 +227,11 @@ const SEQ=[
 const CH2=['문제 제기','원인','시장','해결 방법','오늘 만든 것','시연','마무리'];
 let POS=0,TM2=null,T0=0,REM=0,LASTK='';
 function vis(n){document.querySelectorAll('#stage > .scene').forEach(el=>el.classList.toggle('off',el.id!=='sc'+n));scene=n}
-function render12(h){for(let j=0;j<4;j++)$('p12'+j).classList.toggle('on',j===h)}
+let T12=[];
+function render12(h){T12.forEach(clearTimeout);T12=[];
+ for(let j=0;j<4;j++){const P=$('p12'+j),on=j===h;P.classList.toggle('on',on);
+  P.querySelectorAll('[data-at]').forEach(el=>{el.classList.toggle('in',!on);if(on)T12.push(setTimeout(()=>el.classList.add('in'),+el.dataset.at))});
+  P.querySelectorAll('[data-hl]').forEach(el=>{el.classList.remove('hl');if(on)T12.push(setTimeout(()=>el.classList.add('hl'),+el.dataset.hl))});}}
 function render13(h){for(let j=0;j<6;j++){const li=$('d13'+j);li.classList.toggle('now',j===h);li.classList.toggle('done',j<h)}$('cnt13').innerHTML=(h+1)+'<small>/ 6</small>'}
 function draw(it){const key=it.s+':'+it.st;if(key===LASTK)return;LASTK=key;if(it.s!==scene)vis(it.s);
  if(it.s===1){i=it.st;sc1.innerHTML=`<div class="no1"><b>첫 번째 장</b> · 문제 제기</div><div class="shot">${shotsA[i]()}</div>`}
