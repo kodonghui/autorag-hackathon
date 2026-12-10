@@ -435,7 +435,23 @@ foot = "<br>".join(x for x in [foot1, foot2] if x)
 # 색인·Agent 칸의 부품 칩은 실험에서 바꿔 본 것. 칩마다 그 부품을 쓴 실험 칸 코드를 aggregate.json components에서 찾아 붙임.
 # 1단계 최고 칸(exp-results.json 값 기준)의 components에 있는 부품만 강조하고 나머지는 흐리게. 값이 없으면 모두 보통.
 # 단계 숫자는 data-stats.json에서만 읽음(없으면 비움). 키: files, total_mb, parsed, masked, chunks, chunk_note, index_mb.
-STATS = json.loads((ROOT / "data-stats.json").read_text(encoding="utf-8")) if (ROOT / "data-stats.json").exists() else {}
+# [화면 맞춤] data-stats.json(R0 담당 실측, 6915462)의 최상위 키를 그대로 읽음. 지식 표 행 수만 knowledge_table에서 읽음.
+DS = json.loads((ROOT / "data-stats.json").read_text(encoding="utf-8")) if (ROOT / "data-stats.json").exists() else {}
+
+
+def dget(path):
+    v = DS
+    for k in path.split("."):
+        v = v.get(k) if isinstance(v, dict) else None
+    return v
+
+
+STATS = {k: DS.get(k) for k in ("files", "total_mb", "parsed", "masked", "chunks", "chunk_note", "index_mb") if DS.get(k) is not None}
+if dget("knowledge_table.experiment_used.rows_n") is not None:
+    STATS["kt_rows"] = dget("knowledge_table.experiment_used.rows_n")  # R3·R5가 쓴 지식 표 행 수
+WHEN = DS.get("measured_at_kst") or ""
+SRC_STATS = (f"규모: data-stats.json({int(WHEN[5:7])}/{int(WHEN[8:10])} {WHEN[11:16]} 측정) · 색인 크기는 BM25 + 희소 KURE 저장소"
+             if len(WHEN) >= 16 else "")
 
 
 def sv(key, fmt):
@@ -472,7 +488,7 @@ def cbox(x, y, w, h, title, sub="", kind="", hl=None):
 ORD[0] = 0
 g_rag = DEFS
 row1 = [("자료", "hu", sv("files", "{:,}개") + (" · " + sv("total_mb", "{:,} MB") if STATS.get("total_mb") is not None else "")),
-        ("형식별 파서", "", "xlsx · docx · pdf · eml" + (" · " + sv("parsed", "{:,}개") if STATS.get("parsed") is not None else "")),
+        ("형식별 파서", "", sv("parsed", "{:,}개 읽음") if STATS.get("parsed") is not None else "xlsx · docx · pdf · eml"),
         ("개인정보 가리기", "", "정규식" + (" · " + sv("masked", "{:,}개") if STATS.get("masked") is not None else "")),
         ("청킹", "", " · ".join(x for x in [sv("chunks", "{:,}청크"), STATS.get("chunk_note") or ""] if x))]
 x = 110
@@ -490,6 +506,8 @@ g_rag += edge("M630 695H700")
 g_rag += cbox(700, 500, 520, 390, "AutoRAG Agent", "검색 · 근거 병합", "ai", hl=600)
 for k, (lb, key, grp) in enumerate([p for p in PARTS if p[2] == "ag"]):
     g_rag += part_chip(730, 600 + k * 54, 460, lb, key)
+if STATS.get("kt_rows") is not None:  # [화면 맞춤] 지식 그래프 입력 지식 표 행 수(data-stats.json)
+    g_rag += f'<text class="sm" x="744" y="740" font-size="24" text-anchor="start" style="text-anchor:start">지식 표 {STATS["kt_rows"]:,}행</text>'
 g_rag += edge("M1220 695H1290")
 g_rag += node(1290, 630, 230, 130, "근거 판단", "dc")
 g_rag += edge("M1520 695H1580")
@@ -499,7 +517,7 @@ SC12 = f"""
  <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
   <div class="lbl4"><b>다섯 번째 장</b> · 오늘 만든 것</div>
   <div class="pn" id="p120"><h2>검색 실험</h2><div class="big12">{big12}<span>{cmp12}</span></div><div class="bars12">{bars}{basel}</div><div class="src12">{foot}</div></div>
-  <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{g_rag}</svg>{LEG}</div>
+  <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{g_rag}</svg>{LEG}<div class="src12">{SRC_STATS}</div></div>
   <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{ga}</svg>{LEG2}</div>
   <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{gb}</svg>{LEG2}</div>
  </div>"""
