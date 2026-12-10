@@ -1,0 +1,158 @@
+import { copyFile, mkdir, readFile, writeFile, access, readdir } from 'node:fs/promises';
+import { basename, extname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { AutoRAGAgent, type AutoRAGAgentOptions, type SearchDocumentsResponse } from '@autorag/librarian';
+import { ModelError } from './errors.ts';
+import { redact } from './privacy.ts';
+import { sha256 } from './qwen.ts';
+import { QWEN_BASE_URL, QWEN_MODEL, type Settings } from './settings.ts';
+
+export type CorpusDocument = { id: string; file: string; text: string; itemKey?: string; locator?: string };
+export type SearchHit = { id: string; file: string; snippet: string; locator?: string; itemKey?: string };
+export type Scope = { root: string; documents: CorpusDocument[]; files: Record<string, CorpusDocument> };
+export type AgentReply = { hits: SearchHit[]; answer: string; ms: number; query: string; sessionId: string; diagnosticCodes: string[] };
+const INDEX_VERSION = 'masked-bm25-v1';
+const SAFE_FILE = /[^\p{L}\p{N}_.()-]+/gu;
+const nameOf = (d: CorpusDocument) => `${d.id.replace(SAFE_FILE, '_')}__${d.file.replace(SAFE_FILE, '_').slice(0, 140)}.md`;
+export const SUPPORTED_EXTENSIONS = new Set(['.xlsx', '.docx', '.pdf', '.eml', '.hwpx', '.pptx']);
+
+const exists = async (path: string) => { try { await access(path); return true; } catch { return false; } };
+
+/** Every index and query is confined to a directory containing only redacted material. */
+export class Librarian {
+  readonly config: Settings;
+  readonly builds = new Map<string, Promise<Scope>>();
+  constructor(config: Settings) { this.config = config; }
+
+  options(root: string, withModel: boolean): AutoRAGAgentOptions {
+    const cfg = this.config;
+    const model: NonNullable<AutoRAGAgentOptions['model']> = {
+      id: QWEN_MODEL, name: QWEN_MODEL, api: 'openai-completions', provider: 'qwen-hackathon', baseUrl: QWEN_BASE_URL,
+      reasoning: false, input: ['text'], contextWindow: 114_688, maxTokens: 8192,
+      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      compat: { supportsDeveloperRole: false, supportsStore: false, supportsReasoningEffort: false,
+        maxTokensField: 'max_tokens', thinkingFormat: 'qwen' },
+      samplingParams: { enable_thinking: false },
+    };
+    return {
+      ...(withModel ? { model, apiKey: cfg.qwenKey, jev: { backend: 'sllm', sllm: { model, apiKey: cfg.qwenKey } },
+        queryDecomposition: { model, apiKey: cfg.qwenKey } } : {}),
+      searchPaths: [join(root, 'corpus')], workspacePath: root, memoryPath: join(root, 'memory.json'),
+      piAgentDir: join(root, 'pi-agent'), persistPiSessions: false, languages: ['ko', 'en'],
+      minSync: { binaryPath: cfg.minsync, autoInstall: false, maxChunkSize: 4096,
+        embedder: { id: 'none' }, sparse: { id: 'none' }, bm25: { enabled: true, language: 'multilingual' } },
+      memoryEmbedder: false, jikji: false, everything: false, fsearch: false, webSearch: false,
+      dupey: false, filee: false, rerank: false, rankingLog: false, excludeExactDuplicates: false,
+      visualParse: false, permissionMode: 'readonly', routeMode: 'local', thinking: { fast: 'off', final: 'off' },
+      parallelFastPhase: false, limits: { mergedEvidenceCeiling: 20, minSyncTopK: 12,
+        prefetch: { minSyncTopK: 10, sectionLimit: 10 } },
+      toolCallBurstGuard: { maxCalls: 12, windowMs: 60_000 },
+    };
+  }
+
+  async scope(label: string, original: CorpusDocument[]): Promise<Scope> {
+    const documents = original.map(d => ({ ...d, file: redact(d.file), text: redact(d.text) }));
+    const digest = sha256(JSON.stringify([INDEX_VERSION, documents]));
+    const key = `${label.replace(SAFE_FILE, '_')}-${digest.slice(0, 18)}`;
+    const pending = this.builds.get(key);
+    if (pending) return pending;
+    const root = join(this.config.data, 'indexes', key);
+    const files = Object.fromEntries(documents.map(d => [nameOf(d), d]));
+    const scope = { root, documents, files };
+    const build = (async () => {
+      const ready = join(root, '.handoff-ready');
+      if (await exists(ready)) return scope;
+      if (!documents.length) throw new ModelError('error', '색인할 자료가 없습니다.', false);
+      await mkdir(join(root, 'corpus'), { recursive: true, mode: 0o700 });
+      for (const [name, doc] of Object.entries(files)) {
+        await writeFile(join(root, 'corpus', name), `# ${doc.file}\n문서 ID: ${doc.id}\n\n${doc.text}`, { mode: 0o600 });
+      }
+      const extensions = join(root, 'pi-agent', 'extensions');
+      await mkdir(extensions, { recursive: true, mode: 0o700 });
+      await copyFile(fileURLToPath(new URL('./agent-guard.js', import.meta.url)), join(extensions, 'scope-guard.js'));
+      const agent = new AutoRAGAgent(this.options(root, false));
+      // Index preparation is local and separate from the 60-second model deadline.
+      const result = await agent.refresh(false, { methods: ['parsed', 'minsync'], signal: AbortSignal.timeout(180_000), skipVisual: true });
+      if (!result.minsync?.ok) throw new ModelError('error', 'AutoRAG MinSync 색인 실패');
+      await writeFile(ready, JSON.stringify({ version: INDEX_VERSION, documents: documents.length, scanned: result.scanned, synced: result.minsync.synced }));
+      return scope;
+    })();
+    this.builds.set(key, build);
+    try { return await build; } finally { this.builds.delete(key); }
+  }
+
+  /** Real model-backed AutoRAG Agent, not Lite retrieval or CLI. */
+  async search(scope: Scope, question: string): Promise<AgentReply> {
+    const start = Date.now();
+    const query = redact(question.trim());
+    if (!this.config.qwenKey) throw new ModelError('error', 'QWEN_API_KEY가 설정되지 않았습니다.', false);
+    const deadline = start + this.config.timeoutMs;
+    let last: ModelError = new ModelError('error', 'AutoRAG Agent 검색 실패');
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 200) throw new ModelError('timeout', 'AutoRAG Agent 시간 초과');
+      const agent = new AutoRAGAgent(this.options(scope.root, true));
+      const signal = AbortSignal.timeout(remaining);
+      const abort = () => agent.abort();
+      signal.addEventListener('abort', abort, { once: true });
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const work = agent.searchDocuments(query, { routeOverride: 'local', scope: join(scope.root, 'corpus'), topK: 12, signal });
+      try {
+        const response = await Promise.race([work, new Promise<never>((_, reject) => {
+          timer = setTimeout(() => { abort(); reject(new ModelError('timeout', 'AutoRAG Agent 시간 초과')); }, remaining);
+        })]);
+        const codes = (response.diagnostics ?? []).map(d => d.code);
+        if (!(await exists(join(scope.root, '.scope-guard-active')))) throw new ModelError('error', 'AutoRAG 검색 범위 보호 확장 미적용', false);
+        if (!response.answer?.trim() || codes.some(c => ['model-request-failed', 'no-final-answer', 'tool-call-burst', 'minsync-sync-failed', 'retrieval-method-failed', 'embedder-unavailable'].includes(c))) {
+          throw new ModelError('error', `AutoRAG Agent 응답 실패 (${codes.filter(c => ['model-request-failed', 'no-final-answer', 'tool-call-burst', 'minsync-sync-failed', 'retrieval-method-failed', 'embedder-unavailable'].includes(c)).join(',') || 'empty'})`);
+        }
+        return { answer: redact(response.answer), hits: this.hits(scope, response), ms: Date.now() - start,
+          query, sessionId: response.sessionId, diagnosticCodes: codes };
+      } catch (error) {
+        // Never echo provider headers, raw diagnostics or model payloads.
+        last = signal.aborted ? new ModelError('timeout', 'AutoRAG Agent 시간 초과') : error instanceof ModelError ? error : new ModelError('error', 'AutoRAG Agent 호출 오류');
+        if (!last.retryable || signal.aborted) throw last;
+      } finally {
+        if (timer) clearTimeout(timer);
+        signal.removeEventListener('abort', abort);
+      }
+    }
+    throw last;
+  }
+
+  hits(scope: Scope, response: SearchDocumentsResponse): SearchHit[] {
+    const result: SearchHit[] = [];
+    for (const hit of response.results) {
+      const candidates = [hit.source, hit.title].filter((v): v is string => typeof v === 'string');
+      const doc = candidates.map(s => scope.files[basename(s)]).find(Boolean);
+      if (!doc) continue; // Out-of-scope or unverifiable source: never disclose it.
+      for (const evidence of hit.evidence) {
+        if (!evidence.excerpt?.trim()) continue;
+        result.push({ id: doc.id, file: doc.file, itemKey: doc.itemKey,
+          locator: doc.locator ?? (evidence.lineNumber !== undefined ? `L${evidence.lineNumber}${evidence.lineEnd ? `–${evidence.lineEnd}` : ''}` : evidence.section),
+          snippet: redact(evidence.excerpt).slice(0, 2400) });
+      }
+    }
+    return result.slice(0, 18);
+  }
+
+  /** Reuse the prepared corpus's parsed MinSync mirrors, not any manifest answer values.
+   * 1,062 source records are enumerated; unsupported images/HTML and unreadable scans
+   * are excluded. The derived index is redacted and persisted in our own data volume. */
+  async bootcamp(): Promise<{scope: Scope; total: number; readable: number; unsupported: number; unreadable: number}> {
+    const manifest = JSON.parse(await readFile(join(this.config.corpus, 'manifest.json'), 'utf8')) as Record<string, {path: string}>;
+    const docs: CorpusDocument[] = [];
+    let unsupported = 0, unreadable = 0;
+    for (const [id, meta] of Object.entries(manifest)) {
+      const file = meta.path;
+      if (!SUPPORTED_EXTENSIONS.has(extname(file).toLowerCase())) { unsupported++; continue; }
+      if (!file.startsWith('documents/') || file.split('/').includes('..')) { unreadable++; continue; }
+      try {
+        const text = await readFile(join(this.config.prepared, '.autorag', 'minsync', 'files', `${file}.md`), 'utf8');
+        if (text.trim().length < 40) { unreadable++; continue; }
+        docs.push({ id, file: basename(file), text: redact(text) });
+      } catch { unreadable++; }
+    }
+    return { scope: await this.scope('bootcamp1062', docs), total: Object.keys(manifest).length, readable: docs.length, unsupported, unreadable };
+  }
+}

@@ -1,0 +1,31 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    pull_policy: build
+    env_file:
+      - ${HOME}/.config/qwen-hackathon.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      HANDOFF_DATA_DIR: /data
+      BOOTCAMP_DIR: /bootcamp
+      BOOTCAMP_PREP_WORKSPACE: /prep-index
+      MINSYNC_BINARY: /app/server/scripts/minsync.sh
+      XDG_CACHE_HOME: /model-cache
+      ENABLE_LIVE_SMOKE: ${ENABLE_LIVE_SMOKE:-0}
+    ports:
+      - 127.0.0.1:${HANDOFF_PORT:-8080}:8080
+    volumes:
+      - ./server/src:/app/server/src:ro
+      - ./server/scripts:/app/server/scripts:ro
+      - ./web:/app/web:ro
+      - handoff-data:/data
+      - ${BOOTCAMP_HOST_DIR:-/home/orca/data/bootcamp-dummynator-scale}:/bootcamp:ro
+      - ${BOOTCAMP_HOST_PREP:-/home/orca/work/qwen-prep/index/bootcamp1062/ws}:/prep-index:ro
+      - ${MINSYNC_HOST_BINARY:-/home/orca/work/qwen-prep/tools/bin/minsync-linux}:/opt/minsync/minsync:ro
+      - ${MINSYNC_HOST_LIBC:-/home/orca/work/qwen-prep/tools/bin/libc/usr/lib/x86_64-linux-gnu}:/opt/minsync-lib:ro
+      - ${AUTORAG_HOST_CACHE:-/home/orca/work/qwen-prep/home/.cache}:/model-cache
+volumes:
+  handoff-data:

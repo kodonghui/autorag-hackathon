@@ -1,0 +1,7 @@
+.git
+.corthex
+**/node_modules
+server/data
+**/.env
+**/.env.*
+**/*.log
