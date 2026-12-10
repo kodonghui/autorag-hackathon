@@ -17,6 +17,10 @@
 /** @typedef {{at:string,role:Role,action:string,targetId:string}} AuditEntry */
 
 const base = '/api/cases/case-1';
+// One switch: ?mock=1 enables mock, ?mock=0 disables it. Real by default.
+const mode = new URLSearchParams(globalThis.location?.search || '').get('mock');
+if (mode !== null && globalThis.sessionStorage) sessionStorage.setItem('autorag.mock', mode === '1' ? '1' : '0');
+export const mockMode = mode !== null ? mode === '1' : globalThis.sessionStorage?.getItem('autorag.mock') === '1';
 const segment = (value) => encodeURIComponent(String(value));
 
 export class ApiError extends Error {
@@ -30,6 +34,10 @@ export class ApiError extends Error {
 }
 
 async function request(role, path, { method = 'GET', json, form, signal, download = false } = {}) {
+  if (mockMode) {
+    const { mockRequest } = await import('./mock.js');
+    return mockRequest(role, path, { method, json, form, signal, download });
+  }
   const headers = new Headers({ 'X-Role': role });
   if (json !== undefined) headers.set('Content-Type', 'application/json');
   let response;
@@ -66,6 +74,7 @@ const get = (role, suffix = '', signal) => request(role, `${base}${suffix}`, { s
 const post = (role, suffix, json) => request(role, `${base}${suffix}`, { method: 'POST', json });
 
 export const api = {
+  health: (role, signal) => request(role, '/api/health', { signal }),
   /** @returns {Promise<Case>} */
   case: (role, signal) => get(role, '', signal),
   /** @returns {Promise<{accepted:CaseFile[],rejected:{name:string,reason:string}[]}>} */
@@ -95,7 +104,7 @@ export const api = {
   /** @returns {Promise<Version>} */
   approve: (role, reviewId) => post(role, '/approve', { reviewId }),
   /** @returns {Promise<Draft>} */
-  reject: (role, reason) => post(role, '/reject', { reason }),
+  reject: (role, reviewId, reason) => post(role, '/reject', { reviewId, reason }),
   /** @returns {Promise<Version>} */
   latest: (role, signal) => get(role, '/versions/latest', signal),
   /** @returns {Promise<VersionSummary[]>} */
@@ -107,7 +116,7 @@ export const api = {
   /** @returns {Promise<Inquiry[]>} */
   inquiries: (role, status, signal) => get(role, `/inquiries?status=${segment(status)}`, signal),
   /** @returns {Promise<{inquiry:Inquiry,version:Version}>} */
-  answerInquiry: (role, id, answer, itemKey) => post(role, `/inquiries/${segment(id)}/answer`, itemKey ? { answer, itemKey } : { answer }),
+  answerInquiry: (role, id, answer, itemKey, reason) => post(role, `/inquiries/${segment(id)}/answer`, itemKey ? { answer, itemKey, reason } : { answer }),
   /** @returns {Promise<Blob>} */
   downloadPackage: (role, version) => request(role, `${base}/package?version=${segment(version)}`, { download: true }),
   /** @returns {Promise<Notification[]>} */
@@ -119,4 +128,6 @@ export const api = {
   audit: (role, signal) => get(role, '/audit', signal),
   /** @returns {Promise<Version>} */
   retryPackage: (role, version) => post(role, `/versions/${segment(version)}/package/retry`),
+  retryIndex: (role, version) => post(role, `/versions/${segment(version)}/index/retry`),
+  retryFile: (role, id) => post(role, `/files/${segment(id)}/retry`),
 };
