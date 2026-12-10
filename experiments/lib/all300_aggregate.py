@@ -218,6 +218,14 @@ def main():
     cost_path=O/'cost-projection.json'
     cost=json.loads(cost_path.read_text()) if cost_path.exists() else None
     obj={'snapshot_kst':now,'primary_split':'test','accuracy_baseline':'G2','retrieval_baseline':'A / R0-lite','results':all_results,'concurrency':con,'sources':sources,'validation_problems':problems,'budget_latest':budget[-1] if budget else None,'cost_projection':cost}
+    eligible=[(label,x['test']['accuracy']) for label,x in all_results.items()
+              if x['test']['accuracy']['n']==200 and label!='R5 raw Agent top25']
+    if eligible:
+        best_label,best_metric=max(eligible,key=lambda x:x[1]['k'])
+        r,j=data_by[best_label]['test'];rr,rj=data_by['R3 RRF + GEN']['test']
+        obj['highest_completed_test']={'label':best_label,'accuracy':best_metric,
+            'paired_vs_R3':mcnemar(vector_metric(r,j,'accuracy'),vector_metric(rr,rj,'accuracy')),
+            'completed_eligible_n':len(eligible)}
     # Stable flat rows for the presentation deck: primary test, dev secondary.
     obj['deck_rows']={}
     for split in ('test','dev'):
@@ -244,6 +252,9 @@ def main():
     '비교 기준: 검색 A/R0-lite, 정확도 G2. Δ와 p는 같은 분할·같은 문항 ID의 정답 여부만 비교한 paired exact 양측 McNemar (다중비교 보정 없음); 비교 n은 paired n. Kiwi 대조군 및 Agent R0 비교는 별도 표.',
     'A/top50 및 R5 raw Agent top25는 후보 풀/원시 답으로, top5 검색과 직접 우열 비교하지 않습니다. G1 검색 test 지연은 질의 임베딩 배치 후 cosine 순위 계산 시간; dev는 기존 배치 임베딩 지연 포함 여부가 달라 직접 시간 비교하지 않습니다.',
     '지연: 검색/Agent 원시 기록과 답변 경로를 분리합니다. R3 답변 경로는 기록된 R0 지연+R3 추가 실측의 합(동일 경로 전체 재실행 아님). R5 dev의 답변 경로는 최종 채점 포함 전체 처리 시간이며 test의 answer_ms는 생성 완료까지로, 두 지연은 직접 비교하지 않습니다.']
+    if 'highest_completed_test' in obj:
+        h=obj['highest_completed_test']
+        lines.append(f'완료된 test 200문항 칸 중 최고: {h["label"]} {fmt_metric(h["accuracy"])}. R3 대비 {fmt_pair(h["paired_vs_R3"])}. 2단계 선택은 16:00 기준 승인대로 R3 한 번만 유지합니다.')
     for s in ('test','dev','all'):
         lines += [f'\n## {s} 결과', '| 칸 | 검색 n | 답 n | hit_all | hit_any | 정확도 | partial | 검색/채점 오류 | Δ hit_all·p | Δ hit_any·p | Δ 정확도·p | 검색/Agent 중앙값(ms) | 답변 경로 중앙값(ms) |',
         '|---|---:|---:|---|---|---|---:|---:|---|---|---|---:|---:|']
@@ -298,14 +309,46 @@ def main():
     for label,x in con.items():
         vals=[f'{x[s]["min"]}–{x[s]["max"]} (wave {x[s]["waves"]})' if s in x else '미확인/미실행' for s in splits]
         lines.append(f'| {label} | '+ ' | '.join(vals)+' |')
+    obj['kiwi_sparse_index_checks']={}
     for suffix in ('X','K'):
         idx=ROOT/'ws'/f'K{suffix}-SB'/'.autorag'/'refresh-progress.json'
         if idx.exists():
             try:
                 x=json.loads(idx.read_text())
                 m=x.get('minsync',{})
-                lines.append(f'- R0-{suffix} 색인: 상태 {x.get("state","미확인")}, 문서 동기화 {m.get("synced","—")}/{m.get("total","—")} (원본 미러 문서 목표 976), 기록 시각 {x.get("updatedAt","—")}. 근거 `{idx}`.')
+                rec={'state':x.get('state'),'synced':m.get('synced'),'target':m.get('total'),'source':str(idx)}
+                verify=O/f'R0-{suffix}'/'minsync-verify.json'; channel=O/f'R0-{suffix}'/'sparse-channel-dev-check.json'
+                if verify.exists():
+                    v=json.loads(verify.read_text());rec.update(verify_all_passed=v.get('all_passed'),verify_source=str(verify))
+                if channel.exists():
+                    v=json.loads(channel.read_text());rec.update(sparse_dev_check_n=len(v),sparse_modes=sorted({r['mode'] for r in v}),channel_source=str(channel))
+                obj['kiwi_sparse_index_checks'][f'R0-{suffix}']=rec
+                lines.append(f'- R0-{suffix} 색인: 상태 {x.get("state","미확인")}, 문서 동기화 {m.get("synced","—")}/{m.get("total","—")} (원본 미러 문서 목표 976), 기록 시각 {x.get("updatedAt","—")}, verify 통과 {rec.get("verify_all_passed","미확인")}, 희소 단독 dev 확인 후보 {rec.get("sparse_dev_check_n","미확인")}개. 근거 `{idx}`, `{verify}`, `{channel}`.')
             except ValueError:pass
+    # Service demo protection was an operational constraint, not a retrieval
+    # parameter or test-set adjustment.
+    demo_log=O/'demo-slot-events.jsonl'
+    demo={'start_kst':'2026-12-10T16:35:00+09:00','pre_drain_kst':'2026-12-10T16:32:00+09:00',
+          'end_kst':'2026-12-10T17:10:00+09:00','global_slot_cap':8,'observed_peak_leased_slots':None}
+    if demo_log.exists():
+        # The path was also used by a separately dispatched evaluator. Its
+        # leases (including slots >7) are not this ALL300 Agent benchmark.
+        owners={int(p.name.rsplit('-',1)[1]) for a in ('R0-X','R0-K')
+                for p in (O/a).glob('parallel-workspaces-*') if p.name.rsplit('-',1)[1].isdigit()}
+        live=set();peak=0;event_n=0;other_n=0
+        for line in demo_log.read_text().splitlines():
+            try:
+                ev=json.loads(line); slot=ev['slot']
+                if ev.get('pid') not in owners:
+                    other_n+=1;continue
+                if ev['event']=='acquire':live.add(slot)
+                elif ev['event']=='release':live.discard(slot)
+                event_n+=1;peak=max(peak,len(live))
+            except (ValueError,KeyError):continue
+        demo.update(observed_peak_leased_slots=peak,slot_event_n=event_n,other_shared_log_event_n=other_n,
+                    benchmark_parent_pids=sorted(owners),source=str(demo_log))
+    obj['demo_protection']=demo
+    lines.append(f'- 서비스 녹화 보호: 16:32 사전 drain, 16:35–17:10 KST 본 ALL300 Agent 전역 최대 8개 동시 문항, 17:10 이후 adaptive 복귀. 본 실행 부모 PID의 관측 peak lease {demo["observed_peak_leased_slots"] if demo["observed_peak_leased_slots"] is not None else "미실행"} / 8. 공유 로그의 별도 실행 이벤트 {demo.get("other_shared_log_event_n",0)}건은 제외했습니다.')
     if cost:
         lines += ['\n## 칸별 신규 호출 실측 비용 및 잔여 예상',
         f'집계 시각 {cost["as_of_kst"]}; 15:03 이후 실제 provider 응답의 중복 제거된 report.py/audit.py 기준. 과거 S30/F100 재사용 제외 신규 문항 수를 분모로 비용을 계산합니다(진행 중 호출 비용 포함, 보수적). 미등록은 quota stop 이후 확인된 실제 호출 수이며 stop 전 미등록은 추가될 수 있습니다.',
@@ -317,7 +360,11 @@ def main():
             lines.append(f'| {arm} | {c["dev_n"]}/{c["test_n"]} | {c["new_n_excluding_prior"]} | {u.get("calls",0):,} | {u.get("input_tokens",0):,}/{u.get("output_tokens",0):,} | {float(c["actual_expansion_cost_usd"]):.4f} | '+(f'{float(per):.5f}' if per is not None else '—')+f' | {c["remaining_n"]} | '+(f'{float(rem):.3f}' if rem is not None else '미확인')+f' | {c.get("langsmith_unregistered_after_quota_n",0)} |')
         lines.append('잔여 예상은 현재 문항당 비용을 동일하게 적용한 산술 추정입니다. R0-X/K 미실행 시 R0 대용 추정. R3-tool은 S30 연결 검증 범위로 종료. 실제 청구·키 잔액은 미확인.')
         total=cost["official_corrected_total"]
-        lines.append(f'보정된 전체 당일: {total["calls"]:,} 호출, 입력 {total["input_tokens"]:,}/출력 {total["output_tokens"]:,} 토큰, 추정 USD {float(total["estimated_usd"]):.4f}. 기존 중첩 원장 중복 보정 전후: 15:23:00 USD 27.1290 → 15:23:47 USD 12.3793 (집계 시각 상이). [사용량 도구 변경](usage-tools-change.md).')
+        exp_total=sum(float(c["actual_expansion_cost_usd"]) for c in cost['by_arm'].values())
+        lines.append(f'본 ALL300 신규 실험 호출 비용 합계 추정 USD {exp_total:.4f}. 보정된 전체 당일(다른 실험/서비스/준비 호출 포함): {total["calls"]:,} 호출, 입력 {total["input_tokens"]:,}/출력 {total["output_tokens"]:,} 토큰, 추정 USD {float(total["estimated_usd"]):.4f}. 기존 중첩 원장 중복 보정 전후: 15:23:00 USD 27.1290 → 15:23:47 USD 12.3793 (집계 시각 상이). [사용량 도구 변경](usage-tools-change.md).')
+        if 'official_by_caller' in cost and 'exp:judge-v2' in cost['official_by_caller']:
+            v=cost['official_by_caller']['exp:judge-v2']
+            lines.append(f'- 별도 호출자 exp:judge-v2: 당일 {v["calls"]:,}호출, 추정 USD {float(v["estimated_usd"] or 0):.4f}. 본 ALL300 실험 소계에 포함하지 않습니다.')
     obj['r3_pipeline_cost_list_price']={}
     for split in splits:
         p=O/'R3'/f'{split}.stats.json'

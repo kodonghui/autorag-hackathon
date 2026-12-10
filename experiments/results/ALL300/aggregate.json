@@ -1,5 +1,5 @@
 {
-  "snapshot_kst": "2026-12-10T16:28:55+09:00",
+  "snapshot_kst": "2026-12-10T17:19:16+09:00",
   "primary_split": "test",
   "accuracy_baseline": "G2",
   "retrieval_baseline": "A / R0-lite",
@@ -5042,168 +5042,223 @@
     "R0-X Agent": {
       "components": "Agent: BM25 + 희소 KURE, 원문 미러 X",
       "dev": {
-        "n": 24,
+        "n": 100,
         "target_n": 100,
         "search_errors": 0,
-        "judge_n": 0,
+        "judge_n": 100,
         "judge_errors": 0,
-        "partial": 0,
+        "partial": 34,
         "failed_questions": 0,
         "hit_all": {
-          "k": 6,
-          "n": 18,
+          "k": 39,
+          "n": 85,
           "ci95": [
-            0.1627877475083369,
-            0.5625053270405489
+            0.3569713181901941,
+            0.5642366393003748
           ],
-          "rate": 0.3333333333333333
+          "rate": 0.4588235294117647
         },
         "hit_any": {
-          "k": 12,
-          "n": 18,
+          "k": 65,
+          "n": 85,
           "ci95": [
-            0.43749467295945105,
-            0.837212252491663
+            0.6643156605319014,
+            0.8422046127430125
           ],
-          "rate": 0.6666666666666666
+          "rate": 0.7647058823529411
         },
         "accuracy": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 57,
+          "n": 100,
+          "ci95": [
+            0.47215389549212305,
+            0.6626670147588988
+          ],
+          "rate": 0.57
         },
-        "median_retrieval_or_agent_ms": 31359.5,
-        "median_answer_path_ms": null,
+        "median_retrieval_or_agent_ms": 30280.5,
+        "median_answer_path_ms": 30280.5,
         "components": "Agent: BM25 + 희소 KURE, 원문 미러 X",
         "accuracy_target_n": 100,
         "paired": {
           "hit_all": {
             "baseline": "A / R0-lite",
-            "paired_n": 18,
-            "up": 1,
-            "down": 0,
-            "delta_pp": 5.555555555555555,
-            "p_exact": 1
+            "paired_n": 85,
+            "up": 6,
+            "down": 1,
+            "delta_pp": 5.882352941176471,
+            "p_exact": 0.125
           },
           "hit_any": {
             "baseline": "A / R0-lite",
-            "paired_n": 18,
-            "up": 2,
-            "down": 1,
-            "delta_pp": 5.555555555555555,
-            "p_exact": 1
+            "paired_n": 85,
+            "up": 11,
+            "down": 3,
+            "delta_pp": 9.411764705882353,
+            "p_exact": 0.057373046875
           },
           "accuracy": {
             "baseline": "G2",
+            "paired_n": 100,
+            "up": 8,
+            "down": 17,
+            "delta_pp": -9.0,
+            "p_exact": 0.10775214433670044,
             "embedding_only_baseline": {
-              "baseline": "G1"
+              "baseline": "G1",
+              "paired_n": 100,
+              "up": 21,
+              "down": 10,
+              "delta_pp": 11.0,
+              "p_exact": 0.07075554598122835
             }
           }
         }
       },
       "test": {
-        "n": 0,
+        "n": 200,
         "target_n": 200,
         "search_errors": 0,
-        "judge_n": 0,
+        "judge_n": 200,
         "judge_errors": 0,
-        "partial": 0,
+        "partial": 43,
         "failed_questions": 0,
         "hit_all": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 78,
+          "n": 170,
+          "ci95": [
+            0.38565419429890624,
+            0.5338126573084535
+          ],
+          "rate": 0.4588235294117647
         },
         "hit_any": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 140,
+          "n": 170,
+          "ci95": [
+            0.7592618409609786,
+            0.8734986106954794
+          ],
+          "rate": 0.8235294117647058
         },
         "accuracy": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 133,
+          "n": 200,
+          "ci95": [
+            0.5970219120796653,
+            0.7267591302158368
+          ],
+          "rate": 0.665
         },
-        "median_retrieval_or_agent_ms": null,
-        "median_answer_path_ms": null,
+        "median_retrieval_or_agent_ms": 22573.5,
+        "median_answer_path_ms": 22573.5,
         "components": "Agent: BM25 + 희소 KURE, 원문 미러 X",
         "accuracy_target_n": 200,
         "paired": {
           "hit_all": {
-            "baseline": "A / R0-lite"
+            "baseline": "A / R0-lite",
+            "paired_n": 170,
+            "up": 10,
+            "down": 4,
+            "delta_pp": 3.5294117647058822,
+            "p_exact": 0.1795654296875
           },
           "hit_any": {
-            "baseline": "A / R0-lite"
+            "baseline": "A / R0-lite",
+            "paired_n": 170,
+            "up": 31,
+            "down": 3,
+            "delta_pp": 16.470588235294116,
+            "p_exact": 7.660128176212311e-07
           },
           "accuracy": {
             "baseline": "G2",
+            "paired_n": 200,
+            "up": 31,
+            "down": 5,
+            "delta_pp": 13.0,
+            "p_exact": 1.2913485988974571e-05,
             "embedding_only_baseline": {
-              "baseline": "G1"
+              "baseline": "G1",
+              "paired_n": 200,
+              "up": 54,
+              "down": 5,
+              "delta_pp": 24.5,
+              "p_exact": 1.9067358802971057e-11
             }
           }
         }
       },
       "all": {
-        "n": 24,
+        "n": 300,
         "target_n": 300,
         "search_errors": 0,
-        "judge_n": 0,
+        "judge_n": 300,
         "judge_errors": 0,
-        "partial": 0,
+        "partial": 77,
         "failed_questions": 0,
         "hit_all": {
-          "k": 6,
-          "n": 18,
+          "k": 117,
+          "n": 255,
           "ci95": [
-            0.1627877475083369,
-            0.5625053270405489
+            0.39872669197930655,
+            0.5201425645313082
           ],
-          "rate": 0.3333333333333333
+          "rate": 0.4588235294117647
         },
         "hit_any": {
-          "k": 12,
-          "n": 18,
+          "k": 205,
+          "n": 255,
           "ci95": [
-            0.43749467295945105,
-            0.837212252491663
+            0.750833799853673,
+            0.8479883544727417
           ],
-          "rate": 0.6666666666666666
+          "rate": 0.803921568627451
         },
         "accuracy": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 190,
+          "n": 300,
+          "ci95": [
+            0.5774367141816825,
+            0.6858584934917717
+          ],
+          "rate": 0.6333333333333333
         },
-        "median_retrieval_or_agent_ms": 31359.5,
-        "median_answer_path_ms": null,
+        "median_retrieval_or_agent_ms": 25670.5,
+        "median_answer_path_ms": 25670.5,
         "components": "Agent: BM25 + 희소 KURE, 원문 미러 X",
         "accuracy_target_n": 300,
         "paired": {
           "hit_all": {
             "baseline": "A / R0-lite",
-            "paired_n": 18,
-            "up": 1,
-            "down": 0,
-            "delta_pp": 5.555555555555555,
-            "p_exact": 1
+            "paired_n": 255,
+            "up": 16,
+            "down": 5,
+            "delta_pp": 4.313725490196078,
+            "p_exact": 0.02660369873046875
           },
           "hit_any": {
             "baseline": "A / R0-lite",
-            "paired_n": 18,
-            "up": 2,
-            "down": 1,
-            "delta_pp": 5.555555555555555,
-            "p_exact": 1
+            "paired_n": 255,
+            "up": 42,
+            "down": 6,
+            "delta_pp": 14.117647058823529,
+            "p_exact": 1.0087482138487758e-07
           },
           "accuracy": {
             "baseline": "G2",
+            "paired_n": 300,
+            "up": 39,
+            "down": 22,
+            "delta_pp": 5.666666666666667,
+            "p_exact": 0.03961701489849968,
             "embedding_only_baseline": {
-              "baseline": "G1"
+              "baseline": "G1",
+              "paired_n": 300,
+              "up": 75,
+              "down": 15,
+              "delta_pp": 20.0,
+              "p_exact": 9.176485495714726e-11
             }
           }
         }
@@ -5212,215 +5267,295 @@
     "R0-K Agent": {
       "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문",
       "dev": {
-        "n": 67,
+        "n": 100,
         "target_n": 100,
         "search_errors": 0,
-        "judge_n": 0,
+        "judge_n": 100,
         "judge_errors": 0,
-        "partial": 0,
+        "partial": 29,
         "failed_questions": 0,
         "hit_all": {
-          "k": 31,
-          "n": 57,
+          "k": 43,
+          "n": 85,
           "ci95": [
-            0.41590685979119335,
-            0.6662739441690716
+            0.4016643580854897,
+            0.609591647987286
           ],
-          "rate": 0.543859649122807
+          "rate": 0.5058823529411764
         },
         "hit_any": {
-          "k": 48,
-          "n": 57,
+          "k": 71,
+          "n": 85,
           "ci95": [
-            0.7263682305936197,
-            0.9146420402964472
+            0.7423169668021896,
+            0.8992753793460349
           ],
-          "rate": 0.8421052631578947
+          "rate": 0.8352941176470589
         },
         "accuracy": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 58,
+          "n": 100,
+          "ci95": [
+            0.4820648670304296,
+            0.6720161732564526
+          ],
+          "rate": 0.58
         },
-        "median_retrieval_or_agent_ms": 25612,
-        "median_answer_path_ms": null,
+        "median_retrieval_or_agent_ms": 25089.0,
+        "median_answer_path_ms": 25089.0,
         "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문",
         "accuracy_target_n": 100,
         "paired": {
           "hit_all": {
             "baseline": "A / R0-lite",
-            "paired_n": 57,
-            "up": 8,
-            "down": 1,
-            "delta_pp": 12.280701754385966,
-            "p_exact": 0.0390625,
+            "paired_n": 85,
+            "up": 11,
+            "down": 2,
+            "delta_pp": 10.588235294117647,
+            "p_exact": 0.0224609375,
             "matched_control": {
               "baseline": "R0-X Agent",
-              "paired_n": 18,
-              "up": 1,
-              "down": 0,
-              "delta_pp": 5.555555555555555,
-              "p_exact": 1
+              "paired_n": 85,
+              "up": 9,
+              "down": 5,
+              "delta_pp": 4.705882352941177,
+              "p_exact": 0.4239501953125
             }
           },
           "hit_any": {
             "baseline": "A / R0-lite",
-            "paired_n": 57,
-            "up": 9,
+            "paired_n": 85,
+            "up": 15,
             "down": 1,
-            "delta_pp": 14.035087719298245,
-            "p_exact": 0.021484375,
+            "delta_pp": 16.470588235294116,
+            "p_exact": 0.000518798828125,
             "matched_control": {
               "baseline": "R0-X Agent",
-              "paired_n": 18,
-              "up": 2,
-              "down": 1,
-              "delta_pp": 5.555555555555555,
-              "p_exact": 1
+              "paired_n": 85,
+              "up": 10,
+              "down": 4,
+              "delta_pp": 7.0588235294117645,
+              "p_exact": 0.1795654296875
             }
           },
           "accuracy": {
             "baseline": "G2",
+            "paired_n": 100,
+            "up": 9,
+            "down": 17,
+            "delta_pp": -8.0,
+            "p_exact": 0.16863754391670227,
             "matched_control": {
-              "baseline": "R0-X Agent"
+              "baseline": "R0-X Agent",
+              "paired_n": 100,
+              "up": 9,
+              "down": 8,
+              "delta_pp": 1.0,
+              "p_exact": 1
             },
             "embedding_only_baseline": {
-              "baseline": "G1"
+              "baseline": "G1",
+              "paired_n": 100,
+              "up": 19,
+              "down": 7,
+              "delta_pp": 12.0,
+              "p_exact": 0.028959274291992188
             }
           }
         }
       },
       "test": {
-        "n": 0,
+        "n": 200,
         "target_n": 200,
         "search_errors": 0,
-        "judge_n": 0,
+        "judge_n": 200,
         "judge_errors": 0,
-        "partial": 0,
+        "partial": 33,
         "failed_questions": 0,
         "hit_all": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 82,
+          "n": 170,
+          "ci95": [
+            0.40846206851341693,
+            0.5570237250325943
+          ],
+          "rate": 0.4823529411764706
         },
         "hit_any": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 144,
+          "n": 170,
+          "ci95": [
+            0.7853383475573469,
+            0.8934410460377628
+          ],
+          "rate": 0.8470588235294118
         },
         "accuracy": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 142,
+          "n": 200,
+          "ci95": [
+            0.6436252189922268,
+            0.7684597439293211
+          ],
+          "rate": 0.71
         },
-        "median_retrieval_or_agent_ms": null,
-        "median_answer_path_ms": null,
+        "median_retrieval_or_agent_ms": 29365.5,
+        "median_answer_path_ms": 29365.5,
         "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문",
         "accuracy_target_n": 200,
         "paired": {
           "hit_all": {
             "baseline": "A / R0-lite",
+            "paired_n": 170,
+            "up": 16,
+            "down": 6,
+            "delta_pp": 5.882352941176471,
+            "p_exact": 0.052478790283203125,
             "matched_control": {
-              "baseline": "R0-X Agent"
+              "baseline": "R0-X Agent",
+              "paired_n": 170,
+              "up": 10,
+              "down": 6,
+              "delta_pp": 2.3529411764705883,
+              "p_exact": 0.454498291015625
             }
           },
           "hit_any": {
             "baseline": "A / R0-lite",
+            "paired_n": 170,
+            "up": 37,
+            "down": 5,
+            "delta_pp": 18.823529411764707,
+            "p_exact": 4.4337048166198656e-07,
             "matched_control": {
-              "baseline": "R0-X Agent"
+              "baseline": "R0-X Agent",
+              "paired_n": 170,
+              "up": 14,
+              "down": 10,
+              "delta_pp": 2.3529411764705883,
+              "p_exact": 0.5412561893463135
             }
           },
           "accuracy": {
             "baseline": "G2",
+            "paired_n": 200,
+            "up": 40,
+            "down": 5,
+            "delta_pp": 17.5,
+            "p_exact": 7.878384167270269e-08,
             "matched_control": {
-              "baseline": "R0-X Agent"
+              "baseline": "R0-X Agent",
+              "paired_n": 200,
+              "up": 18,
+              "down": 9,
+              "delta_pp": 4.5,
+              "p_exact": 0.12207812070846558
             },
             "embedding_only_baseline": {
-              "baseline": "G1"
+              "baseline": "G1",
+              "paired_n": 200,
+              "up": 63,
+              "down": 5,
+              "delta_pp": 29.0,
+              "p_exact": 7.651062942926057e-14
             }
           }
         }
       },
       "all": {
-        "n": 67,
+        "n": 300,
         "target_n": 300,
         "search_errors": 0,
-        "judge_n": 0,
+        "judge_n": 300,
         "judge_errors": 0,
-        "partial": 0,
+        "partial": 62,
         "failed_questions": 0,
         "hit_all": {
-          "k": 31,
-          "n": 57,
+          "k": 125,
+          "n": 255,
           "ci95": [
-            0.41590685979119335,
-            0.6662739441690716
+            0.4294413508909885,
+            0.5512418054210625
           ],
-          "rate": 0.543859649122807
+          "rate": 0.49019607843137253
         },
         "hit_any": {
-          "k": 48,
-          "n": 57,
+          "k": 215,
+          "n": 255,
           "ci95": [
-            0.7263682305936197,
-            0.9146420402964472
+            0.7934493244916875,
+            0.8826402045865226
           ],
-          "rate": 0.8421052631578947
+          "rate": 0.8431372549019608
         },
         "accuracy": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 200,
+          "n": 300,
+          "ci95": [
+            0.6115124568840807,
+            0.7176065527077372
+          ],
+          "rate": 0.6666666666666666
         },
-        "median_retrieval_or_agent_ms": 25612,
-        "median_answer_path_ms": null,
+        "median_retrieval_or_agent_ms": 27074.0,
+        "median_answer_path_ms": 27074.0,
         "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문",
         "accuracy_target_n": 300,
         "paired": {
           "hit_all": {
             "baseline": "A / R0-lite",
-            "paired_n": 57,
-            "up": 8,
-            "down": 1,
-            "delta_pp": 12.280701754385966,
-            "p_exact": 0.0390625,
+            "paired_n": 255,
+            "up": 27,
+            "down": 8,
+            "delta_pp": 7.450980392156863,
+            "p_exact": 0.001878225477412343,
             "matched_control": {
               "baseline": "R0-X Agent",
-              "paired_n": 18,
-              "up": 1,
-              "down": 0,
-              "delta_pp": 5.555555555555555,
-              "p_exact": 1
+              "paired_n": 255,
+              "up": 19,
+              "down": 11,
+              "delta_pp": 3.1372549019607843,
+              "p_exact": 0.20048842206597328
             }
           },
           "hit_any": {
             "baseline": "A / R0-lite",
-            "paired_n": 57,
-            "up": 9,
-            "down": 1,
-            "delta_pp": 14.035087719298245,
-            "p_exact": 0.021484375,
+            "paired_n": 255,
+            "up": 52,
+            "down": 6,
+            "delta_pp": 18.03921568627451,
+            "p_exact": 3.158189820773316e-10,
             "matched_control": {
               "baseline": "R0-X Agent",
-              "paired_n": 18,
-              "up": 2,
-              "down": 1,
-              "delta_pp": 5.555555555555555,
-              "p_exact": 1
+              "paired_n": 255,
+              "up": 24,
+              "down": 14,
+              "delta_pp": 3.9215686274509802,
+              "p_exact": 0.14330665429588407
             }
           },
           "accuracy": {
             "baseline": "G2",
+            "paired_n": 300,
+            "up": 49,
+            "down": 22,
+            "delta_pp": 9.0,
+            "p_exact": 0.0018204049356112858,
             "matched_control": {
-              "baseline": "R0-X Agent"
+              "baseline": "R0-X Agent",
+              "paired_n": 300,
+              "up": 27,
+              "down": 17,
+              "delta_pp": 3.3333333333333335,
+              "p_exact": 0.17417114727072658
             },
             "embedding_only_baseline": {
-              "baseline": "G1"
+              "baseline": "G1",
+              "paired_n": 300,
+              "up": 82,
+              "down": 12,
+              "delta_pp": 23.333333333333332,
+              "p_exact": 5.6223687374767304e-14
             }
           }
         }
@@ -5527,16 +5662,26 @@
     },
     "R0-X Agent": {
       "dev": {
-        "waves": 2,
+        "waves": 6,
         "min": 8,
-        "max": 16
+        "max": 32
+      },
+      "test": {
+        "waves": 23,
+        "min": 8,
+        "max": 32
       }
     },
     "R0-K Agent": {
       "dev": {
-        "waves": 4,
+        "waves": 7,
         "min": 4,
-        "max": 16
+        "max": 32
+      },
+      "test": {
+        "waves": 24,
+        "min": 8,
+        "max": 32
       }
     }
   },
@@ -5890,12 +6035,36 @@
       "sha256": "43b0ec85b889fadb5f076b06d117fd40abd105ecd5ce1fab2b7b7851d2410dc3"
     },
     "/home/orca/work/qwen-exp/results/ALL300/R0-X/dev.agent.jsonl": {
-      "n": 24,
-      "sha256": "ad2db29557dc5b8c37616f82de80633e1d81580097e19bf3006a73a049b2623f"
+      "n": 100,
+      "sha256": "adfb0d5f7246efc5da0af434f587d6fc1b4db07c2a050626fc1478cbb244143d"
+    },
+    "/home/orca/work/qwen-exp/results/ALL300/R0-X/dev.agent.judged.jsonl": {
+      "n": 100,
+      "sha256": "c89447bd0e4264715a34130f0868f92d9c0042e68d68f9df9bc9c5717f673ce4"
+    },
+    "/home/orca/work/qwen-exp/results/ALL300/R0-X/test.agent.jsonl": {
+      "n": 200,
+      "sha256": "04abf2f1fd907a3920bea293478c4e43b74e508a72c7d8b8c8e9cf403ceb66fb"
+    },
+    "/home/orca/work/qwen-exp/results/ALL300/R0-X/test.agent.judged.jsonl": {
+      "n": 200,
+      "sha256": "43bdb609bf50d7f1d82456ce11b25ae3da87b1ac153e0361af96e0b743512e92"
     },
     "/home/orca/work/qwen-exp/results/ALL300/R0-K/dev.agent.jsonl": {
-      "n": 67,
-      "sha256": "7454576e85b1d32f46f826a062c0a0184863ec9730614aafa6f1bbcb6963acce"
+      "n": 100,
+      "sha256": "36903f310aca81a7f96c656577b69e2d74d12517821f5db74f8597ea3e5856a9"
+    },
+    "/home/orca/work/qwen-exp/results/ALL300/R0-K/dev.agent.judged.jsonl": {
+      "n": 100,
+      "sha256": "1424d08d78a6027df75b99cc9984be26cd3d6a53d820c65841b019aad8f727ae"
+    },
+    "/home/orca/work/qwen-exp/results/ALL300/R0-K/test.agent.jsonl": {
+      "n": 200,
+      "sha256": "6d4b88f7ca3b497231952ec742f42cf25c00426af6419ff78a790953f8d5730d"
+    },
+    "/home/orca/work/qwen-exp/results/ALL300/R0-K/test.agent.judged.jsonl": {
+      "n": 200,
+      "sha256": "d4f208191f7be035f47b5569a91725be1c6a7cebe5d98be120c7008d96cd9bc9"
     },
     "/home/orca/work/qwen-exp/results/ALL300/R3-Q4/dev.judged.jsonl": {
       "n": 100,
@@ -5908,52 +6077,939 @@
   },
   "validation_problems": [],
   "budget_latest": {
-    "at": "2026-12-10T16:28:11+09:00",
-    "estimated_usd": "30.61533641",
+    "at": "2026-12-10T17:18:31+09:00",
+    "estimated_usd": "114.80325207",
     "threshold_usd": null,
-    "missing_usage_calls": 220,
-    "unknown_cost_estimate_usd": "0.2690275607205623901581722320",
+    "missing_usage_calls": 311,
+    "unknown_cost_estimate_usd": "0.8817497627622740294379136620",
     "unknown_estimation": "mean priced-call USD × missing usage count, separate"
   },
   "cost_projection": {
-    "as_of_kst": "2026-12-10T16:27:55+09:00",
+    "as_of_kst": "2026-12-10T17:18:25+09:00",
     "freeze": "2026-12-10T15:03:00+09:00",
     "official_corrected_total": {
-      "calls": 25228,
-      "errors_or_interrupted": 163,
-      "missing_usage_calls": 219,
+      "calls": 40558,
+      "errors_or_interrupted": 253,
+      "missing_usage_calls": 309,
       "missing_usage_success_calls": 56,
-      "input_tokens": 122156709,
-      "output_tokens": 3031435,
-      "cached_tokens_reported": 74858240,
-      "cache_not_reported_calls": 0,
-      "priced_calls": 25009,
+      "input_tokens": 218718098,
+      "output_tokens": 5514291,
+      "cached_tokens_reported": 118340928,
+      "cache_not_reported_calls": 1610,
+      "priced_calls": 40249,
       "unpriced_calls": 0,
-      "estimated_usd": "30.57182801",
-      "estimated_usd_before_context_cache_adjustment": "54.50278993",
+      "estimated_usd": "114.22626085",
+      "estimated_usd_before_context_cache_adjustment": "147.07138853",
       "notes": {
-        "토큰 모름": 219,
-        "캐시 할인 단가 미확인: 정가": 59,
-        "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 1837
+        "토큰 모름": 309,
+        "캐시 할인 단가 미확인: 정가": 1413,
+        "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 1817,
+        "캐시 토큰 미반환: 정가": 1610
       }
     },
     "expansion_total_all_callers": {
-      "calls": 20491,
-      "errors_or_interrupted": 155,
-      "missing_usage_calls": 197,
+      "calls": 35821,
+      "errors_or_interrupted": 245,
+      "missing_usage_calls": 287,
       "missing_usage_success_calls": 42,
-      "input_tokens": 105981327,
-      "output_tokens": 2225651,
-      "cached_tokens_reported": 66487936,
-      "cache_not_reported_calls": 0,
-      "priced_calls": 20294,
+      "input_tokens": 202542716,
+      "output_tokens": 4708507,
+      "cached_tokens_reported": 109970624,
+      "cache_not_reported_calls": 1610,
+      "priced_calls": 35534,
       "unpriced_calls": 0,
-      "estimated_usd": "25.92281891",
-      "estimated_usd_before_context_cache_adjustment": "47.17528355",
+      "estimated_usd": "109.57725175",
+      "estimated_usd_before_context_cache_adjustment": "139.74388215",
       "notes": {
-        "토큰 모름": 197,
-        "캐시 할인 단가 미확인: 정가": 59,
-        "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 1370
+        "토큰 모름": 287,
+        "캐시 할인 단가 미확인: 정가": 1413,
+        "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 1350,
+        "캐시 토큰 미반환: 정가": 1610
+      }
+    },
+    "official_by_caller": {
+      "exp:R4": {
+        "calls": 2268,
+        "errors_or_interrupted": 18,
+        "missing_usage_calls": 28,
+        "missing_usage_success_calls": 10,
+        "input_tokens": 12007496,
+        "output_tokens": 254147,
+        "cached_tokens_reported": 8585088,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2240,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.68618264",
+        "estimated_usd_before_context_cache_adjustment": "5.4334108",
+        "notes": {
+          "토큰 모름": 28,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 422
+        }
+      },
+      "exp:R4-K": {
+        "calls": 2509,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 41,
+        "missing_usage_success_calls": 11,
+        "input_tokens": 16383367,
+        "output_tokens": 372050,
+        "cached_tokens_reported": 12344832,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2468,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.43791616",
+        "estimated_usd_before_context_cache_adjustment": "7.3882624",
+        "notes": {
+          "토큰 모름": 41
+        }
+      },
+      "exp:R4-X": {
+        "calls": 2287,
+        "errors_or_interrupted": 26,
+        "missing_usage_calls": 38,
+        "missing_usage_success_calls": 12,
+        "input_tokens": 12108977,
+        "output_tokens": 248056,
+        "cached_tokens_reported": 8802688,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2249,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.64815184",
+        "estimated_usd_before_context_cache_adjustment": "5.4650120",
+        "notes": {
+          "토큰 모름": 38
+        }
+      },
+      "exp:R3": {
+        "calls": 842,
+        "errors_or_interrupted": 1,
+        "missing_usage_calls": 1,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 2711812,
+        "output_tokens": 76537,
+        "cached_tokens_reported": 1233152,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 841,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.04876616",
+        "estimated_usd_before_context_cache_adjustment": "1.4433748",
+        "notes": {
+          "토큰 모름": 1
+        }
+      },
+      "exp:R1": {
+        "calls": 3297,
+        "errors_or_interrupted": 7,
+        "missing_usage_calls": 7,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 21516317,
+        "output_tokens": 316323,
+        "cached_tokens_reported": 16550144,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 3290,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.81594541",
+        "estimated_usd_before_context_cache_adjustment": "9.11199149",
+        "notes": {
+          "토큰 모름": 7,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 564
+        }
+      },
+      "service": {
+        "calls": 942,
+        "errors_or_interrupted": 21,
+        "missing_usage_calls": 21,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 3355040,
+        "output_tokens": 154190,
+        "cached_tokens_reported": 1732864,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 921,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.03420352",
+        "estimated_usd_before_context_cache_adjustment": "1.5887200",
+        "notes": {
+          "토큰 모름": 21
+        }
+      },
+      "exp:G1": {
+        "calls": 774,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1588648,
+        "output_tokens": 27346,
+        "cached_tokens_reported": 35712,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 774,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.60473310",
+        "estimated_usd_before_context_cache_adjustment": "0.61616094",
+        "notes": {
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 14
+        }
+      },
+      "exp:G2-K": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 648261,
+        "output_tokens": 25393,
+        "cached_tokens_reported": 115840,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.43902120",
+        "estimated_usd_before_context_cache_adjustment": "0.4760900",
+        "notes": {
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 18
+        }
+      },
+      "exp:G2": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 797232,
+        "output_tokens": 34649,
+        "cached_tokens_reported": 24064,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.56019672",
+        "estimated_usd_before_context_cache_adjustment": "0.5678972",
+        "notes": {
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+        }
+      },
+      "exp:R5": {
+        "calls": 3218,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 32,
+        "missing_usage_success_calls": 2,
+        "input_tokens": 14216379,
+        "output_tokens": 316070,
+        "cached_tokens_reported": 8459008,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 3186,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.63622422",
+        "estimated_usd_before_context_cache_adjustment": "6.34310678",
+        "notes": {
+          "토큰 모름": 32
+        }
+      },
+      "exp:R2": {
+        "calls": 2433,
+        "errors_or_interrupted": 6,
+        "missing_usage_calls": 7,
+        "missing_usage_success_calls": 1,
+        "input_tokens": 11814966,
+        "output_tokens": 239023,
+        "cached_tokens_reported": 6388736,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2426,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.73686288",
+        "estimated_usd_before_context_cache_adjustment": "4.7812584",
+        "notes": {
+          "토큰 모름": 7,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 376
+        }
+      },
+      "exp:R0": {
+        "calls": 2209,
+        "errors_or_interrupted": 12,
+        "missing_usage_calls": 18,
+        "missing_usage_success_calls": 6,
+        "input_tokens": 11661262,
+        "output_tokens": 251929,
+        "cached_tokens_reported": 7775616,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2191,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.79280528",
+        "estimated_usd_before_context_cache_adjustment": "5.2810024",
+        "notes": {
+          "토큰 모름": 18,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 416
+        }
+      },
+      "exp:R2-reference": {
+        "calls": 270,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 6793242,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 270,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.6793242",
+        "estimated_usd_before_context_cache_adjustment": "0.6793242",
+        "notes": {}
+      },
+      "exp:R3-Q4": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1085593,
+        "output_tokens": 94961,
+        "cached_tokens_reported": 73984,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.1493340",
+        "estimated_usd_before_context_cache_adjustment": "2.1493340",
+        "notes": {
+          "캐시 할인 단가 미확인: 정가": 59
+        }
+      },
+      "exp:R0-K": {
+        "calls": 2205,
+        "errors_or_interrupted": 24,
+        "missing_usage_calls": 24,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 11877222,
+        "output_tokens": 311804,
+        "cached_tokens_reported": 7956224,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2181,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.93096832",
+        "estimated_usd_before_context_cache_adjustment": "5.4769600",
+        "notes": {
+          "토큰 모름": 24
+        }
+      },
+      "exp:R0-X": {
+        "calls": 2109,
+        "errors_or_interrupted": 16,
+        "missing_usage_calls": 16,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 10201004,
+        "output_tokens": 229323,
+        "cached_tokens_reported": 6637952,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2093,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.54022616",
+        "estimated_usd_before_context_cache_adjustment": "4.6643708",
+        "notes": {
+          "토큰 모름": 16
+        }
+      },
+      "exp:judge-v2": {
+        "calls": 2296,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 29714236,
+        "output_tokens": 179105,
+        "cached_tokens_reported": 15625920,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2296,
+        "unpriced_calls": 0,
+        "estimated_usd": "60.503102",
+        "estimated_usd_before_context_cache_adjustment": "60.503102",
+        "notes": {
+          "캐시 할인 단가 미확인: 정가": 1354
+        }
+      },
+      "exp:judge-v3": {
+        "calls": 1091,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 650632,
+        "output_tokens": 73914,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1091,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.744748",
+        "estimated_usd_before_context_cache_adjustment": "1.744748",
+        "notes": {}
+      },
+      "exp:v2-kg": {
+        "calls": 485,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 498987,
+        "output_tokens": 1119963,
+        "cached_tokens_reported": 1152,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 485,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.99116696",
+        "estimated_usd_before_context_cache_adjustment": "1.9915356",
+        "notes": {}
+      },
+      "exp:v2-gen": {
+        "calls": 1834,
+        "errors_or_interrupted": 4,
+        "missing_usage_calls": 4,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 7331370,
+        "output_tokens": 101814,
+        "cached_tokens_reported": 215168,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1830,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.88368976",
+        "estimated_usd_before_context_cache_adjustment": "1.95254352",
+        "notes": {
+          "토큰 모름": 4
+        }
+      },
+      "exp:v2-prep": {
+        "calls": 202,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 871542,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 202,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.06100794",
+        "estimated_usd_before_context_cache_adjustment": "0.06100794",
+        "notes": {}
+      },
+      "exp:v2-agent": {
+        "calls": 2033,
+        "errors_or_interrupted": 38,
+        "missing_usage_calls": 38,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 20509904,
+        "output_tokens": 217398,
+        "cached_tokens_reported": 15782784,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1995,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.37626482",
+        "estimated_usd_before_context_cache_adjustment": "8.4267557",
+        "notes": {
+          "토큰 모름": 38
+        }
+      },
+      "exp:V2-GEN-judge": {
+        "calls": 1583,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 851274,
+        "output_tokens": 101042,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1583,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.308800",
+        "estimated_usd_before_context_cache_adjustment": "2.308800",
+        "notes": {}
+      },
+      "prep": {
+        "calls": 1974,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 1,
+        "missing_usage_success_calls": 1,
+        "input_tokens": 1943519,
+        "output_tokens": 580994,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1973,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.7069980",
+        "estimated_usd_before_context_cache_adjustment": "1.7069980",
+        "notes": {
+          "토큰 모름": 1
+        }
+      },
+      "exp:probe": {
+        "calls": 9,
+        "errors_or_interrupted": 3,
+        "missing_usage_calls": 3,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 319,
+        "output_tokens": 167,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 6,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.00041294",
+        "estimated_usd_before_context_cache_adjustment": "0.00041294",
+        "notes": {
+          "토큰 모름": 3
+        }
+      },
+      "agent": {
+        "calls": 12,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 12,
+        "missing_usage_success_calls": 12,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 0,
+        "unpriced_calls": 0,
+        "estimated_usd": null,
+        "estimated_usd_before_context_cache_adjustment": null,
+        "notes": {
+          "토큰 모름": 12
+        }
+      },
+      "exp:G1-Q": {
+        "calls": 11,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 7994,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 11,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.00055958",
+        "estimated_usd_before_context_cache_adjustment": "0.00055958",
+        "notes": {}
+      },
+      "exp:R3-tool": {
+        "calls": 1,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 1,
+        "missing_usage_success_calls": 1,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 0,
+        "unpriced_calls": 0,
+        "estimated_usd": null,
+        "estimated_usd_before_context_cache_adjustment": null,
+        "notes": {
+          "토큰 모름": 1
+        }
+      },
+      "exp:V2": {
+        "calls": 1864,
+        "errors_or_interrupted": 17,
+        "missing_usage_calls": 17,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 17571503,
+        "output_tokens": 188093,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 1610,
+        "priced_calls": 1847,
+        "unpriced_calls": 0,
+        "estimated_usd": "6.90864904",
+        "estimated_usd_before_context_cache_adjustment": "6.90864904",
+        "notes": {
+          "캐시 토큰 미반환: 정가": 1610,
+          "토큰 모름": 17
+        }
+      }
+    },
+    "expansion_by_caller": {
+      "exp:R4-X": {
+        "calls": 2084,
+        "errors_or_interrupted": 23,
+        "missing_usage_calls": 35,
+        "missing_usage_success_calls": 12,
+        "input_tokens": 10742990,
+        "output_tokens": 224830,
+        "cached_tokens_reported": 7763968,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2049,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.39698584",
+        "estimated_usd_before_context_cache_adjustment": "4.8814556",
+        "notes": {
+          "토큰 모름": 35
+        }
+      },
+      "exp:R4-K": {
+        "calls": 2310,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 41,
+        "missing_usage_success_calls": 11,
+        "input_tokens": 14776265,
+        "output_tokens": 342068,
+        "cached_tokens_reported": 11079168,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2269,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.15211664",
+        "estimated_usd_before_context_cache_adjustment": "6.6974504",
+        "notes": {
+          "토큰 모름": 41
+        }
+      },
+      "exp:G1": {
+        "calls": 420,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 573647,
+        "output_tokens": 19986,
+        "cached_tokens_reported": 28544,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 420,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.37259367",
+        "estimated_usd_before_context_cache_adjustment": "0.38172775",
+        "notes": {}
+      },
+      "exp:G2-K": {
+        "calls": 400,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 418124,
+        "output_tokens": 15569,
+        "cached_tokens_reported": 96768,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 400,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.27670664",
+        "estimated_usd_before_context_cache_adjustment": "0.3076724",
+        "notes": {}
+      },
+      "exp:G2": {
+        "calls": 400,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 516831,
+        "output_tokens": 23010,
+        "cached_tokens_reported": 19200,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 400,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.36658360",
+        "estimated_usd_before_context_cache_adjustment": "0.3727276",
+        "notes": {}
+      },
+      "service": {
+        "calls": 928,
+        "errors_or_interrupted": 21,
+        "missing_usage_calls": 21,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 3314394,
+        "output_tokens": 153588,
+        "cached_tokens_reported": 1715712,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 907,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.02247056",
+        "estimated_usd_before_context_cache_adjustment": "1.5714984",
+        "notes": {
+          "토큰 모름": 21
+        }
+      },
+      "exp:R1": {
+        "calls": 2808,
+        "errors_or_interrupted": 7,
+        "missing_usage_calls": 7,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 18610470,
+        "output_tokens": 284497,
+        "cached_tokens_reported": 14741760,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2801,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.39705682",
+        "estimated_usd_before_context_cache_adjustment": "8.11442002",
+        "notes": {
+          "토큰 모름": 7,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 418
+        }
+      },
+      "exp:R5": {
+        "calls": 3218,
+        "errors_or_interrupted": 30,
+        "missing_usage_calls": 32,
+        "missing_usage_success_calls": 2,
+        "input_tokens": 14216379,
+        "output_tokens": 316070,
+        "cached_tokens_reported": 8459008,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 3186,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.63622422",
+        "estimated_usd_before_context_cache_adjustment": "6.34310678",
+        "notes": {
+          "토큰 모름": 32
+        }
+      },
+      "exp:R2": {
+        "calls": 2132,
+        "errors_or_interrupted": 5,
+        "missing_usage_calls": 6,
+        "missing_usage_success_calls": 1,
+        "input_tokens": 9574872,
+        "output_tokens": 212885,
+        "cached_tokens_reported": 5408768,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2126,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.34732344",
+        "estimated_usd_before_context_cache_adjustment": "4.0781292",
+        "notes": {
+          "토큰 모름": 6,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 275
+        }
+      },
+      "exp:R3": {
+        "calls": 540,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 927861,
+        "output_tokens": 45232,
+        "cached_tokens_reported": 9472,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 540,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.63722096",
+        "estimated_usd_before_context_cache_adjustment": "0.6402520",
+        "notes": {}
+      },
+      "exp:R4": {
+        "calls": 2025,
+        "errors_or_interrupted": 18,
+        "missing_usage_calls": 28,
+        "missing_usage_success_calls": 10,
+        "input_tokens": 10569599,
+        "output_tokens": 226505,
+        "cached_tokens_reported": 7508992,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1997,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.39098136",
+        "estimated_usd_before_context_cache_adjustment": "4.7938588",
+        "notes": {
+          "토큰 모름": 28,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 324
+        }
+      },
+      "exp:R0": {
+        "calls": 1984,
+        "errors_or_interrupted": 12,
+        "missing_usage_calls": 18,
+        "missing_usage_success_calls": 6,
+        "input_tokens": 10344775,
+        "output_tokens": 226850,
+        "cached_tokens_reported": 6846080,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1966,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.50370680",
+        "estimated_usd_before_context_cache_adjustment": "4.6944524",
+        "notes": {
+          "토큰 모름": 18,
+          "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 333
+        }
+      },
+      "exp:R2-reference": {
+        "calls": 270,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 6793242,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 270,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.6793242",
+        "estimated_usd_before_context_cache_adjustment": "0.6793242",
+        "notes": {}
+      },
+      "exp:R3-Q4": {
+        "calls": 600,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 1085593,
+        "output_tokens": 94961,
+        "cached_tokens_reported": 73984,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 600,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.1493340",
+        "estimated_usd_before_context_cache_adjustment": "2.1493340",
+        "notes": {
+          "캐시 할인 단가 미확인: 정가": 59
+        }
+      },
+      "exp:R0-K": {
+        "calls": 2205,
+        "errors_or_interrupted": 24,
+        "missing_usage_calls": 24,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 11877222,
+        "output_tokens": 311804,
+        "cached_tokens_reported": 7956224,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2181,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.93096832",
+        "estimated_usd_before_context_cache_adjustment": "5.4769600",
+        "notes": {
+          "토큰 모름": 24
+        }
+      },
+      "exp:R0-X": {
+        "calls": 2109,
+        "errors_or_interrupted": 16,
+        "missing_usage_calls": 16,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 10201004,
+        "output_tokens": 229323,
+        "cached_tokens_reported": 6637952,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2093,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.54022616",
+        "estimated_usd_before_context_cache_adjustment": "4.6643708",
+        "notes": {
+          "토큰 모름": 16
+        }
+      },
+      "exp:judge-v2": {
+        "calls": 2296,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 29714236,
+        "output_tokens": 179105,
+        "cached_tokens_reported": 15625920,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 2296,
+        "unpriced_calls": 0,
+        "estimated_usd": "60.503102",
+        "estimated_usd_before_context_cache_adjustment": "60.503102",
+        "notes": {
+          "캐시 할인 단가 미확인: 정가": 1354
+        }
+      },
+      "exp:judge-v3": {
+        "calls": 1091,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 650632,
+        "output_tokens": 73914,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1091,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.744748",
+        "estimated_usd_before_context_cache_adjustment": "1.744748",
+        "notes": {}
+      },
+      "exp:v2-kg": {
+        "calls": 485,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 498987,
+        "output_tokens": 1119963,
+        "cached_tokens_reported": 1152,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 485,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.99116696",
+        "estimated_usd_before_context_cache_adjustment": "1.9915356",
+        "notes": {}
+      },
+      "exp:v2-gen": {
+        "calls": 1834,
+        "errors_or_interrupted": 4,
+        "missing_usage_calls": 4,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 7331370,
+        "output_tokens": 101814,
+        "cached_tokens_reported": 215168,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1830,
+        "unpriced_calls": 0,
+        "estimated_usd": "1.88368976",
+        "estimated_usd_before_context_cache_adjustment": "1.95254352",
+        "notes": {
+          "토큰 모름": 4
+        }
+      },
+      "exp:v2-prep": {
+        "calls": 202,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 871542,
+        "output_tokens": 0,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 202,
+        "unpriced_calls": 0,
+        "estimated_usd": "0.06100794",
+        "estimated_usd_before_context_cache_adjustment": "0.06100794",
+        "notes": {}
+      },
+      "exp:v2-agent": {
+        "calls": 2033,
+        "errors_or_interrupted": 38,
+        "missing_usage_calls": 38,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 20509904,
+        "output_tokens": 217398,
+        "cached_tokens_reported": 15782784,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1995,
+        "unpriced_calls": 0,
+        "estimated_usd": "3.37626482",
+        "estimated_usd_before_context_cache_adjustment": "8.4267557",
+        "notes": {
+          "토큰 모름": 38
+        }
+      },
+      "exp:V2-GEN-judge": {
+        "calls": 1583,
+        "errors_or_interrupted": 0,
+        "missing_usage_calls": 0,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 851274,
+        "output_tokens": 101042,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 0,
+        "priced_calls": 1583,
+        "unpriced_calls": 0,
+        "estimated_usd": "2.308800",
+        "estimated_usd_before_context_cache_adjustment": "2.308800",
+        "notes": {}
+      },
+      "exp:V2": {
+        "calls": 1864,
+        "errors_or_interrupted": 17,
+        "missing_usage_calls": 17,
+        "missing_usage_success_calls": 0,
+        "input_tokens": 17571503,
+        "output_tokens": 188093,
+        "cached_tokens_reported": 0,
+        "cache_not_reported_calls": 1610,
+        "priced_calls": 1847,
+        "unpriced_calls": 0,
+        "estimated_usd": "6.90864904",
+        "estimated_usd_before_context_cache_adjustment": "6.90864904",
+        "notes": {
+          "캐시 토큰 미반환: 정가": 1610,
+          "토큰 모름": 17
+        }
       }
     },
     "by_arm": {
@@ -6405,98 +7461,94 @@
         }
       },
       "R0-X": {
-        "dev_n": 21,
-        "test_n": 0,
-        "total_n": 21,
-        "new_n_excluding_prior": 21,
+        "dev_n": 100,
+        "test_n": 200,
+        "total_n": 300,
+        "new_n_excluding_prior": 300,
         "prior_overlap_n": 0,
-        "actual_expansion_cost_usd": "0.19544872",
-        "cost_per_new_question_usd": "0.009307081904761904761904761905",
-        "remaining_n": 279,
-        "forecast_remaining_usd": "2.596675851428571428571428571",
+        "actual_expansion_cost_usd": "2.54022616",
+        "cost_per_new_question_usd": "0.008467420533333333333333333333",
+        "remaining_n": 0,
+        "forecast_remaining_usd": "0E-30",
         "usage": {
-          "calls": 156,
-          "errors_or_interrupted": 4,
-          "missing_usage_calls": 4,
+          "calls": 2109,
+          "errors_or_interrupted": 16,
+          "missing_usage_calls": 16,
           "missing_usage_success_calls": 0,
-          "input_tokens": 1142341,
-          "output_tokens": 18535,
-          "cached_tokens_reported": 909824,
+          "input_tokens": 10201004,
+          "output_tokens": 229323,
+          "cached_tokens_reported": 6637952,
           "cache_not_reported_calls": 0,
-          "priced_calls": 152,
+          "priced_calls": 2093,
           "unpriced_calls": 0,
-          "estimated_usd": "0.19544872",
-          "estimated_usd_before_context_cache_adjustment": "0.4865924",
+          "estimated_usd": "2.54022616",
+          "estimated_usd_before_context_cache_adjustment": "4.6643708",
           "notes": {
-            "토큰 모름": 4,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+            "토큰 모름": 16
           }
         },
-        "langsmith_unregistered_after_quota_n": 156,
+        "langsmith_unregistered_after_quota_n": 2109,
         "all_day_usage": {
-          "calls": 156,
-          "errors_or_interrupted": 4,
-          "missing_usage_calls": 4,
+          "calls": 2109,
+          "errors_or_interrupted": 16,
+          "missing_usage_calls": 16,
           "missing_usage_success_calls": 0,
-          "input_tokens": 1142341,
-          "output_tokens": 18535,
-          "cached_tokens_reported": 909824,
+          "input_tokens": 10201004,
+          "output_tokens": 229323,
+          "cached_tokens_reported": 6637952,
           "cache_not_reported_calls": 0,
-          "priced_calls": 152,
+          "priced_calls": 2093,
           "unpriced_calls": 0,
-          "estimated_usd": "0.19544872",
-          "estimated_usd_before_context_cache_adjustment": "0.4865924",
+          "estimated_usd": "2.54022616",
+          "estimated_usd_before_context_cache_adjustment": "4.6643708",
           "notes": {
-            "토큰 모름": 4,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+            "토큰 모름": 16
           }
         }
       },
       "R0-K": {
-        "dev_n": 66,
-        "test_n": 0,
-        "total_n": 66,
-        "new_n_excluding_prior": 66,
+        "dev_n": 100,
+        "test_n": 200,
+        "total_n": 300,
+        "new_n_excluding_prior": 300,
         "prior_overlap_n": 0,
-        "actual_expansion_cost_usd": "0.61414352",
-        "cost_per_new_question_usd": "0.009305204848484848484848484848",
-        "remaining_n": 234,
-        "forecast_remaining_usd": "2.177417934545454545454545454",
+        "actual_expansion_cost_usd": "2.93096832",
+        "cost_per_new_question_usd": "0.0097698944",
+        "remaining_n": 0,
+        "forecast_remaining_usd": "0E-10",
         "usage": {
-          "calls": 457,
-          "errors_or_interrupted": 10,
-          "missing_usage_calls": 10,
+          "calls": 2205,
+          "errors_or_interrupted": 24,
+          "missing_usage_calls": 24,
           "missing_usage_success_calls": 0,
-          "input_tokens": 3127598,
-          "output_tokens": 56801,
-          "cached_tokens_reported": 2274304,
+          "input_tokens": 11877222,
+          "output_tokens": 311804,
+          "cached_tokens_reported": 7956224,
           "cache_not_reported_calls": 0,
-          "priced_calls": 447,
+          "priced_calls": 2181,
           "unpriced_calls": 0,
-          "estimated_usd": "0.61414352",
-          "estimated_usd_before_context_cache_adjustment": "1.3419208",
+          "estimated_usd": "2.93096832",
+          "estimated_usd_before_context_cache_adjustment": "5.4769600",
           "notes": {
-            "토큰 모름": 10,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+            "토큰 모름": 24
           }
         },
-        "langsmith_unregistered_after_quota_n": 457,
+        "langsmith_unregistered_after_quota_n": 2205,
         "all_day_usage": {
-          "calls": 457,
-          "errors_or_interrupted": 10,
-          "missing_usage_calls": 10,
+          "calls": 2205,
+          "errors_or_interrupted": 24,
+          "missing_usage_calls": 24,
           "missing_usage_success_calls": 0,
-          "input_tokens": 3127598,
-          "output_tokens": 56801,
-          "cached_tokens_reported": 2274304,
+          "input_tokens": 11877222,
+          "output_tokens": 311804,
+          "cached_tokens_reported": 7956224,
           "cache_not_reported_calls": 0,
-          "priced_calls": 447,
+          "priced_calls": 2181,
           "unpriced_calls": 0,
-          "estimated_usd": "0.61414352",
-          "estimated_usd_before_context_cache_adjustment": "1.3419208",
+          "estimated_usd": "2.93096832",
+          "estimated_usd_before_context_cache_adjustment": "5.4769600",
           "notes": {
-            "토큰 모름": 10,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+            "토큰 모름": 24
           }
         }
       },
@@ -6681,9 +7733,30 @@
     },
     "warnings": [],
     "dedup": {
-      "provider response ID": 18026
+      "provider response ID": 21737
     },
-    "forecast_sum_known_usd": "4.774093785974025974025974025"
+    "forecast_sum_known_usd": "0E-30",
+    "experiment_expansion_total_usd": "29.77735267"
+  },
+  "highest_completed_test": {
+    "label": "R0-K Agent",
+    "accuracy": {
+      "k": 142,
+      "n": 200,
+      "ci95": [
+        0.6436252189922268,
+        0.7684597439293211
+      ],
+      "rate": 0.71
+    },
+    "paired_vs_R3": {
+      "paired_n": 200,
+      "up": 12,
+      "down": 8,
+      "delta_pp": 2.0,
+      "p_exact": 0.5034446716308594
+    },
+    "completed_eligible_n": 13
   },
   "deck_rows": {
     "test": [
@@ -7745,23 +8818,22 @@
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009307081904761904761904761905",
+        "cost_per_new_question_usd": "0.008467420533333333333333333333",
         "usage_corrected": {
-          "calls": 156,
-          "errors_or_interrupted": 4,
-          "missing_usage_calls": 4,
+          "calls": 2109,
+          "errors_or_interrupted": 16,
+          "missing_usage_calls": 16,
           "missing_usage_success_calls": 0,
-          "input_tokens": 1142341,
-          "output_tokens": 18535,
-          "cached_tokens_reported": 909824,
+          "input_tokens": 10201004,
+          "output_tokens": 229323,
+          "cached_tokens_reported": 6637952,
           "cache_not_reported_calls": 0,
-          "priced_calls": 152,
+          "priced_calls": 2093,
           "unpriced_calls": 0,
-          "estimated_usd": "0.19544872",
-          "estimated_usd_before_context_cache_adjustment": "0.4865924",
+          "estimated_usd": "2.54022616",
+          "estimated_usd_before_context_cache_adjustment": "4.6643708",
           "notes": {
-            "토큰 모름": 4,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+            "토큰 모름": 16
           }
         }
       },
@@ -7801,23 +8873,22 @@
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009305204848484848484848484848",
+        "cost_per_new_question_usd": "0.0097698944",
         "usage_corrected": {
-          "calls": 457,
-          "errors_or_interrupted": 10,
-          "missing_usage_calls": 10,
+          "calls": 2205,
+          "errors_or_interrupted": 24,
+          "missing_usage_calls": 24,
           "missing_usage_success_calls": 0,
-          "input_tokens": 3127598,
-          "output_tokens": 56801,
-          "cached_tokens_reported": 2274304,
+          "input_tokens": 11877222,
+          "output_tokens": 311804,
+          "cached_tokens_reported": 7956224,
           "cache_not_reported_calls": 0,
-          "priced_calls": 447,
+          "priced_calls": 2181,
           "unpriced_calls": 0,
-          "estimated_usd": "0.61414352",
-          "estimated_usd_before_context_cache_adjustment": "1.3419208",
+          "estimated_usd": "2.93096832",
+          "estimated_usd_before_context_cache_adjustment": "5.4769600",
           "notes": {
-            "토큰 모름": 10,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+            "토큰 모름": 24
           }
         }
       },
@@ -7827,47 +8898,55 @@
         "components": "Agent: BM25 + 희소 KURE, 원문 미러 X",
         "split": "test",
         "target_n": 200,
-        "status": "미완",
-        "n": 0,
-        "correct": 0,
-        "accuracy": null,
-        "wilson95": null,
+        "status": "완료",
+        "n": 200,
+        "correct": 133,
+        "accuracy": 0.665,
+        "wilson95": [
+          0.5970219120796653,
+          0.7267591302158368
+        ],
         "baseline": "G2",
-        "paired_n": null,
-        "delta_pp": null,
-        "mcnemar_p": null,
+        "paired_n": 200,
+        "delta_pp": 13.0,
+        "mcnemar_p": 1.2913485988974571e-05,
         "hit_all": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 78,
+          "n": 170,
+          "ci95": [
+            0.38565419429890624,
+            0.5338126573084535
+          ],
+          "rate": 0.4588235294117647
         },
         "hit_any": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 140,
+          "n": 170,
+          "ci95": [
+            0.7592618409609786,
+            0.8734986106954794
+          ],
+          "rate": 0.8235294117647058
         },
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009307081904761904761904761905",
+        "cost_per_new_question_usd": "0.008467420533333333333333333333",
         "usage_corrected": {
-          "calls": 156,
-          "errors_or_interrupted": 4,
-          "missing_usage_calls": 4,
+          "calls": 2109,
+          "errors_or_interrupted": 16,
+          "missing_usage_calls": 16,
           "missing_usage_success_calls": 0,
-          "input_tokens": 1142341,
-          "output_tokens": 18535,
-          "cached_tokens_reported": 909824,
+          "input_tokens": 10201004,
+          "output_tokens": 229323,
+          "cached_tokens_reported": 6637952,
           "cache_not_reported_calls": 0,
-          "priced_calls": 152,
+          "priced_calls": 2093,
           "unpriced_calls": 0,
-          "estimated_usd": "0.19544872",
-          "estimated_usd_before_context_cache_adjustment": "0.4865924",
+          "estimated_usd": "2.54022616",
+          "estimated_usd_before_context_cache_adjustment": "4.6643708",
           "notes": {
-            "토큰 모름": 4,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+            "토큰 모름": 16
           }
         }
       },
@@ -7877,47 +8956,55 @@
         "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문",
         "split": "test",
         "target_n": 200,
-        "status": "미완",
-        "n": 0,
-        "correct": 0,
-        "accuracy": null,
-        "wilson95": null,
+        "status": "완료",
+        "n": 200,
+        "correct": 142,
+        "accuracy": 0.71,
+        "wilson95": [
+          0.6436252189922268,
+          0.7684597439293211
+        ],
         "baseline": "G2",
-        "paired_n": null,
-        "delta_pp": null,
-        "mcnemar_p": null,
+        "paired_n": 200,
+        "delta_pp": 17.5,
+        "mcnemar_p": 7.878384167270269e-08,
         "hit_all": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 82,
+          "n": 170,
+          "ci95": [
+            0.40846206851341693,
+            0.5570237250325943
+          ],
+          "rate": 0.4823529411764706
         },
         "hit_any": {
-          "k": 0,
-          "n": 0,
-          "ci95": null,
-          "rate": null
+          "k": 144,
+          "n": 170,
+          "ci95": [
+            0.7853383475573469,
+            0.8934410460377628
+          ],
+          "rate": 0.8470588235294118
         },
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009305204848484848484848484848",
+        "cost_per_new_question_usd": "0.0097698944",
         "usage_corrected": {
-          "calls": 457,
-          "errors_or_interrupted": 10,
-          "missing_usage_calls": 10,
+          "calls": 2205,
+          "errors_or_interrupted": 24,
+          "missing_usage_calls": 24,
           "missing_usage_success_calls": 0,
-          "input_tokens": 3127598,
-          "output_tokens": 56801,
-          "cached_tokens_reported": 2274304,
+          "input_tokens": 11877222,
+          "output_tokens": 311804,
+          "cached_tokens_reported": 7956224,
           "cache_not_reported_calls": 0,
-          "priced_calls": 447,
+          "priced_calls": 2181,
           "unpriced_calls": 0,
-          "estimated_usd": "0.61414352",
-          "estimated_usd_before_context_cache_adjustment": "1.3419208",
+          "estimated_usd": "2.93096832",
+          "estimated_usd_before_context_cache_adjustment": "5.4769600",
           "notes": {
-            "토큰 모름": 10,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+            "토큰 모름": 24
           }
         }
       }
@@ -8990,23 +10077,22 @@
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009307081904761904761904761905",
+        "cost_per_new_question_usd": "0.008467420533333333333333333333",
         "usage_corrected": {
-          "calls": 156,
-          "errors_or_interrupted": 4,
-          "missing_usage_calls": 4,
+          "calls": 2109,
+          "errors_or_interrupted": 16,
+          "missing_usage_calls": 16,
           "missing_usage_success_calls": 0,
-          "input_tokens": 1142341,
-          "output_tokens": 18535,
-          "cached_tokens_reported": 909824,
+          "input_tokens": 10201004,
+          "output_tokens": 229323,
+          "cached_tokens_reported": 6637952,
           "cache_not_reported_calls": 0,
-          "priced_calls": 152,
+          "priced_calls": 2093,
           "unpriced_calls": 0,
-          "estimated_usd": "0.19544872",
-          "estimated_usd_before_context_cache_adjustment": "0.4865924",
+          "estimated_usd": "2.54022616",
+          "estimated_usd_before_context_cache_adjustment": "4.6643708",
           "notes": {
-            "토큰 모름": 4,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+            "토큰 모름": 16
           }
         }
       },
@@ -9046,23 +10132,22 @@
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009305204848484848484848484848",
+        "cost_per_new_question_usd": "0.0097698944",
         "usage_corrected": {
-          "calls": 457,
-          "errors_or_interrupted": 10,
-          "missing_usage_calls": 10,
+          "calls": 2205,
+          "errors_or_interrupted": 24,
+          "missing_usage_calls": 24,
           "missing_usage_success_calls": 0,
-          "input_tokens": 3127598,
-          "output_tokens": 56801,
-          "cached_tokens_reported": 2274304,
+          "input_tokens": 11877222,
+          "output_tokens": 311804,
+          "cached_tokens_reported": 7956224,
           "cache_not_reported_calls": 0,
-          "priced_calls": 447,
+          "priced_calls": 2181,
           "unpriced_calls": 0,
-          "estimated_usd": "0.61414352",
-          "estimated_usd_before_context_cache_adjustment": "1.3419208",
+          "estimated_usd": "2.93096832",
+          "estimated_usd_before_context_cache_adjustment": "5.4769600",
           "notes": {
-            "토큰 모름": 10,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+            "토큰 모름": 24
           }
         }
       },
@@ -9072,53 +10157,55 @@
         "components": "Agent: BM25 + 희소 KURE, 원문 미러 X",
         "split": "dev",
         "target_n": 100,
-        "status": "미완",
-        "n": 0,
-        "correct": 0,
-        "accuracy": null,
-        "wilson95": null,
+        "status": "완료",
+        "n": 100,
+        "correct": 57,
+        "accuracy": 0.57,
+        "wilson95": [
+          0.47215389549212305,
+          0.6626670147588988
+        ],
         "baseline": "G2",
-        "paired_n": null,
-        "delta_pp": null,
-        "mcnemar_p": null,
+        "paired_n": 100,
+        "delta_pp": -9.0,
+        "mcnemar_p": 0.10775214433670044,
         "hit_all": {
-          "k": 6,
-          "n": 18,
+          "k": 39,
+          "n": 85,
           "ci95": [
-            0.1627877475083369,
-            0.5625053270405489
+            0.3569713181901941,
+            0.5642366393003748
           ],
-          "rate": 0.3333333333333333
+          "rate": 0.4588235294117647
         },
         "hit_any": {
-          "k": 12,
-          "n": 18,
+          "k": 65,
+          "n": 85,
           "ci95": [
-            0.43749467295945105,
-            0.837212252491663
+            0.6643156605319014,
+            0.8422046127430125
           ],
-          "rate": 0.6666666666666666
+          "rate": 0.7647058823529411
         },
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009307081904761904761904761905",
+        "cost_per_new_question_usd": "0.008467420533333333333333333333",
         "usage_corrected": {
-          "calls": 156,
-          "errors_or_interrupted": 4,
-          "missing_usage_calls": 4,
+          "calls": 2109,
+          "errors_or_interrupted": 16,
+          "missing_usage_calls": 16,
           "missing_usage_success_calls": 0,
-          "input_tokens": 1142341,
-          "output_tokens": 18535,
-          "cached_tokens_reported": 909824,
+          "input_tokens": 10201004,
+          "output_tokens": 229323,
+          "cached_tokens_reported": 6637952,
           "cache_not_reported_calls": 0,
-          "priced_calls": 152,
+          "priced_calls": 2093,
           "unpriced_calls": 0,
-          "estimated_usd": "0.19544872",
-          "estimated_usd_before_context_cache_adjustment": "0.4865924",
+          "estimated_usd": "2.54022616",
+          "estimated_usd_before_context_cache_adjustment": "4.6643708",
           "notes": {
-            "토큰 모름": 4,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 13
+            "토큰 모름": 16
           }
         }
       },
@@ -9128,53 +10215,55 @@
         "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문",
         "split": "dev",
         "target_n": 100,
-        "status": "미완",
-        "n": 0,
-        "correct": 0,
-        "accuracy": null,
-        "wilson95": null,
+        "status": "완료",
+        "n": 100,
+        "correct": 58,
+        "accuracy": 0.58,
+        "wilson95": [
+          0.4820648670304296,
+          0.6720161732564526
+        ],
         "baseline": "G2",
-        "paired_n": null,
-        "delta_pp": null,
-        "mcnemar_p": null,
+        "paired_n": 100,
+        "delta_pp": -8.0,
+        "mcnemar_p": 0.16863754391670227,
         "hit_all": {
-          "k": 31,
-          "n": 57,
+          "k": 43,
+          "n": 85,
           "ci95": [
-            0.41590685979119335,
-            0.6662739441690716
+            0.4016643580854897,
+            0.609591647987286
           ],
-          "rate": 0.543859649122807
+          "rate": 0.5058823529411764
         },
         "hit_any": {
-          "k": 48,
-          "n": 57,
+          "k": 71,
+          "n": 85,
           "ci95": [
-            0.7263682305936197,
-            0.9146420402964472
+            0.7423169668021896,
+            0.8992753793460349
           ],
-          "rate": 0.8421052631578947
+          "rate": 0.8352941176470589
         },
         "failed_questions": 0,
         "search_errors": 0,
         "judge_errors": 0,
-        "cost_per_new_question_usd": "0.009305204848484848484848484848",
+        "cost_per_new_question_usd": "0.0097698944",
         "usage_corrected": {
-          "calls": 457,
-          "errors_or_interrupted": 10,
-          "missing_usage_calls": 10,
+          "calls": 2205,
+          "errors_or_interrupted": 24,
+          "missing_usage_calls": 24,
           "missing_usage_success_calls": 0,
-          "input_tokens": 3127598,
-          "output_tokens": 56801,
-          "cached_tokens_reported": 2274304,
+          "input_tokens": 11877222,
+          "output_tokens": 311804,
+          "cached_tokens_reported": 7956224,
           "cache_not_reported_calls": 0,
-          "priced_calls": 447,
+          "priced_calls": 2181,
           "unpriced_calls": 0,
-          "estimated_usd": "0.61414352",
-          "estimated_usd_before_context_cache_adjustment": "1.3419208",
+          "estimated_usd": "2.93096832",
+          "estimated_usd_before_context_cache_adjustment": "5.4769600",
           "notes": {
-            "토큰 모름": 10,
-            "캐시 유형 미확인: 확인된 높은 단가 또는 정가": 7
+            "토큰 모름": 24
           }
         }
       }
@@ -11151,6 +12240,50 @@
         }
       }
     }
+  },
+  "kiwi_sparse_index_checks": {
+    "R0-X": {
+      "state": "success",
+      "synced": 976,
+      "target": 976,
+      "source": "/home/orca/work/qwen-exp/ws/KX-SB/.autorag/refresh-progress.json",
+      "verify_all_passed": true,
+      "verify_source": "/home/orca/work/qwen-exp/results/ALL300/R0-X/minsync-verify.json",
+      "sparse_dev_check_n": 5,
+      "sparse_modes": [
+        "sparse"
+      ],
+      "channel_source": "/home/orca/work/qwen-exp/results/ALL300/R0-X/sparse-channel-dev-check.json"
+    },
+    "R0-K": {
+      "state": "success",
+      "synced": 976,
+      "target": 976,
+      "source": "/home/orca/work/qwen-exp/ws/KK-SB/.autorag/refresh-progress.json",
+      "verify_all_passed": true,
+      "verify_source": "/home/orca/work/qwen-exp/results/ALL300/R0-K/minsync-verify.json",
+      "sparse_dev_check_n": 5,
+      "sparse_modes": [
+        "sparse"
+      ],
+      "channel_source": "/home/orca/work/qwen-exp/results/ALL300/R0-K/sparse-channel-dev-check.json"
+    }
+  },
+  "demo_protection": {
+    "start_kst": "2026-12-10T16:35:00+09:00",
+    "pre_drain_kst": "2026-12-10T16:32:00+09:00",
+    "end_kst": "2026-12-10T17:10:00+09:00",
+    "global_slot_cap": 8,
+    "observed_peak_leased_slots": 8,
+    "slot_event_n": 656,
+    "other_shared_log_event_n": 2162,
+    "benchmark_parent_pids": [
+      1640125,
+      1676104,
+      1742929,
+      1745653
+    ],
+    "source": "/home/orca/work/qwen-exp/results/ALL300/demo-slot-events.jsonl"
   },
   "r3_pipeline_cost_list_price": {
     "dev": {

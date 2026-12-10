@@ -32,7 +32,9 @@ post_trace={}
 for r in new:
     if trace_stop and dt.datetime.fromisoformat(r['time'])>=trace_stop:
         post_trace[r['caller']]=post_trace.get(r['caller'],0)+1
-out={'as_of_kst':dt.datetime.now(KST).isoformat(timespec='seconds'),'freeze':freeze.isoformat(),'official_corrected_total':all_total.json(),'expansion_total_all_callers':total.json(),'by_arm':{},'warnings':warnings,'dedup':dups}
+out={'as_of_kst':dt.datetime.now(KST).isoformat(timespec='seconds'),'freeze':freeze.isoformat(),'official_corrected_total':all_total.json(),'expansion_total_all_callers':total.json(),
+     'official_by_caller':{k:v.json() for k,v in full_bycaller.items()},
+     'expansion_by_caller':{k:v.json() for k,v in bycaller.items()},'by_arm':{},'warnings':warnings,'dedup':dups}
 for a in arms:
     path=OUT/a; old=ids(ROOT/a/'s30.jsonl')
     if a=='R2-reference':
@@ -65,6 +67,7 @@ for a in ('R0-X','R0-K'):
         x['forecast_remaining_usd']=str(decimal.Decimal(out['by_arm']['R0']['cost_per_new_question_usd'])*x['remaining_n'])
         x['forecast_basis']='R0 measured new-question cost proxy, not this arm'
 out['forecast_sum_known_usd']=str(sum(decimal.Decimal(x['forecast_remaining_usd']) for x in out['by_arm'].values() if x['forecast_remaining_usd'] is not None))
+out['experiment_expansion_total_usd']=str(sum(decimal.Decimal(x['actual_expansion_cost_usd']) for x in out['by_arm'].values()))
 (OUT/'cost-projection.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
 print('Snapshot',out['as_of_kst'],'corrected total',out['official_corrected_total']['estimated_usd'])
 print('| arm | dev/test | new n | actual $ since freeze | $/new q | remaining n | projected $ |')
