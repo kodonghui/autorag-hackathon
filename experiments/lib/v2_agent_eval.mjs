@@ -37,7 +37,7 @@ const stopNewQuestion = () => budgetStopped() || Date.now() >= STOP_AT;
 const DEMO_START = Number(process.env.AGENT_DEMO_LIMIT_START_MS ?? Date.parse('2026-12-10T16:32:00+09:00'));
 const DEMO_END = Number(process.env.AGENT_DEMO_LIMIT_END_MS ?? Date.parse('2026-12-10T17:10:00+09:00'));
 const DEMO_TOTAL = Number(process.env.AGENT_DEMO_TOTAL ?? 8);
-const demoWindow = () => Date.now() >= DEMO_START && Date.now() < DEMO_END;
+const demoWindow = () => Date.now() >= DEMO_START && Date.now() < DEMO_END && !(process.env.AGENT_DEMO_RELEASE_FILE && existsSync(process.env.AGENT_DEMO_RELEASE_FILE));
 const demoDir = join(EXP,'agent-demo-slots');
 const demoLog = join(V2,'agent-demo-slot-events.jsonl');
 async function acquireDemoSlot() {
@@ -453,6 +453,7 @@ async function main() {
       throw new Error('Invalid concurrency/retry environment');
     const concurrencyLog = join(resultDir, basename(out) + '.concurrency.jsonl');
     let concurrency = INITIAL;
+    let overloadedWaves = 0;
     const adaptive = MAX_CONCURRENCY > INITIAL;
     while (!stop && queue.length) {
       if (stopNewQuestion()) { stop = true; break; }
@@ -482,8 +483,14 @@ async function main() {
         console.log(arm + ' n=' + wanted.length + ' ' + finished + '/' + wanted.length + ' ' + id + ' ms=' + row.ms + ' error=' + Boolean(row.err));
         if (row.err === 'TOKEN_BUDGET_LIMIT') stop = true;
       }));
-      if (adaptive && overloaded) concurrency = Math.max(1, Math.floor(before / 2));
-      else if (adaptive && !failures && !inDemo) concurrency = Math.min(MAX_CONCURRENCY, concurrency * 2);
+      if (adaptive && overloaded) {
+        concurrency = Math.max(1, Math.floor(before / 2));
+        overloadedWaves++;
+        await wait(Math.min(30000,1000 * (2 ** overloadedWaves)));
+      } else if (adaptive && !failures && !inDemo) {
+        overloadedWaves = 0;
+        concurrency = Math.min(MAX_CONCURRENCY, concurrency * 2);
+      }
       appendFileSync(concurrencyLog, safeJson({time:new Date().toISOString(), attempted:ids.length, concurrency:before, next:concurrency, failures, overloaded, demo_limit:inDemo})+'\n');
     }
     const rows = readRows(out);

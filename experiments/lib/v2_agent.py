@@ -10,6 +10,7 @@ ROOT=Path('/home/orca/work/qwen-exp/results/V2')
 READY=ROOT/'_ready'
 LIB=Path(__file__).resolve().parent
 OWN_STOP=ROOT/'AGENT-STOP'
+LEASE_RELEASE=READY/'agent-lease-release.done'
 NODE='/home/orca/.local/opt/node-v24.22.3-linux-x64/bin/node'
 CALLERS={'exp:v2-agent','exp:V2-AGENT-judge'}
 CELLS={7:('bm25',None),8:('kure',None),9:('embedding',None),
@@ -62,6 +63,7 @@ def config(cell):
     meta=json.loads(signal.read_text())
     assert meta['chunks_sha256']==sha256_file(ROOT/'chunks.jsonl')
     assert meta['verify']['all_passed'] and meta['max_utf8_bytes']<meta['agent_max_chunk_size']
+    assert meta['lance_count']['rows']==meta['lance_count']['unique_doc_ids']==meta['lance_count']['unique_paths']==1428
     if kg:
         signal2=READY/f'kg-{kg}.done'
         if not signal2.exists(): return None
@@ -109,14 +111,14 @@ def invoke_agent(cell,split,ws,configpath,qs):
     if len(get(raw))==len(qs): return
     qpath=DATASET/f'golden-{split}.jsonl'; field='question'
     if cell==13:
-        from g2k_bm25 import KiwiTokenizer
-        tok=KiwiTokenizer()
+        from kiwipiepy import Kiwi
+        tok=Kiwi(model_type='cong',num_workers=2)
         qpath=d/f'{split}.kiwi.jsonl'
         from g_rag_common import write_jsonl
-        write_jsonl(qpath,[{**q,'question_k':' '.join(tok(q['question']))} for q in qs])
+        write_jsonl(qpath,[{**q,'question_k':' '.join(x.form for x in tok.tokenize(q['question']) if x.form.strip())} for q in qs])
         field='question_k'
-    env={**os.environ,'AGENT_TOKEN_CAP':'0','AGENT_CONCURRENCY':'2','AGENT_MAX_CONCURRENCY':'8',
-         'AGENT_RETRIES':'0','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
+    env={**os.environ,'AGENT_TOKEN_CAP':'0','AGENT_CONCURRENCY':'2','AGENT_MAX_CONCURRENCY':'32',
+         'AGENT_DEMO_RELEASE_FILE':str(LEASE_RELEASE),'AGENT_RETRIES':'1','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
          'AGENT_BUDGET_STOP_FILE':str(OWN_STOP),'PYTHONDONTWRITEBYTECODE':'1'}
     guard()
     started=time.monotonic()
@@ -182,7 +184,7 @@ def fill(cell,split,qs,chunks,phase):
         if z.get('judge_err'): raise RuntimeError('JUDGE error: '+str(z['judge_err']))
         return {**z,'id':q['id'],'split':split,'type':q['type']}
     # At most two concurrent questions during recording; lease is acquired inside each API.
-    workers=2 if kst(now())<'2026-12-10T17:10:00+09:00' else 8
+    workers=2 if (not LEASE_RELEASE.exists() and kst(now())<'2026-12-10T17:10:00+09:00') else 8
     pending=[q for q in qs if q['id'] not in have]
     j.OUT=d/'judge-cache';j.OUT.mkdir(exist_ok=True)
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
@@ -221,16 +223,22 @@ def summary(cell):
         if call.get('cell')==cell: costs+=add(call['model'],call.get('usage') or {})
     for z in x:
         if not z.get('judge_cache_hit'): costs+=add(JUDGE_MODEL,z.get('judge_usage') or {})
+    proxy_cost=None
+    if (d/'cost-before.json').exists() and (d/'cost-after.json').exists():
+        proxy_cost=json.loads((d/'cost-after.json').read_text())['usd']-json.loads((d/'cost-before.json').read_text())['usd']
     elapsed=sum(json.loads(p.read_text())['seconds'] for p in d.glob('*.agent.elapsed.json'))
     wall=json.loads((d/'wall-elapsed.json').read_text())['seconds'] if (d/'wall-elapsed.json').exists() else None
     s=dict(cell=cell,components=f['components'],retrieved=len(r),generated=len(g),judged=len(x),
-           complete=len(r)==len(g)==len(x)==300,metrics=metrics,estimated_usd_list=costs,agent_elapsed_seconds=elapsed,
+           complete=len(r)==len(g)==len(x)==300,metrics=metrics,estimated_usd_list=costs,estimated_usd_proxy=proxy_cost,agent_elapsed_seconds=elapsed,
            errors=sum(bool(z.get('err')) for z in r),wall_elapsed_seconds=wall,freeze=f,updated_kst=kst(now()))
     atomic_json(d/'summary.json',s)
     return s
 def run_cell(cell,ws,configpath):
+    if cell in BASE_CELL and any(len(get(ROOT/str(BASE_CELL[cell])/f'{s}.agent.raw.jsonl'))!=len(qrows(s)) for s in ('dev','test')): return False
     chunks={z['id']:z for z in read_jsonl(ROOT/'chunks.jsonl')}
     started=time.monotonic()
+    d=ROOT/str(cell)
+    if not (d/'cost-before.json').exists(): atomic_json(d/'cost-before.json',{'usd':guard(),'at_kst':kst(now())})
     for split in ('dev','test'):
         qs=qrows(split)
         if cell in BASE_CELL:
@@ -239,6 +247,7 @@ def run_cell(cell,ws,configpath):
         convert(cell,split,qs,chunks)
         if cell in BASE_CELL: fill(cell,split,qs,chunks,'generated')
         fill(cell,split,qs,chunks,'judged')
+        atomic_json(d/'cost-after.json',{'usd':guard(),'at_kst':kst(now())})
         summary(cell)
     atomic_json(ROOT/str(cell)/'wall-elapsed.json',{'seconds':time.monotonic()-started})
     return True
@@ -256,12 +265,12 @@ def report():
             text.append(f'| {c} | {desc} | 무효(재분할) | — | — | — | — | — | — |')
         elif s:
             m=s['metrics']['all']
-            text.append(f"| {c} | {desc} | {s['judged']}/300 | {fmt(m['hit_all'])} | {fmt(m['hit_any'])} | {fmt(m['value'])} | {fmt(m['value_and_reason'])} | {s['estimated_usd_list']:.4f} | {s['agent_elapsed_seconds']:.1f} |")
+            text.append(f"| {c} | {desc} | {s['judged']}/300 | {fmt(m['hit_all'])} | {fmt(m['hit_any'])} | {fmt(m['value'])} | {fmt(m['value_and_reason'])} | {(s['estimated_usd_proxy'] if s.get('estimated_usd_proxy') is not None else s['estimated_usd_list']):.4f} | {s['agent_elapsed_seconds']:.1f} |")
         else: text.append(f'| {c} | {desc} | 0/300 | — | — | — | — | — | — |')
     text+=['',COMBINATION,KIWI,
       '공통 청크: 1,000자, 겹침 150자. PREP 검증에서 최대 UTF-8 1,704바이트 < Agent 상한 4,096. 1428 청크/976문서. 16:54 코디네이터 승인: Agent 입력 줄바꿈만 공백으로 정규화해 1,428 doc_id로 유지; 경계와 원문 ID는 동일.',
       'Wilson 95%와 #1 대응 McNemar는 각 summary.json의 dev/test/all에 기록. #1 준비 후 다시 계산.',
-      '결정: 12/10 16:44 코디네이터 전달, Agent 고유의 결합 방식이 시험 대상; 16:46 동희님 “그냥 계속해.”']
+      '결정: 12/10 16:44 코디네이터 전달, Agent 고유의 결합 방식이 시험 대상; 16:46 동희님 “그냥 계속해.”; 16:57 동희님 “그렇게 하자” — 공통 색인 공유, 검색 결과 재사용, lease 해제 후 429 전까지 호출 수 증가.']
     for d in (ROOT/'7',ROOT/'7'/'invalid-rechunked'):
         marker=d/'INVALID-rechunked-index.json'
         if marker.exists():
