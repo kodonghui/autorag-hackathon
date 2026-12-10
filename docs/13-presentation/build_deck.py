@@ -7,7 +7,8 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "source" / "mentoring-deck-2026-12-09.html"
-OUT = ROOT / "deck" / "index.html"
+import os
+OUT = Path(os.environ["DECK_OUT"]) if os.environ.get("DECK_OUT") else ROOT / "deck" / "index.html"  # 시험 빌드는 DECK_OUT으로 다른 곳에(커밋하지 않음)
 
 s = SRC.read_text(encoding="utf-8")
 
@@ -120,6 +121,7 @@ CSS = r"""
 @media (prefers-reduced-motion:reduce){#sc6 svg.flow6{transition:opacity 900ms cubic-bezier(.23,1,.32,1)}#sc6.zoom6 svg.flow6{transform:none}}
 .bars12{position:absolute;left:110px;top:286px;width:1700px} /* [화면 맞춤] 실험 칸 전부, 한 칸 한 줄 */
 .bars12 .gh{font:800 24px/28px Pretendard;color:#1d1b17;padding-top:6px;border-bottom:2px solid #b9b09d}
+.bars12.many{top:276px} .bars12.many .row{min-height:26px} .bars12.many .nm{line-height:1.05;padding:0} .bars12.many .gh{line-height:26px;padding-top:2px} /* [화면 맞춤] 2차 실험처럼 칸이 많을 때 */
 .bars12 .row{display:grid;grid-template-columns:960px 470px 230px;column-gap:20px;align-items:center;min-height:32px;border-bottom:1px solid #ddd5c4}
 .bars12 .nm{font:700 24px/1.2 Pretendard;color:#3a362f;word-break:keep-all;padding:1px 0}
 .bars12 .nm .cd{display:inline-block;min-width:86px;font:800 24px Pretendard;color:#6b6457}
@@ -311,7 +313,7 @@ LEG2 = '<div class="leg12"><span><i style="border-color:#1d1b17;border-style:das
 import json
 import math
 import sys
-EXP = json.loads((ROOT / "exp-results.json").read_text(encoding="utf-8"))
+EXP = json.loads(Path(os.environ.get("DECK_EXP") or ROOT / "exp-results.json").read_text(encoding="utf-8"))  # v1·v2 모두 이 파일 하나만 바꿈
 S1, S2, US, SEL = EXP["stage1"], EXP["stage2"], EXP["usage"], EXP["select"]
 SETN = SEL.get("question_set_n")
 
@@ -423,16 +425,20 @@ SHOW_S2 = False
 if SHOW_S2:
     bars += row_html(None, s2lab, s2acc, s2ci, s2n, S2.get("target_n"), "s2", k * 70 + 900)
 big12 = f'<b>{NDONE}</b>가지 검색 구성 × <b>{SETN}</b>문항' if NDONE and SETN else ""
+NSHOW = sum(1 for a in S1["arms"] if a.get("status") == "완료")
 cmp12 = ""
 if BEST12 is not None and BEST12 is not BASE12 and diff(BEST12.get("paired")):
     cmp12 = f'{esc(BASE12["code"]) if BASE12 else "기준"} 대비 최고 {esc(BEST12["code"])}: ' + dtext(diff(BEST12["paired"]), "").strip()
-if BEST12 is not None and BEST12.get("partial_incl") is not None:
+if BEST12 is not None and EXP.get("extra_fmt") == "v2":  # 2차 실험: 값 맞힘 · 이유까지 · 근거 문서 다/하나라도
+    ex = [("값 맞힘", BEST12.get("_acc")), ("이유까지 맞힘", BEST12.get("reason")), ("근거 문서 다 찾음", BEST12.get("hit_all")), ("하나라도", BEST12.get("hit_any"))]
+    cmp12 += f'<br>{esc(BEST12["code"])}: ' + " · ".join(f"{k} {v:.1f}%" for k, v in ex if v is not None)
+elif BEST12 is not None and BEST12.get("partial_incl") is not None:
     cmp12 += (f'<br>{esc(BEST12["code"])}: 정답 {BEST12["_acc"]:.1f}% · 부분 정답 포함 {BEST12["partial_incl"]:.1f}%'
               + (f' · 근거 문서 찾음 {BEST12["hit_any"]:.1f}%' if BEST12.get("hit_any") is not None else ""))
 lead12 = f"{EXP['dataset']} · 같은 질문 · 답변 {S1['answer_model']} · 채점 {S1['judge_model']}"
 UNDONE = [a["code"] for a in S1["arms"] if a.get("status") != "완료"]
 undone12 = f"미완 {len(UNDONE)}칸({' · '.join(map(esc, UNDONE))})" if UNDONE else None  # [화면 맞춤] 못 끝낸 칸은 줄에서 빼고 근거 줄에
-MDEF = f"정답률: 채점 모델 {S1['judge_model']}이 완전히 맞다고 판정한 비율"  # [화면 맞춤] 정합성 검토 16:24 ④
+MDEF = EXP.get("metric_def") or f"정답률: 채점 모델 {S1['judge_model']}이 완전히 맞다고 판정한 비율"  # [화면 맞춤] 정합성 검토 16:24 ④
 foot1 = " · ".join(x for x in [lead12, MDEF if EXP.get("metric") else None, undone12, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
 use = [f"호출 {US['calls']:,}회" if US.get("calls") is not None else None,
        f"토큰 {US['tokens']:,}" if US.get("tokens") is not None else None,
@@ -478,7 +484,7 @@ PARTS = [("BM25", "BM25", "ix"), ("희소 KURE", "희소 KURE", "ix"), ("밀집 
          ("리랭커 qwen3-rerank", "qwen3-rerank", "ag"), ("지식 그래프 RRF · Agent 밖", "지식 그래프|RRF", "ag")]
 # [화면 맞춤] 정합성 검토 16:24 ③: 빨강은 제품 검색 구성(R0 = BM25 + 희소 KURE). 실험 최고 칸(R3)과 구분
 PROD = next((a for a in S1["arms"] if a["code"] == "R0"), None)
-BESTC = (PROD or {}).get("components") or ""
+BESTC = (PROD or {}).get("components") or "Agent: BM25 + 희소 KURE"  # 제품 검색 구성은 실험 판과 상관없이 같음
 SRC_PROD = "빨강: 제품 검색(BM25 + 희소 KURE-Sparse-nano) · 칸 코드: 그 부품을 쓴 실험 칸<br>" if BESTC else ""
 
 
@@ -533,7 +539,7 @@ g_rag += node(1580, 610, 230, 170, "Qwen 답", "ai", "근거 · 승인본 버전
 SC12 = f"""
  <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
   <div class="lbl4"><b>다섯 번째 장</b> · 오늘 만든 것</div>
-  <div class="pn" id="p120"><h2>검색 실험</h2><div class="big12">{big12}<span>{cmp12}</span></div><div class="bars12">{bars}{basel}</div><div class="src12">{foot}</div></div>
+  <div class="pn" id="p120"><h2>검색 실험</h2><div class="big12">{big12}<span>{cmp12}</span></div><div class="bars12{' many' if NSHOW > 14 else ''}">{bars}{basel}</div><div class="src12">{foot}</div></div>
   <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{g_rag}</svg>{LEG}<div class="src12">{SRC_PROD}{SRC_STATS}</div></div>
   <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{ga}</svg>{LEG2}</div>
   <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{gb}</svg>{LEG2}</div>
