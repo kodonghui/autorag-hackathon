@@ -70,7 +70,7 @@ erDiagram
 | 규칙 | 어디서 지킴 | 근거 |
 | --- | --- | --- |
 | 승인본(versions)은 추가만 함. 고치거나 지우지 않음 | 서버 코드 + `UNIQUE(case_id, version)` | SPEC-09, REQ-012 |
-| `source_id`(review ID 또는 inquiry ID)가 같은 승인본은 두 번 만들지 않음. 두 번째 요청에는 처음 결과를 돌려줌 | `UNIQUE(case_id, source_id)` | REQ-021, REQ-025 |
+| `source_id`(review ID 또는 inquiry ID)가 같은 승인본은 두 번 만들지 않음. API-12는 동일 승인된 reviewId/건의 cause=approval Version을 먼저 조회해 200으로 기존 Version 반환. 매칭되지 않는 다른/오래된 reviewId는 409. 문의 답변 완료 재전송도 기존 Version 반환 | `UNIQUE(case_id, source_id)` + 승인 트랜잭션에서 기존 버전 조회 후 최신 pending 검증 | REQ-021, REQ-025, SPEC-08 |
 | 지식 표 작업본은 `version = 0`, 승인본은 승인 때 작업본 행을 `version = N`으로 복사함. 승인본 행은 고치지 않음 | 서버 코드 | SPEC-09 |
 | 베타봇은 최신 ready 승인본의 `index_id`(scope=`approved`)만 검색. 작업본 색인(scope=`work`)은 알파봇만 씀 | 서버 코드 + `CHECK(scope …)` | REQ-028, [DEC-017](../decisions.md) |
 | 승인본 버전 하나에 색인 하나. 색인을 새로 만드는 데 걸린 시간을 `build_ms`에 남김 | `UNIQUE(case_id, scope, version)` | [DEC-018](../decisions.md) |
@@ -342,8 +342,12 @@ API의 mock 예시는 아래 값으로 맞춤.
 | --- | --- |
 | cases | `case-1`, 'PJ-018 도래온 연구정보 업무 서버 18차 구축', `approved`, latest_version 2 |
 | knowledge_items | quantity, v0·v1: value '6', decided_date 2026-04-05, source file '변경협의_v1.docx', previous_value '5', reason '고객의 추가 업무 노드 요청으로 장비 한 식 증설', author_role `system` |
-| knowledge_items | extra_next_inspection, v2: value '2027-01-15 정기 점검, 담당 C', source_kind `C`, author_role `C` |
-| questions | next_inspection_date `open`(A에게 넘겨짐), po_number `resolved`(발주서 PJ-018-PO) |
+| knowledge_items | extra_next_inspection, v0·v1(및 v2 보존): value '2027-01-15 정기 점검, 담당 C', source_kind `A`, author_role `A` (A의 답변) |
+| knowledge_items | extra_maintenance_contract, v1: value '모름'(추가 정보, 미확인), source_kind `A`; v2: C가 확인한 계약 체결 여부, source_kind `C`, author_role `C`, previous_value '모름' |
+| questions | extra_next_inspection `open` → `answered`(A가 정기 점검 날짜·담당 답변), extra_maintenance_contract `open` → `unknown`(A 모름), po_number `resolved`(발주서 PJ-018-PO) |
+| answers | answer-2, v1: question '유지보수 계약 체결 여부', status `unknown`; v2 재질문: status `ok`, C 답변 근거 |
+| inquiries | inquiry-1, answer_id answer-2, question '유지보수 계약 체결 여부', recipient C, `open` → `answered`, version 2 |
+| versions | v1 cause=approval source_id=review-1, v2 cause=inquiry source_id=inquiry-1; API-12의 review-1 재전송은 v1 반환 |
 | rag_indexes | `case-1:work`(work, 0, ready), `case-1:v1`(approved, 1, ready, build_ms 미측정), `case-1:v2` |
 | packages | `case-1:v1` ready, `case-1:v2` failed → 다시 만들기 뒤 attempt 2 |
 
