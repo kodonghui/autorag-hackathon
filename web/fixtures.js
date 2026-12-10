@@ -55,6 +55,45 @@ export default {
           "B": "후임자",
           "C": "상급자"
         }
+      },
+      "pre_approval": {
+        "id": "case-1",
+        "title": "PJ-018",
+        "status": "collecting",
+        "collectionClosed": false,
+        "latestVersion": null,
+        "searchableVersion": null,
+        "members": {
+          "A": "전임자",
+          "B": "후임자",
+          "C": "상급자"
+        }
+      },
+      "first_index_building": {
+        "id": "case-1",
+        "title": "PJ-018",
+        "status": "approved",
+        "collectionClosed": true,
+        "latestVersion": 1,
+        "searchableVersion": null,
+        "members": {
+          "A": "전임자",
+          "B": "후임자",
+          "C": "상급자"
+        }
+      },
+      "stale_index": {
+        "id": "case-1",
+        "title": "PJ-018",
+        "status": "approved",
+        "collectionClosed": true,
+        "latestVersion": 2,
+        "searchableVersion": 1,
+        "members": {
+          "A": "전임자",
+          "B": "후임자",
+          "C": "상급자"
+        }
       }
     },
     "400": {
@@ -270,6 +309,109 @@ export default {
             "next_inspection_date"
           ]
         }
+      },
+      "unfilled": {
+        "status": "ok",
+        "files": [
+          {
+            "id": "file-1",
+            "name": "발주서.docx",
+            "type": "docx",
+            "stage": "extracted",
+            "status": "done"
+          }
+        ],
+        "knowledge": [
+          {
+            "key": "quantity",
+            "label": "장비 수량",
+            "value": "6",
+            "date": "2026-04-05",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "previousValue": "5",
+            "reason": "장비 한 식 증설",
+            "id": "k1",
+            "isLatest": true,
+            "confirmedByA": true
+          },
+          {
+            "key": "open_issues",
+            "label": "진행 중 이슈·다음 할 일",
+            "value": null,
+            "date": null,
+            "source": {
+              "kind": "file",
+              "file": "회의록.docx",
+              "locator": "1쪽"
+            },
+            "previousValue": null,
+            "reason": null,
+            "id": "k2",
+            "isLatest": false,
+            "confirmedByA": false
+          }
+        ],
+        "draft": {
+          "status": "draft",
+          "reviewId": null,
+          "items": [
+            {
+              "key": "po_number",
+              "label": "발주 번호",
+              "value": "PJ-018-PO",
+              "source": {
+                "kind": "file",
+                "file": "발주서.docx",
+                "locator": "1쪽"
+              },
+              "state": "filled"
+            },
+            {
+              "key": "open_issues",
+              "label": "진행 중 이슈·다음 할 일",
+              "value": null,
+              "source": null,
+              "state": "empty",
+              "fileValue": null,
+              "candidates": [
+                {
+                  "key": "open_issues",
+                  "label": "진행 중 이슈·다음 할 일",
+                  "value": null,
+                  "date": null,
+                  "source": {
+                    "kind": "file",
+                    "file": "회의록.docx",
+                    "locator": "1쪽"
+                  },
+                  "previousValue": null,
+                  "reason": null,
+                  "id": "k2",
+                  "isLatest": false,
+                  "confirmedByA": false
+                }
+              ]
+            }
+          ],
+          "markdown": "# PJ-018",
+          "questions": [
+            {
+              "id": "question-1",
+              "itemKey": "next_inspection_date",
+              "text": "다음 정기 점검 날짜와 담당은?",
+              "state": "open"
+            }
+          ],
+          "basedOnVersion": null,
+          "canSubmit": false,
+          "missingItems": [
+            "open_issues"
+          ]
+        }
       }
     },
     "400": {
@@ -352,6 +494,63 @@ export default {
         "canSubmit": false,
         "missingItems": [
           "next_inspection_date"
+        ]
+      },
+      "unfilled": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "open_issues",
+            "label": "진행 중 이슈·다음 할 일",
+            "value": null,
+            "source": null,
+            "state": "empty",
+            "fileValue": null,
+            "candidates": [
+              {
+                "key": "open_issues",
+                "label": "진행 중 이슈·다음 할 일",
+                "value": null,
+                "date": null,
+                "source": {
+                  "kind": "file",
+                  "file": "회의록.docx",
+                  "locator": "1쪽"
+                },
+                "previousValue": null,
+                "reason": null,
+                "id": "k2",
+                "isLatest": false,
+                "confirmedByA": false
+              }
+            ]
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "next_inspection_date",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
         ]
       }
     },
@@ -436,6 +635,63 @@ export default {
         "missingItems": [
           "next_inspection_date"
         ]
+      },
+      "unfilled": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "open_issues",
+            "label": "진행 중 이슈·다음 할 일",
+            "value": null,
+            "source": null,
+            "state": "empty",
+            "fileValue": null,
+            "candidates": [
+              {
+                "key": "open_issues",
+                "label": "진행 중 이슈·다음 할 일",
+                "value": null,
+                "date": null,
+                "source": {
+                  "kind": "file",
+                  "file": "회의록.docx",
+                  "locator": "1쪽"
+                },
+                "previousValue": null,
+                "reason": null,
+                "id": "k2",
+                "isLatest": false,
+                "confirmedByA": false
+              }
+            ]
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "next_inspection_date",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
+        ]
       }
     },
     "400": {
@@ -502,6 +758,63 @@ export default {
         "canSubmit": false,
         "missingItems": [
           "next_inspection_date"
+        ]
+      },
+      "unfilled": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "open_issues",
+            "label": "진행 중 이슈·다음 할 일",
+            "value": null,
+            "source": null,
+            "state": "empty",
+            "fileValue": null,
+            "candidates": [
+              {
+                "key": "open_issues",
+                "label": "진행 중 이슈·다음 할 일",
+                "value": null,
+                "date": null,
+                "source": {
+                  "kind": "file",
+                  "file": "회의록.docx",
+                  "locator": "1쪽"
+                },
+                "previousValue": null,
+                "reason": null,
+                "id": "k2",
+                "isLatest": false,
+                "confirmedByA": false
+              }
+            ]
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "next_inspection_date",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
         ]
       }
     },
@@ -583,6 +896,63 @@ export default {
         "canSubmit": false,
         "missingItems": [
           "next_inspection_date"
+        ]
+      },
+      "unfilled": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "open_issues",
+            "label": "진행 중 이슈·다음 할 일",
+            "value": null,
+            "source": null,
+            "state": "empty",
+            "fileValue": null,
+            "candidates": [
+              {
+                "key": "open_issues",
+                "label": "진행 중 이슈·다음 할 일",
+                "value": null,
+                "date": null,
+                "source": {
+                  "kind": "file",
+                  "file": "회의록.docx",
+                  "locator": "1쪽"
+                },
+                "previousValue": null,
+                "reason": null,
+                "id": "k2",
+                "isLatest": false,
+                "confirmedByA": false
+              }
+            ]
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "next_inspection_date",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
         ]
       }
     },
@@ -819,6 +1189,64 @@ export default {
           "next_inspection_date"
         ],
         "rejectReason": "추가 확인 필요"
+      },
+      "unfilled": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "open_issues",
+            "label": "진행 중 이슈·다음 할 일",
+            "value": null,
+            "source": null,
+            "state": "empty",
+            "fileValue": null,
+            "candidates": [
+              {
+                "key": "open_issues",
+                "label": "진행 중 이슈·다음 할 일",
+                "value": null,
+                "date": null,
+                "source": {
+                  "kind": "file",
+                  "file": "회의록.docx",
+                  "locator": "1쪽"
+                },
+                "previousValue": null,
+                "reason": null,
+                "id": "k2",
+                "isLatest": false,
+                "confirmedByA": false
+              }
+            ]
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "next_inspection_date",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
+        ],
+        "rejectReason": "추가 확인 필요"
       }
     },
     "400": {
@@ -885,6 +1313,28 @@ export default {
         "indexStatus": "ready",
         "packageStatus": "ready",
         "packageUrl": "/api/cases/case-1/package?version=1"
+      },
+      "package_building": {
+        "version": 1,
+        "approvedAt": "2026-12-10T15:00:00+09:00",
+        "cause": "approval",
+        "markdown": "# PJ-018",
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          }
+        ],
+        "indexStatus": "ready",
+        "packageStatus": "building",
+        "packageUrl": null
       }
     },
     "400": {
@@ -950,6 +1400,30 @@ export default {
           "indexStatus": "ready",
           "packageStatus": "ready",
           "packageUrl": "/api/cases/case-1/package?version=1"
+        }
+      ],
+      "package_building": [
+        {
+          "version": 1,
+          "approvedAt": "2026-12-10T15:00:00+09:00",
+          "cause": "approval",
+          "markdown": "# PJ-018",
+          "items": [
+            {
+              "key": "po_number",
+              "label": "발주 번호",
+              "value": "PJ-018-PO",
+              "source": {
+                "kind": "file",
+                "file": "발주서.docx",
+                "locator": "1쪽"
+              },
+              "state": "filled"
+            }
+          ],
+          "indexStatus": "ready",
+          "packageStatus": "building",
+          "packageUrl": null
         }
       ]
     },
@@ -1699,6 +2173,28 @@ export default {
         "indexStatus": "building",
         "packageStatus": "ready",
         "packageUrl": "/api/cases/case-1/package?version=1"
+      },
+      "package_building": {
+        "version": 1,
+        "approvedAt": "2026-12-10T15:00:00+09:00",
+        "cause": "approval",
+        "markdown": "# PJ-018",
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          }
+        ],
+        "indexStatus": "building",
+        "packageStatus": "building",
+        "packageUrl": null
       }
     },
     "400": {
@@ -1768,6 +2264,24 @@ export default {
           "id": "k1",
           "isLatest": true,
           "confirmedByA": true
+        }
+      ],
+      "missing_value": [
+        {
+          "key": "open_issues",
+          "label": "진행 중 이슈·다음 할 일",
+          "value": null,
+          "date": null,
+          "source": {
+            "kind": "file",
+            "file": "회의록.docx",
+            "locator": "1쪽"
+          },
+          "previousValue": null,
+          "reason": null,
+          "id": "k2",
+          "isLatest": false,
+          "confirmedByA": false
         }
       ]
     },
