@@ -21,7 +21,7 @@
 | 알파봇(시스템) | 지식 표로 인수인계서 초안 작성, 빈칸마다 근거를 먼저 찾고 못 찾은 것만 보완 질문 |
 | 베타봇(시스템) | 승인본에서 근거를 찾아 답함. 근거가 없으면 '모름'과 문의 여부 질문 |
 | Qwen(외부 시스템) | 값·날짜·출처 추출, 초안·보완 질문, 답 문장, 문의 초안 |
-| AutoRAG Agent(외부 시스템) | 베타봇 질문의 근거 검색(베타봇 그래프 안, [DEC-009](../decisions.md)). 알파봇 근거 찾기에도 쓸지는 Step 2 질문 |
+| AutoRAG Agent(외부 시스템) | 베타봇 질문의 근거 검색(베타봇 그래프 안, [DEC-009](../decisions.md)). 알파봇 근거 찾기에도 씀. 작업본 색인과 승인본 색인은 따로, 승인본 버전마다 새 색인([DEC-017·018](../decisions.md)) |
 | LangGraph.js(서버 안 라이브러리) | 알파봇·베타봇 그래프. 도구마다 노드 또는 도구 호출([DEC-009](../decisions.md), [DEC-015](../decisions.md)) |
 | LangSmith(외부 시스템) | 알파봇·베타봇 그래프와 Qwen 호출 추적, 가린 텍스트만([DEC-014](../decisions.md)) |
 
@@ -29,7 +29,7 @@
 
 ## 2. 이벤트 스토밍
 
-- 보드: [해커톤_나갈게 디벨롭 DDD](https://miro.com/app/board/uXjVEEA7Uew=/). 프레임: [Step 0 준비](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016330817)(통과 12/10 13:49, [DEC-002](../decisions.md)), [Step 1-a 이벤트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016564564)(통과 12/10 13:59), [Step 1-b 타임라인](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017001028)(체크포인트 1 통과 12/10 14:11, [DEC-010~013](../decisions.md)), [Step 2 외부 시스템](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017533044)(답 기다림). 이 문서는 그 전에 보드 없이 쓴 초안이고, 보드 스텝의 AI 초안 재료로 씀. 체크포인트 때 보드를 읽어 이 문서를 고침. 입력: [시작 대화 요약](../00-conversation/summary.md)과 그 근거 문서.
+- 보드: [해커톤_나갈게 디벨롭 DDD](https://miro.com/app/board/uXjVEEA7Uew=/). 프레임: [Step 0 준비](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016330817)(통과 12/10 13:49, [DEC-002](../decisions.md)), [Step 1-a 이벤트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016564564)(통과 12/10 13:59), [Step 1-b 타임라인](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017001028)(체크포인트 1 통과 12/10 14:11, [DEC-010~013](../decisions.md)), [Step 2 외부 시스템](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017533044)(통과 12/10 14:24, [DEC-016~020](../decisions.md)), [Step 3 커맨드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017908107)(답 기다림). 이 문서는 그 전에 보드 없이 쓴 초안이고, 보드 스텝의 AI 초안 재료로 씀. 체크포인트 때 보드를 읽어 이 문서를 고침. 입력: [시작 대화 요약](../00-conversation/summary.md)과 그 근거 문서.
 - 진행 방식: 초안 쓰고 고치기, 매 스텝마다 멈춤(보드). 사람이 고친 항목·댓글 수: 스텝 1-a까지 0개, 답은 대화로만 받음(13:49, 13:59).
 - 신뢰도 표기: [확실] 문서·동희님 말씀에 근거, [추론] 근거에서 이끈 것, [추측] 근거 없는 것(핫스팟으로도 둠).
 - 01·02 확정 반영(a8b075d 대비): 승인 이벤트를 확정 질문 4에 맞춤(승인본 확정과 B 공개는 한 트랜잭션, 패키지는 따로). 지식 표 규칙에 확정 질문 5·7 반영. 문의 답변 반영을 확정 질문 6 형식으로 나눔. 패키지 규칙을 확정 질문 3(Claude Code)에 맞춤. 풀린 핫스팟 H-01·H-02·H-03·H-06을 닫음.
@@ -243,6 +243,7 @@ flowchart LR
 | H-06 | 워크플로우 패키지를 넣을 AI 도구·폴더와 Windows 설치 파일 확장자 | CTX-005 | 닫힘 | 확정 질문 3: Claude Code, `.claude` 폴더로 복사, `agent.md` → `CLAUDE.md`, Windows는 .ps1, 훅 등은 범위 밖(동희님 "클라우드 코드로 하죠", [DEC-001](../decisions.md)) |
 | H-07 | AutoRAG Agent를 서비스 서버에서 qwen3.7-plus로 실제 호출한 기록이 아직 없음 | CTX-006 | 열림 | 11 개발의 첫 게이트에서 확인(독립 검토 H05) |
 | H-09 | LangSmith 키가 어느 서버 환경 변수에 있는지 | 공통 | 닫힘 | AI 키 파일(`/home/orca/.config/corthex/ai-keys.env`)에 `LANGSMITH_API_KEY` 이름으로 있음. 기본으로는 환경 변수에 내보내지 않고, 실험(kodonghui/retrieval-exp)은 `experiments/lib/load_langsmith_key.sh`로 그 변수 하나만 읽음. Docker에는 환경 변수 전달로 넘김(코디네이터 확인 12/10 14:22, 값은 보지 않음). Step 2 Q6 |
+| H-10 | 아직 값이 없는 것: 승인본 색인에 걸린 시간([DEC-018](../decisions.md)), '모름' 근거 점수 기준값과 그 근거([DEC-020](../decisions.md)), 임베딩 모델([DEC-019](../decisions.md)) | CTX-005, CTX-006 | 열림 | 기준값·임베딩은 검색 실험(retrieval-exp) dev 질문 결과로, 색인 시간은 11 개발에서 측정해 기록 |
 | H-08 | 원본 문서 간 충돌: 종료 기한, 회사 데이터 DB 단위, 지식 단위(건마다 vs 회사마다) | 공통 | 열림, 오늘 범위 밖 | 정식 구현 전 정함 |
 
 ## 7. 용어
