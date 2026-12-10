@@ -1,0 +1,18 @@
+FROM node:24-trixie-slim AS node-runtime
+FROM python:3.12-slim-trixie
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-runtime /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl ripgrep libstdc++6 libgomp1 libglib2.0-0 poppler-utils \
+ && rm -rf /var/lib/apt/lists/* \
+ && node --version && python --version && getconf GNU_LIBC_VERSION
+WORKDIR /app/server
+COPY server/package.json server/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY server/src ./src
+COPY server/scripts ./scripts
+ENV HOST=0.0.0.0 PORT=8080 HANDOFF_DATA_DIR=/data WEB_DIR=/app/web
+EXPOSE 8080
+CMD ["sh", "/app/server/scripts/container-start.sh"]
