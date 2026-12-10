@@ -1,0 +1,15 @@
+test_concurrent_appends (test_proxy.RelayTest.test_concurrent_appends) ... ok
+test_error_and_rejected_requests (test_proxy.RelayTest.test_error_and_rejected_requests) ... ok
+test_json_embedding_rerank_and_privacy (test_proxy.RelayTest.test_json_embedding_rerank_and_privacy) ... ok
+test_service_trace_id_logged_only (test_proxy.RelayTest.test_service_trace_id_logged_only) ... ok
+test_stream_capture_and_client_semantics (test_proxy.RelayTest.test_stream_capture_and_client_semantics) ... ok
+test_live_and_cache_id_dedup_and_local_hits (test_report.AuditTest.test_live_and_cache_id_dedup_and_local_hits) ... ok
+test_nested_all300_ledger_cache_relay_are_one_call (test_report.AuditTest.test_nested_all300_ledger_cache_relay_are_one_call) ... ok
+test_cache_and_unknown (test_report.PriceTest.test_cache_and_unknown) ... ok
+test_input_only (test_report.PriceTest.test_input_only) ... ok
+test_tier_and_thinking (test_report.PriceTest.test_tier_and_thinking) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.921s
+
+OK

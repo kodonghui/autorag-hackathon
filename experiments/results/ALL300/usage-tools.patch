@@ -1,0 +1,174 @@
+--- a/proxy.py
++++ b/proxy.py
+@@ -7,6 +7,7 @@
+ import http.client
+ import json
+ import os
++import re
+ import ssl
+ import sys
+ import time
+@@ -16,8 +17,10 @@
+ from usage_common import (HERE, as_time, append_record, caller_name, model_name, normalize_usage,
+                           obj, provider_digest)
+ 
+-# Fixed, organizer-provided Singapore workspace. Not a generic forward proxy.
+-UPSTREAM_HOST = "ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com"
++# Fixed default Model Studio workspace; replacement host is operator-configured.
++UPSTREAM_HOST = os.environ.get("QWEN_UPSTREAM_HOST", "ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com")
++if not re.fullmatch(r"[A-Za-z0-9.-]+\.aliyuncs\.com", UPSTREAM_HOST, re.I):
++    raise ValueError("QWEN_UPSTREAM_HOST must be an Alibaba Cloud hostname without URL path")
+ PORT = 18765
+ LOG = HERE / "usage.jsonl"
+ MAX_BODY = 128 * 1024 * 1024
+@@ -56,8 +59,9 @@
+ 
+ 
+ class Capture:
+-    def __init__(self, caller, model, payload):
++    def __init__(self, caller, model, payload, trace_id=None):
+         self.caller = caller
++        self.trace_id = trace_id
+         self.model = model
+         self.started = time.time()
+         self.streaming = payload.get("stream") is True
+@@ -100,6 +104,7 @@
+                         else "api_error" if self.provider_error else outcome),
+             "stream": self.streaming,
+             "provider_id_hash": self.request_id_hash,
++            **({"trace_id": self.trace_id} if self.trace_id is not None else {}),
+             **({"response_model": self.response_model} if self.response_model and self.response_model != self.model else {}),
+         }
+ 
+@@ -293,7 +298,7 @@
+                 model = model_name(payload.get("model"))
+                 if model == "미확인":
+                     return self.error_reply(400, "Expected a Qwen model")
+-                capture = Capture(label, model, payload)
++                capture = Capture(label, model, payload, self.headers.get("X-Request-Trace-Id"))
+                 if capture.streaming and upstream_path.endswith("/chat/completions"):
+                     options = obj(payload.get("stream_options"))
+                     if options.get("include_usage") is not True:
+--- a/audit.py
++++ b/audit.py
+@@ -229,6 +229,11 @@
+                     if tag in event_paths:
+                         continue
+                     event_paths.add(tag)
++                    # ALL300/<arm>/... is a container, not an arm. Match cache
++                    # keys by the logical arm to avoid counting the same response
++                    # twice when the relay/cache and nested ledger both exist.
++                    rel_parts = p.relative_to(arm_dir).parts
++                    event_arm = rel_parts[0] if arm_dir.name == "ALL300" and len(rel_parts) >= 2 else arm_dir.name
+                     for n, e in json_rows(p, warnings):
+                         when = e.get("at") or e.get("ended") or e.get("time") or e.get("started") or p.stat().st_mtime
+                         if not today(when):
+@@ -243,7 +248,7 @@
+                         outcome = ("http_error" if status and status >= 400 else
+                                    "upstream_error" if err else "success")
+                         entry = {
+-                            "row": make_row(when=when, caller="exp:" + arm_dir.name,
++                            "row": make_row(when=when, caller="exp:" + event_arm,
+                                             model=e.get("model"), usage=e.get("usage"), status=status,
+                                             outcome=outcome, source=group_source(p),
+                                             thinking=False if e.get("model") in ("qwen3.7-plus", "qwen3.8-max") else None),
+@@ -253,7 +258,7 @@
+                         events.append(entry)
+                         key = e.get("cache_key") or e.get("cache_id") or e.get("digest")
+                         if isinstance(key, str) and re.fullmatch(r"[0-9a-f]{64}", key):
+-                            by_key[(arm_dir.name, key)].append(i)
++                            by_key[(event_arm, key)].append(i)
+                             if entry["row"]["model"] == "text-embedding-v4":
+                                 by_key[("emb", key)].append(i)
+                         elif p.name == "embedding-calls.jsonl":
+--- a/README.md
++++ b/README.md
+@@ -64,3 +64,10 @@
+ - USD/100만 토큰. 실제 표시된 입력량을 기준으로 요청별 가격 구간을 적용합니다. 공식 qwen3.7-plus: 입력 256K 이하 $0.4, 출력 $1.6; 256K 초과~1M $1.2/$4.8. thinking 모드의 출력 단가는 이 모델에서 동일하며, 추론 토큰도 completion_tokens에 포함됩니다. 공식 표의 기간 한정 20% 할인·무료 할당량은 실제 적용 여부 미확인으로 이번 추정에서 제외합니다.
+ - 제공자가 반환한 context cache 토큰은 로컬 cache_hit와 다릅니다. qwen3.7-plus implicit cache 토큰은 입력 정가의 20%, explicit cache hit 10%, 신규 explicit cache 생성 125%입니다. 과거 응답에서 cache 유형이 불명확하면 확인 가능한 높은 단가(20%)를 적용합니다. qwen3.8-max·qwen3.8-flash·qwen4-max의 예외 캐시율은 실제 콘솔 단가가 미확인이라 정가 환산으로 표시합니다.
+ - 입력만 청구되는 text-embedding-v4, qwen3.7-text-embedding 및 qwen3-rerank의 출력 비용은 0이며, 반환된 usage.total_tokens만 있는 경우 이를 입력 토큰으로 처리합니다. 단가·출처는 `prices.json`과 `tally.md`에 표시합니다.
++
++## Model Studio 키 교체(소진 시)
++1. 사용자님이 직접 `/home/orca/.config/qwen-hackathon.env`의 `QWEN_API_KEY`를 교체하고 필요하면 `QWEN_UPSTREAM_HOST`(Model Studio HTTPS 호스트명) 및 직접 호출용 `QWEN_BASE_URL`을 설정합니다. 키를 출력하지 않습니다.
++2. 진행 중 실험은 공용 stop 파일로 신규 호출을 중단하고 이미 완료된 결과를 보존합니다.
++3. 사용자님이 교체 완료를 확인한 후 공용 로거 터미널을 재시작합니다(`set -a; . /home/orca/.config/qwen-hackathon.env; set +a; cd /home/orca/work/qwen-usage; python3 -B proxy.py`).
++4. `curl -fsS http://127.0.0.1:18765/healthz` 및 인증 헤더를 출력하지 않는 모델 목록 확인으로 연결을 검증하고, 교체 승인 후 공유 stop을 해제합니다.
++5. 기존 cache identity·완료 문항 파일을 보존한 채 실험 프로세스만 같은 설정으로 재시작하고 `python3 /home/orca/work/qwen-usage/report.py`로 호출자를 확인합니다.
+--- a/test_proxy.py
++++ b/test_proxy.py
+@@ -25,6 +25,7 @@
+         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+         assert self.headers["Authorization"] == "Bearer mock-only"
+         assert self.headers.get("X-Qwen-Caller") is None
++        assert self.headers.get("X-Request-Trace-Id") is None
+         model = body["model"]
+         if self.path == "/compatible-mode/v1/chat/completions":
+             u = {"prompt_tokens": 123, "completion_tokens": 31, "total_tokens": 154,
+@@ -84,12 +85,14 @@
+         self.provider.server_close()
+         self.tmp.cleanup()
+ 
+-    def post(self, path, obj, *, auth=True, caller=None):
++    def post(self, path, obj, *, auth=True, caller=None, trace_id=None):
+         headers = {"Content-Type": "application/json"}
+         if auth:
+             headers["Authorization"] = "Bearer mock-only"
+         if caller:
+             headers["X-Qwen-Caller"] = caller
++        if trace_id is not None:
++            headers["X-Request-Trace-Id"] = trace_id
+         req = urllib.request.Request(self.root + path, data=json.dumps(obj).encode(), headers=headers)
+         with urllib.request.urlopen(req, timeout=10) as f:
+             return f.read()
+@@ -113,6 +116,15 @@
+         for forbidden in (prompt, "mock-only", "Authorization", "mock answer", "chatcmpl-fake-json"):
+             self.assertNotIn(forbidden, text)
+         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
++
++    def test_service_trace_id_logged_only(self):
++        body={"model":"qwen3.7-plus","messages":[]}
++        self.post("/service/v1/chat/completions",body,trace_id="service-run-abc-123")
++        self.post("/service/v1/chat/completions",body)
++        first,second=self.rows()
++        self.assertEqual(first["trace_id"],"service-run-abc-123")
++        self.assertNotIn("trace_id",second)
++        self.assertNotIn("mock-only", self.path.read_text())
+ 
+     def test_stream_capture_and_client_semantics(self):
+         base = {"model": "qwen3.7-plus", "messages": [], "stream": True}
+--- a/test_report.py
++++ b/test_report.py
+@@ -76,6 +76,33 @@
+             self.assertEqual(dups["provider response ID"],1)
+             self.assertEqual(sum(hits.values()),1)
+ 
++    def test_nested_all300_ledger_cache_relay_are_one_call(self):
++        day = dt.date(2026,12,10)
++        when = dt.datetime(2026,12,10,15,21,tzinfo=KST)
++        epoch = int(when.timestamp())
++        def write(p, obj, jsonl=False):
++            p.parent.mkdir(parents=True, exist_ok=True)
++            p.write_text("".join(json.dumps(x)+"\n" for x in obj) if jsonl else json.dumps(obj))
++            os.utime(p,(epoch,epoch))
++        with tempfile.TemporaryDirectory(dir=HERE) as tmp:
++            root=Path(tmp); prep,exp,repo=root/"prep",root/"exp",root/"repo"
++            usage={"prompt_tokens":100,"completion_tokens":10,"total_tokens":110}
++            provider={"id":"mock-provider-all300","model":"qwen3.7-plus","usage":usage,"created":epoch}
++            key="a"*64
++            write(exp/"cache/R0"/(key+".json"),{"response":provider,"usage":usage})
++            event={"at":when.isoformat(),"model":"qwen3.7-plus","cache_key":key,
++                   "cache_hit":False,"api_called":True,"http":200,"usage":usage}
++            write(exp/"results/ALL300/R0/agent-calls.jsonl",[event],True)
++            write(root/"usage.jsonl",[{"time":when.isoformat(),"caller":"exp:R0","model":"qwen3.7-plus",
++                "input_tokens":100,"output_tokens":10,"outcome":"success","http_status":200,
++                "provider_id_hash":provider_digest(provider["id"])}],True)
++            with patch.multiple(audit,HERE=root,WORK=root,PREP=prep,EXP=exp,REPO=repo):
++                rows,_,_,dups=audit.collect(day)
++            total,_,caller,_,_=summarize(rows,PRICES)
++            self.assertEqual(total.calls,1)
++            self.assertEqual(caller["exp:R0"].calls,1)
++            self.assertNotIn("exp:ALL300",caller)
++            self.assertEqual(dups["provider response ID"],1)
+ 
+ 
+ if __name__ == "__main__":
