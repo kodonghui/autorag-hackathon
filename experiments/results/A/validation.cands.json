@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "questions": 100,
+  "with_evidence": 85,
+  "candidate_rows": 100,
+  "total_candidates": 5000,
+  "candidate_count_distribution": {
+    "50": 100
+  },
+  "unique_document_count_distribution_at_50": {
+    "40": 2,
+    "41": 1,
+    "42": 3,
+    "43": 4,
+    "44": 2,
+    "45": 9,
+    "46": 14,
+    "47": 15,
+    "48": 15,
+    "49": 14,
+    "50": 21
+  },
+  "unique_candidate_documents": 872,
+  "unique_non_project_candidate_documents": 24,
+  "non_project_candidate_chunks": 211,
+  "evidence_files_total": 169,
+  "evidence_files_found_at_50": 128,
+  "sha256": {
+    "/home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+    "/home/orca/work/qwen-exp/results/A/dev.cands50.jsonl": "ab6807bf46fc038f2fe15cbef31ee49ecbc8811bd0b29089ed3021710d9c5c22",
+    "/home/orca/work/qwen-exp/results/A/dev.top50.jsonl": "161a27e751c4c36aa76e487a1223bd489025bdcfc5652e9b8e56a408a829c95c"
+  }
+}

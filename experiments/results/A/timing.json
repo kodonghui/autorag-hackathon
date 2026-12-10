@@ -1,0 +1,25 @@
+{
+  "cands": {
+    "started_at_kst": "2026-12-10T14:04:50+09:00",
+    "finished_at_kst": "2026-12-10T14:07:23+09:00",
+    "wall_seconds": 153.19
+  },
+  "top5": {
+    "started_at_kst": "2026-12-10T14:07:56+09:00",
+    "finished_at_kst": "2026-12-10T14:10:20+09:00",
+    "wall_seconds": 144.35
+  },
+  "retrieval_wall_seconds": 297.54,
+  "retrieval_wall_minutes": 4.96,
+  "elapsed_first_start_to_last_finish_seconds": 330.0,
+  "elapsed_first_start_to_last_finish_minutes": 5.5,
+  "candidate_validation_written_at_kst": "2026-12-10T14:07:47+09:00",
+  "final_validation_written_at_kst": "2026-12-10T14:10:27+09:00",
+  "qwen_calls": 0,
+  "qwen_cached_hits": 0,
+  "qwen_prompt_tokens": 0,
+  "qwen_completion_tokens": 0,
+  "qwen_total_tokens": 0,
+  "qwen_cost_usd": 0,
+  "timing_source": "GNU /usr/bin/time %e (each node process); KST date -Iseconds"
+}
