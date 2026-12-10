@@ -1,8 +1,23 @@
 # AI 인수인계 서비스: 도메인 설계 (본선 디벨롭 버전)
 
-> 상태: 초안(체크포인트 전)
+> 상태: 확정(03 DDD 완료, 체크포인트 9 통과 2026-12-10 16:00, [DEC-028](../decisions.md)). 이후 변경은 corthex-define 변경 절차로만 함. LangSmith 추적 행은 예외로 남음(아래 진행 표).
 
-진행 방식: 한 번에 초안(1~9단계), 체크포인트는 9단계 뒤 한 번. 컨텍스트 ID는 서비스 기획서 V3 9절의 CTX-00x를 그대로 씀. 체크포인트 전이라 CTX·TERM ID는 모두 임시임. 이 저장소 순서로는 새 03 DDD임([단계 순서](../ORDER.md)). 새 01·02 확정(12/10 13:31, [DEC-001](../decisions.md))을 반영함.
+## 진행 표
+
+| 스텝 | 상태 | 근거 |
+| --- | --- | --- |
+| Step 0 준비 | 통과 12/10 13:49 | [DEC-002](../decisions.md) |
+| Step 1-a·1-b 이벤트·타임라인 (체크포인트 1) | 통과 12/10 14:11 | [DEC-010~013](../decisions.md) |
+| Step 2 외부 시스템 | 통과 12/10 14:24 | [DEC-016~020](../decisions.md) |
+| Step 3 커맨드 | 통과 12/10 14:38 | [DEC-021~025](../decisions.md) |
+| Step 4~7 핫스팟·액터·애그리거트·바운디드 컨텍스트 | 이어서 그림 | [DEC-026](../decisions.md) |
+| Step 7-b 컨텍스트 카드 (체크포인트 2) | 통과 12/10 15:11, Q2·Q3은 16:00 추천안대로 통과 | [DEC-027](../decisions.md), [DEC-028](../decisions.md) |
+| Step 8 정책·읽기 모델·컨텍스트 맵 | 완료 | [DEC-027](../decisions.md) |
+| Step 9 컨텍스트 표 (체크포인트 9) | 통과 12/10 16:00 | [DEC-028](../decisions.md) |
+| **03 DDD** | **완료** | [DEC-028](../decisions.md) |
+| 예외: LangSmith 추적 행(1절 외부 시스템 표, 5절 의존 표, 보드 CTX-006 카드) | 통과에서 뺌. 15:24 추적 변경(REQ-032·POL-DEV-06·SPEC-14)에 맞춰 corthex-define 변경 절차로 고칠 것 | [DEC-028](../decisions.md) |
+
+진행 방식: 한 번에 초안(1~9단계), 체크포인트는 9단계 뒤 한 번. 컨텍스트 ID는 서비스 기획서 V3 9절의 CTX-00x를 그대로 씀. CTX·TERM ID는 체크포인트 9 통과로 확정됨([DEC-028](../decisions.md)). 이 저장소 순서로는 새 03 DDD임([단계 순서](../ORDER.md)). 새 01·02 확정(12/10 13:31, [DEC-001](../decisions.md))을 반영함.
 
 ## 1. 서비스 개요
 
@@ -29,7 +44,7 @@
 
 ## 2. 이벤트 스토밍
 
-- 보드: [해커톤_나갈게 디벨롭 DDD](https://miro.com/app/board/uXjVEEA7Uew=/). 프레임: [Step 0 준비](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016330817)(통과 12/10 13:49, [DEC-002](../decisions.md)), [Step 1-a 이벤트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016564564)(통과 12/10 13:59), [Step 1-b 타임라인](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017001028)(체크포인트 1 통과 12/10 14:11, [DEC-010~013](../decisions.md)), [Step 2 외부 시스템](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017533044)(통과 12/10 14:24, [DEC-016~020](../decisions.md)), [Step 3 커맨드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017908107)(통과 12/10 14:38, [DEC-021~025](../decisions.md)), [Step 4 핫스팟](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018380845), [Step 5 액터](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018503842), [Step 6 애그리거트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018615694), [Step 7 바운디드 컨텍스트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018780412), [Step 7-b 컨텍스트 카드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018895233)(체크포인트 7-b 통과 12/10 15:11, [DEC-027](../decisions.md)), [Step 8 정책·읽기 모델·컨텍스트 맵](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019255085), [Step 9 컨텍스트 표](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019407728)(체크포인트 9, 코디네이터 검토 기다림). 이 문서는 그 전에 보드 없이 쓴 초안이고, 보드 스텝의 AI 초안 재료로 씀. 체크포인트 때 보드를 읽어 이 문서를 고침. 입력: [시작 대화 요약](../00-conversation/summary.md)과 그 근거 문서.
+- 보드: [해커톤_나갈게 디벨롭 DDD](https://miro.com/app/board/uXjVEEA7Uew=/). 프레임: [Step 0 준비](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016330817)(통과 12/10 13:49, [DEC-002](../decisions.md)), [Step 1-a 이벤트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016564564)(통과 12/10 13:59), [Step 1-b 타임라인](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017001028)(체크포인트 1 통과 12/10 14:11, [DEC-010~013](../decisions.md)), [Step 2 외부 시스템](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017533044)(통과 12/10 14:24, [DEC-016~020](../decisions.md)), [Step 3 커맨드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017908107)(통과 12/10 14:38, [DEC-021~025](../decisions.md)), [Step 4 핫스팟](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018380845), [Step 5 액터](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018503842), [Step 6 애그리거트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018615694), [Step 7 바운디드 컨텍스트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018780412), [Step 7-b 컨텍스트 카드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018895233)(체크포인트 7-b 통과 12/10 15:11, [DEC-027](../decisions.md)), [Step 8 정책·읽기 모델·컨텍스트 맵](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019255085), [Step 9 컨텍스트 표](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019407728)(체크포인트 9 통과 12/10 16:00, [DEC-028](../decisions.md)). 이 문서는 그 전에 보드 없이 쓴 초안이고, 보드 스텝의 AI 초안 재료로 씀. 체크포인트 때 보드를 읽어 이 문서를 고침. 입력: [시작 대화 요약](../00-conversation/summary.md)과 그 근거 문서.
 - 진행 방식: 초안 쓰고 고치기. 스텝 3까지는 매 스텝마다 멈춤(보드), 스텝 4부터는 멈추지 않고 이어서 그림([DEC-026](../decisions.md), 동희님 14:40 「아 어어 묻지 말고 그냥 쭉 해.」). 체크포인트 7-b·9 질문은 코디네이터가 검토함. 사람이 고친 항목·댓글 수: 스텝 1-a까지 0개, 답은 대화로만 받음(13:49, 13:59).
 - 신뢰도 표기: [확실] 문서·동희님 말씀에 근거, [추론] 근거에서 이끈 것, [추측] 근거 없는 것(핫스팟으로도 둠).
 - 01·02 확정 반영(a8b075d 대비): 승인 이벤트를 확정 질문 4에 맞춤(승인본 확정과 B 공개는 한 트랜잭션, 패키지는 따로). 지식 표 규칙에 확정 질문 5·7 반영. 문의 답변 반영을 확정 질문 6 형식으로 나눔. 패키지 규칙을 확정 질문 3(Claude Code)에 맞춤. 풀린 핫스팟 H-01·H-02·H-03·H-06을 닫음.
@@ -238,7 +253,7 @@ flowchart LR
 
 - 실선은 호출(동기), 점선은 이벤트(비동기). 동기 호출의 순환은 없음.
 - CTX-003 → CTX-005의 '승인됨'은 승인본 확정·B 공개까지 같은 트랜잭션에서 처리하고, 패키지 만들기만 트랜잭션 밖에서 따로 함(확정 질문 4).
-- CTX-003과 CTX-005 사이에 정책이 몰려 있던 것(H-11)은 경계를 그대로 두고, 둘 사이를 CTX-003 → CTX-005 한 방향으로만 둠([DEC-027](../decisions.md)). CTX-005는 CTX-003에 이벤트를 보내지 않음. 알파봇은 자료 처리 작업 순서로 시작하고 지식 표는 도구로 읽기만 함. 이 해석은 체크포인트 9 질문 Q3으로 코디네이터 검토를 기다림.
+- CTX-003과 CTX-005 사이에 정책이 몰려 있던 것(H-11)은 경계를 그대로 두고, 둘 사이를 CTX-003 → CTX-005 한 방향으로만 둠([DEC-027](../decisions.md)). CTX-005는 CTX-003에 이벤트를 보내지 않음. 알파봇은 자료 처리 작업 순서로 시작하고 지식 표는 도구로 읽기만 함. 이 해석은 체크포인트 9 Q3으로 통과함([DEC-028](../decisions.md)).
 
 ### 정책 (Step 8, When 이벤트 → 커맨드)
 
