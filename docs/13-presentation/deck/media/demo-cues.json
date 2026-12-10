@@ -5,44 +5,176 @@
   "width": 1920,
   "height": 1080,
   "audio": false,
-  "sourceRevision": "6a7d73b (actual recordings across integration revisions; see QA-real.md)",
+  "zoom": false,
+  "sourceRevision": "albatross db64e3d (서버 127.0.0.1:18130 새 볼륨, real_walk.py 2026-12-10 16:56~17:02 KST)",
   "cuts": [
     {
       "cut": 1,
-      "start": 0,
-      "seconds": 7,
-      "label": "자료 수집 · 개인정보 가리기 · 색인"
+      "start": 0.0,
+      "seconds": 7.0,
+      "label": "자료 올리기 · 지원 안 되는 형식 거절 · 19개 처리 완료",
+      "segments": [
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 1.0,
+          "seconds": 4.8,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 145.6,
+          "seconds": 2.2,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        }
+      ]
     },
     {
       "cut": 2,
-      "start": 7,
-      "seconds": 9,
-      "label": "알파봇 초안 · 변경 후보 · 실제 Qwen 호출"
+      "start": 7.0,
+      "seconds": 9.0,
+      "label": "알파봇 초안 · 변경 후보 5→6 · 보완 질문",
+      "segments": [
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 219.6,
+          "seconds": 2.35,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 223.1,
+          "seconds": 4.3,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 227.4,
+          "seconds": 2.35,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        }
+      ]
     },
     {
       "cut": 3,
-      "start": 16,
-      "seconds": 5,
-      "label": "A 제출 · C 승인 · v1"
+      "start": 16.0,
+      "seconds": 5.0,
+      "label": "A 제출 · C 승인 · B v1",
+      "segments": [
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 229.75,
+          "seconds": 0.75,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 230.6,
+          "seconds": 2.25,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 233.2,
+          "seconds": 2.0,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        }
+      ]
     },
     {
       "cut": 4,
-      "start": 21,
-      "seconds": 9,
-      "label": "B 수량 질문 · 실제 근거와 Agent trace"
+      "start": 21.0,
+      "seconds": 9.0,
+      "label": "B 장비 수량 질문 · 답 6과 근거 · Agent·Qwen 호출 기록",
+      "segments": [
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 245.0,
+          "seconds": 2.0,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 267.9,
+          "seconds": 7.0,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        }
+      ]
     },
     {
       "cut": 5,
-      "start": 30,
-      "seconds": 12,
-      "label": "모름 · 문의 · C 답변 · v2"
+      "start": 30.0,
+      "seconds": 12.0,
+      "label": "모름 · 문의 · C 답변 · v2 근거",
+      "segments": [
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 296.0,
+          "seconds": 4.9,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 301.0,
+          "seconds": 1.5,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 303.2,
+          "seconds": 2.4,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 363.8,
+          "seconds": 3.2,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        }
+      ]
     },
     {
       "cut": 6,
-      "start": 42,
-      "seconds": 6,
-      "label": "승인본 v2 · ZIP 다운로드"
+      "start": 42.0,
+      "seconds": 6.0,
+      "label": "승인본 v2 · ZIP 7개 파일 · 버전 관리",
+      "segments": [
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 367.3,
+          "seconds": 2.4,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 369.7,
+          "seconds": 2.8,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        },
+        {
+          "source": "page@a10724b4bffb49243ef6659058e3bd11.webm",
+          "folder": "demo-rerec-walk",
+          "start": 373.2,
+          "seconds": 0.8,
+          "sha256": "92c06d7908fc46385aa179a32d60fbc886e9a5c3e50a1b26b4c8883895509a8b"
+        }
+      ]
     }
   ],
-  "sha256": "f423af1772e0899246ed6f8a666ecad5dd80104917ab3dfbd044ea3853e6aa81"
+  "sha256": "1fd14848936fb1e18b744ed57ea37ab58fbfac1d87e59afc6a900db784b2dc21"
 }

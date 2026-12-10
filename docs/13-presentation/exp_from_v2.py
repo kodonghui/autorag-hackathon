@@ -4,7 +4,7 @@
 #   components = 부품 목록(예: ["bm25", "embedding"]), complete = 300문항 검색·생성·채점 모두 끝남, updated_kst
 # 쓰는 법(저장소 루트에서):
 #   python3 -I docs/13-presentation/exp_from_v2.py [V2 폴더]            # 미리 보기만
-#   python3 -I docs/13-presentation/exp_from_v2.py [V2 폴더] --write    # exp-results.json을 2차 기준으로 바꿈(1차 판은 git에 남음)
+#   python3 -I docs/13-presentation/exp_from_v2.py [V2 폴더] --write    # exp-results.json을 2차 기준으로 바꿈(1차 버전은 git에 남음)
 #   옵션: --split all|test|dev(기본 all) --baseline 1(기준 칸 번호). Agent 칸은 components의 'Agent'로 가름
 # 막대 = 값 맞힘(JUDGE-v2가 값이 맞다고 판정한 비율, 300문항). 둘째 줄 = 최고 칸의 값 맞힘 · 이유까지 맞힘 · 근거 문서 다/하나라도 찾음(근거 있는 문항).
 import argparse
