@@ -317,11 +317,25 @@ def extract(mode, records):
     stats = Counter()
     by_id = {}
     errors=[]
-    # 17:05 user authorization: start directly at 100, shared lease bounds
-    # actual concurrent calls; retry only unresolved chunks after first pass.
+    # 17:10: a continuously filled executor queue, not an N-call barrier.
+    # Shared lease bounds actual calls; retry only unresolved chunks.
     workers=int(lease_config().get('worker_max',60))
-    def consume(ex, batch):
+    def progress(active,before,round_number):
+        global spent
+        with (folder/'concurrency.jsonl').open('a') as f:
+            f.write(json.dumps({'at':datetime.now(KST).isoformat(),'active':active,
+                    'peak_actual_inflight':peak_inflight,'inflight_now':inflight,
+                    'method':'sliding','protected':lease_active(),'429':rate_limited-before,
+                    'completed':len(by_id),'round':round_number})+'\n')
+        report=usage_report()
+        with guard_lock:
+            spent=max(spent,float(report.get('estimated_usd_before_context_cache_adjustment') or 0))
+        print(f'{mode}: {len(by_id)}/{len(records)}, spent USD {spent:.4f}, sliding workers {active}, rate_limited {rate_limited-before}',flush=True)
+    def consume(ex, batch,active,before,round_number):
+        # Submit once to a bounded executor; each thread immediately dequeues
+        # the next chunk when its previous response completes.
         futures={ex.submit(extract_one, mode, c):c for c in batch}
+        n=0
         for fut in concurrent.futures.as_completed(futures):
             c=futures[fut]
             try:
@@ -331,6 +345,11 @@ def extract(mode, records):
             except Exception as exc:
                 errors.append({'chunk_id':c['chunk_id'],'error_type':type(exc).__name__,
                                'message':str(exc) if isinstance(exc,(Stop,RuntimeError)) else 'details suppressed'})
+            n+=1
+            if n%60==0:
+                progress(active,before,round_number)
+                if errors:
+                    dump(folder/'retry-pending.json',{'round':round_number,'errors':errors})
             if stop.is_set():
                 for f in futures:
                     f.cancel()
@@ -341,35 +360,16 @@ def extract(mode, records):
         if round_number:
             time.sleep(5*2**(round_number-1))
         errors=[]
-        i=0
-        while i<len(pending):
-            if stop.is_set() or SHARED_STOP.exists():
-                break
-            protected=lease_active()
-            active=max(1,min(workers,int(lease_config().get('worker_max',60))))
-            batch=pending[i:i+active]
-            before=rate_limited
-            peak_inflight=0
-            with concurrent.futures.ThreadPoolExecutor(active) as ex:
-                consume(ex,batch)
-            i+=len(batch)
-            limited=rate_limited-before
-            if limited>=max(3,len(batch)//10):
-                workers=max(1,active//2)
-            with (folder/'concurrency.jsonl').open('a') as f:
-                f.write(json.dumps({'at':datetime.now(KST).isoformat(),'active':active,
-                        'peak_actual_inflight':peak_inflight,
-                        'next':workers,'protected':protected,'429':limited,'completed':len(by_id),
-                        'round':round_number})+'\n')
-            # Reconcile with proxy tally periodically, never increase budget.
-            report=usage_report()
-            with guard_lock:
-                spent=max(spent,float(report.get('estimated_usd_before_context_cache_adjustment') or 0))
-            print(f'{mode}: {len(by_id)}/{len(records)}, spent USD {spent:.4f}, workers {active}, rate_limited {limited}',flush=True)
-            if errors:
-                dump(folder/'retry-pending.json',{'round':round_number,'errors':errors})
-            if stop.is_set():
-                break
+        active=max(1,min(workers,int(lease_config().get('worker_max',60))))
+        before=rate_limited
+        peak_inflight=0
+        with concurrent.futures.ThreadPoolExecutor(active) as ex:
+            consume(ex,pending,active,before,round_number)
+        if rate_limited-before>=max(3,len(pending)//10):
+            workers=max(1,active//2)
+        progress(active,before,round_number)
+        if errors:
+            dump(folder/'retry-pending.json',{'round':round_number,'errors':errors})
     rows = [r for c in records for r in by_id.get(c['chunk_id'],[])]
     dump_rows(folder/'rows.jsonl',rows)
     data={'mode':mode,'version':PROMPTS[mode][0],'prompt_sha256':digest(PROMPTS[mode][1]),
