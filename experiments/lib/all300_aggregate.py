@@ -116,6 +116,8 @@ def result(r,j,expected):
     out={'n':len(r),'target_n':expected,'search_errors':sum(bool(x.get('err')) for x in r.values()),'judge_n':len(j),
          'judge_errors':sum(bool(x.get('judge_err') or x.get('err')) or x.get('verdict') not in ('correct','partial','wrong') for x in j.values()),
          'partial':sum(x.get('verdict')=='partial' and not x.get('judge_err') and not x.get('err') for x in j.values())}
+    out['failed_questions']=len({id for id,x in r.items() if x.get('err')} |
+        {id for id,x in j.items() if x.get('judge_err') or x.get('err') or x.get('verdict') not in ('correct','partial','wrong')})
     for metric in ('hit_all','hit_any','accuracy'):
         v=vector_metric(r,j,metric); k=sum(v.values()); n=len(v)
         out[metric]={'k':k,'n':n,'ci95':wilson(k,n),'rate':k/n if n else None}
@@ -165,6 +167,9 @@ def main():
                 if label in comparisons:
                     ref=comparisons[label];rr,rj=data_by[ref][s]
                     out['paired'][metric]['matched_control']={'baseline':ref,**(mcnemar(v,vector_metric(rr,rj,metric)) or {})}
+                if metric=='accuracy':
+                    gr,gj=data_by['G1'][s]
+                    out['paired'][metric]['embedding_only_baseline']={'baseline':'G1',**(mcnemar(v,vector_metric(gr,gj,metric)) or {})}
             all_results[label][s]=out
     now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec='seconds')
     budget=[]
@@ -186,14 +191,33 @@ def main():
                 except Exception:pass
     cost_path=O/'cost-projection.json'
     cost=json.loads(cost_path.read_text()) if cost_path.exists() else None
-    obj={'snapshot_kst':now,'results':all_results,'concurrency':con,'sources':sources,'validation_problems':problems,'budget_latest':budget[-1] if budget else None,'cost_projection':cost}
+    obj={'snapshot_kst':now,'primary_split':'test','accuracy_baseline':'G2','retrieval_baseline':'A / R0-lite','results':all_results,'concurrency':con,'sources':sources,'validation_problems':problems,'budget_latest':budget[-1] if budget else None,'cost_projection':cost}
+    # Stable flat rows for the presentation deck: primary test, dev secondary.
+    obj['deck_rows']={}
+    for split in ('test','dev'):
+        deck=[]
+        for label,arm,*_ in CELLS:
+            x=all_results[label][split]; a=x['accuracy']; p=x['paired']['accuracy']
+            target=x['target_n']; n=x['judge_n'] if label not in NO_ANSWER else x['n']
+            usage=(cost or {}).get('by_arm',{}).get(arm,{})
+            deck.append({'arm':arm,'label':label,'split':split,'target_n':target,
+                         'status':'해당 없음' if not target else '완료' if n==target else '미완',
+                         'n':n,'correct':a['k'] if label not in NO_ANSWER else None,
+                         'accuracy':a['rate'],'wilson95':a['ci95'],
+                         'baseline':p['baseline'],'paired_n':p.get('paired_n'),
+                         'delta_pp':p.get('delta_pp'),'mcnemar_p':p.get('p_exact'),
+                         'hit_all':x['hit_all'],'hit_any':x['hit_any'],
+                         'failed_questions':x['failed_questions'],'search_errors':x['search_errors'],'judge_errors':x['judge_errors'],
+                         'cost_per_new_question_usd':usage.get('cost_per_new_question_usd'),
+                         'usage_corrected':usage.get('usage')})
+        obj['deck_rows'][split]=deck
     atomic_json(a.out/'aggregate.json',obj)
-    lines=['# 1,062개 원본 문서 검색 실험 — 300문항 집계',f'집계 시각: {now}. dev 100, test 200, 합계 300. 설정: [FREEZE.md](FREEZE.md).',
+    lines=['# 1,062개 원본 문서 검색 실험 — 300문항 집계',f'집계 시각: {now}. 기본 비교 test 200, 보조 dev 100 및 합계 300. 설정: [FREEZE.md](FREEZE.md).',
     '검색 지표는 근거가 있는 문항만, 답 정확도는 채점 결과가 기록된 실제 문항 전체를 분모로 사용합니다. 오류는 성공으로 치지 않습니다. 괄호: 비율 및 Wilson 95% 신뢰구간(%). 미완은 실제 측정 n/목표 n입니다.',
     '비교 기준: 검색 A/R0-lite, 정확도 G2. Δ와 p는 같은 분할·같은 문항 ID의 정답 여부만 비교한 paired exact 양측 McNemar (다중비교 보정 없음); 비교 n은 paired n. Kiwi 대조군 및 Agent R0 비교는 별도 표.',
     'A/top50 및 R5 raw Agent top25는 후보 풀/원시 답으로, top5 검색과 직접 우열 비교하지 않습니다. G1 검색 test 지연은 질의 임베딩 배치 후 cosine 순위 계산 시간; dev는 기존 배치 임베딩 지연 포함 여부가 달라 직접 시간 비교하지 않습니다.',
     '지연: 검색/Agent 원시 기록과 답변 경로를 분리합니다. R3 답변 경로는 기록된 R0 지연+R3 추가 실측의 합(동일 경로 전체 재실행 아님). R5 dev의 답변 경로는 최종 채점 포함 전체 처리 시간이며 test의 answer_ms는 생성 완료까지로, 두 지연은 직접 비교하지 않습니다.']
-    for s in ('all','dev','test'):
+    for s in ('test','dev','all'):
         lines += [f'\n## {s} 결과', '| 칸 | 검색 n | 답 n | hit_all | hit_any | 정확도 | partial | 검색/채점 오류 | Δ hit_all·p | Δ hit_any·p | Δ 정확도·p | 검색/Agent 중앙값(ms) | 답변 경로 중앙값(ms) |',
         '|---|---:|---:|---|---|---|---:|---:|---|---|---|---:|---:|']
         for label, ares in all_results.items():
@@ -246,6 +270,14 @@ def main():
     for label,x in con.items():
         vals=[f'{x[s]["min"]}–{x[s]["max"]} (wave {x[s]["waves"]})' if s in x else '미확인/미실행' for s in splits]
         lines.append(f'| {label} | '+ ' | '.join(vals)+' |')
+    for suffix in ('X','K'):
+        idx=ROOT/'ws'/f'K{suffix}-SB'/'.autorag'/'refresh-progress.json'
+        if idx.exists():
+            try:
+                x=json.loads(idx.read_text())
+                m=x.get('minsync',{})
+                lines.append(f'- R0-{suffix} 색인: 상태 {x.get("state","미확인")}, 문서 동기화 {m.get("synced","—")}/{m.get("total","—")} (원본 미러 문서 목표 976), 기록 시각 {x.get("updatedAt","—")}. 근거 `{idx}`.')
+            except ValueError:pass
     if cost:
         lines += ['\n## 칸별 신규 호출 실측 비용 및 잔여 예상',
         f'집계 시각 {cost["as_of_kst"]}; 15:03 이후 실제 provider 응답의 중복 제거된 report.py/audit.py 기준. 과거 S30/F100 재사용 제외 신규 문항 수를 분모로 비용을 계산합니다(진행 중 호출 비용 포함, 보수적). 미등록은 quota stop 이후 확인된 실제 호출 수이며 stop 전 미등록은 추가될 수 있습니다.',
@@ -257,6 +289,17 @@ def main():
             lines.append(f'| {arm} | {c["dev_n"]}/{c["test_n"]} | {c["new_n_excluding_prior"]} | {u.get("input_tokens",0):,}/{u.get("output_tokens",0):,} | {float(c["actual_expansion_cost_usd"]):.4f} | '+(f'{float(per):.5f}' if per is not None else '—')+f' | {c["remaining_n"]} | '+(f'{float(rem):.3f}' if rem is not None else '미확인')+f' | {c.get("langsmith_unregistered_after_quota_n",0)} |')
         lines.append('잔여 예상은 현재 문항당 비용을 동일하게 적용한 산술 추정입니다. R0-X/K 미실행 시 R0 대용 추정. R3-tool은 S30 연결 검증 범위로 종료. 실제 청구·키 잔액은 미확인.')
         lines.append(f'보정된 전체 당일 비용: USD {float(cost["official_corrected_total"]["estimated_usd"]):.4f}. 기존 중첩 원장 중복 보정 전후: 15:23:00 USD 27.1290 → 15:23:47 USD 12.3793 (집계 시각 상이). [사용량 도구 변경](usage-tools-change.md).')
+    obj['r3_pipeline_cost_list_price']={}
+    for split in splits:
+        p=O/'R3'/f'{split}.stats.json'
+        if p.exists():
+            rd=json.loads(p.read_text())
+            full=rd.get('full_R0_agent_plus_R3_eval_cost')
+            inc=rd.get('cost_with_seed_S30')
+            if full and inc:
+                obj['r3_pipeline_cost_list_price'][split]={'n':rd['n'],'source':str(p),
+                    'incremental_R3':inc,'full_R0_plus_R3':full,'price_policy':rd['cost_policy']}
+                lines.append(f'- R3 {split} n={rd["n"]}: 추가 GEN/채점 정가 추정 USD {inc["known_list_usd_per_question"]:.6f}/문항, 공유 R0 Agent를 포함한 평가 경로 정가 추정 USD {full["known_list_usd_per_question"]:.6f}/문항(usage 미확인 {full["unknown_price_or_usage_calls"]}호출). 실제 공용 사용액에 공유 R0를 중복 더하지 않습니다. 근거 `{p}`.')
     if budget:
         b=budget[-1];lines.append('\n최근 사용량 스냅샷: `'+json.dumps(b,ensure_ascii=False)+'`. 가격 출처: 사용량 report.py의 Alibaba Cloud Singapore International 단가. 실제 청구는 미확인.')
     lines+=['\n## 증거 파일', '아래 파일의 실제 행을 검증하고 합산했습니다. [aggregate.json](aggregate.json)에 파일 SHA-256/문항 수, Wilson 구간, discordant pair counts, 비교 n을 기록했습니다.', '| 파일 | 검증 행 n |','|---|---:|']

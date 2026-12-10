@@ -31,6 +31,41 @@ const COST_GUARD = process.env.AGENT_BUDGET_STOP_FILE ?? join(EXP, 'agent-budget
 const budgetStopped = () => existsSync(COST_GUARD);
 const STOP_AT = Number(process.env.AGENT_STOP_AT_EPOCH_MS ?? Infinity);
 const stopNewQuestion = () => budgetStopped() || Date.now() >= STOP_AT;
+// Drain new waves three minutes before recording; protect the service with
+// a cross-process semaphore, not merely a per-arm concurrency cap.
+const DEMO_START = Number(process.env.AGENT_DEMO_LIMIT_START_MS ?? Date.parse('2026-12-10T16:32:00+09:00'));
+const DEMO_END = Number(process.env.AGENT_DEMO_LIMIT_END_MS ?? Date.parse('2026-12-10T17:10:00+09:00'));
+const DEMO_TOTAL = Number(process.env.AGENT_DEMO_TOTAL ?? 8);
+const demoWindow = () => Date.now() >= DEMO_START && Date.now() < DEMO_END;
+const demoDir = join(EXP,'agent-demo-slots');
+const demoLog = join(EXP,'results','ALL300','demo-slot-events.jsonl');
+async function acquireDemoSlot() {
+  if (!demoWindow()) return null;
+  mkdirSync(demoDir,{recursive:true,mode:0o700});
+  while (demoWindow() && !stopNewQuestion()) {
+    for(let i=0;i<DEMO_TOTAL;i++){
+      const path=join(demoDir,String(i));
+      try {
+        const fd=openSync(path,'wx',0o600);
+        try { writeFileSync(fd,JSON.stringify({pid:process.pid,at:new Date().toISOString()})); }
+        finally { closeSync(fd); }
+        appendFileSync(demoLog,JSON.stringify({event:'acquire',slot:i,pid:process.pid,at:new Date().toISOString()})+'\n');
+        return path;
+      } catch(e) {
+        if(e.code!=='EEXIST')throw e;
+        // A stale lease only reduces available slots; never unlink another
+        // process's lease during a concurrent acquire.
+      }
+    }
+    await new Promise(r=>setTimeout(r,200+Math.random()*100));
+  }
+  return null;
+}
+function releaseDemoSlot(path) {
+  if (!path)return;
+  appendFileSync(demoLog,JSON.stringify({event:'release',slot:Number(basename(path)),pid:process.pid,at:new Date().toISOString()})+'\n');
+  rmSync(path,{force:true});
+}
 function quotaGuard(status, errorBody, arm) {
   const exhausted = [401,402,403].includes(status) ||
     /arrearage|insufficient[ _.-]?(?:balance|quota|credit)|payment[ _.-]?required|billing[ _.-]?(?:error|disabled|limit)|credit.{0,30}exhaust|free[ _.-]?tier.{0,30}(?:only|exhaust)|quota.{0,30}(?:exhaust|insufficient)|allocationquota/i.test(errorBody);
@@ -361,8 +396,10 @@ async function main() {
     const queue = wanted.filter(id => !have.has(id));
     let stop = false;
     let finished = prior.length;
-    function runQuestion(id, ws) {
-      return new Promise(done => {
+    async function runQuestion(id, ws) {
+      const slot=await acquireDemoSlot();
+      if(stopNewQuestion()){releaseDemoSlot(slot);return null;}
+      try { return await new Promise(done => {
         const start = Date.now();
         const childArgs = [...process.argv.slice(2), '--ws', ws, '--child', id];
         const worker = fork(fileURLToPath(import.meta.url), childArgs, { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
@@ -377,7 +414,7 @@ async function main() {
           clearTimeout(timer);
           done(errorRow(questionById.get(id), 'CHILD_SPAWN_FAILED', Date.now() - start));
         });
-      });
+      }); } finally { releaseDemoSlot(slot); }
     }
     // Use independent index copies; never share a mutable Agent workspace
     // between simultaneous questions. Each copied index preserves its config.
@@ -398,21 +435,24 @@ async function main() {
     const adaptive = MAX_CONCURRENCY > INITIAL;
     while (!stop && queue.length) {
       if (stopNewQuestion()) { stop = true; break; }
-      const ids = queue.splice(0, concurrency);
-      const before = concurrency;
+      const inDemo=demoWindow();
+      const before = inDemo ? Math.min(concurrency,DEMO_TOTAL) : concurrency;
+      const ids = queue.splice(0, before);
       let overloaded = false;
       let failures = 0;
       await Promise.all(ids.map(async (id,i) => {
         if (stopNewQuestion()) { queue.unshift(id); stop = true; return; }
         const ws = ensureRoot(i);
         let row = await runQuestion(id, ws);
+        if(!row){queue.unshift(id);stop=true;return;}
         const retryable = row.err && row.err !== 'TOKEN_BUDGET_LIMIT';
         overloaded ||= Boolean(row.rate_limited || /TIMEOUT|CHILD_EXIT/i.test(row.err ?? ''));
         if (retryable && RETRIES && !budgetStopped()) {
           appendFileSync(join(resultDir, basename(out) + '.attempts.jsonl'), safeJson({ ...row, attempt: 1 }) + '\n', { mode: 0o600 });
           if (row.rate_limited) await wait(2000);
-          row = await runQuestion(id, ws);
-          row.attempts = 2;
+          const retry = await runQuestion(id, ws);
+          if(retry)row=retry;
+          row.attempts = retry ? 2 : 1;
           overloaded ||= Boolean(row.rate_limited || /TIMEOUT|CHILD_EXIT/i.test(row.err ?? ''));
         } else row.attempts = 1;
         failures += Number(Boolean(row.err));
@@ -421,9 +461,9 @@ async function main() {
         console.log(arm + ' n=' + wanted.length + ' ' + finished + '/' + wanted.length + ' ' + id + ' ms=' + row.ms + ' error=' + Boolean(row.err));
         if (row.err === 'TOKEN_BUDGET_LIMIT') stop = true;
       }));
-      if (adaptive && overloaded) concurrency = Math.max(1, Math.floor(concurrency / 2));
-      else if (adaptive && !failures) concurrency = Math.min(MAX_CONCURRENCY, concurrency * 2);
-      appendFileSync(concurrencyLog, safeJson({time:new Date().toISOString(), attempted:ids.length, concurrency:before, next:concurrency, failures, overloaded})+'\n');
+      if (adaptive && overloaded) concurrency = Math.max(1, Math.floor(before / 2));
+      else if (adaptive && !failures && !inDemo) concurrency = Math.min(MAX_CONCURRENCY, concurrency * 2);
+      appendFileSync(concurrencyLog, safeJson({time:new Date().toISOString(), attempted:ids.length, concurrency:before, next:concurrency, failures, overloaded, demo_limit:inDemo})+'\n');
     }
     const rows = readRows(out);
     const byId = new Map(rows.map(r => [r.id, r]));
