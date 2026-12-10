@@ -5,7 +5,7 @@
 # 쓰는 법(저장소 루트에서):
 #   python3 -I docs/13-presentation/exp_from_v2.py [V2 폴더]            # 미리 보기만
 #   python3 -I docs/13-presentation/exp_from_v2.py [V2 폴더] --write    # exp-results.json을 2차 기준으로 바꿈(1차 판은 git에 남음)
-#   옵션: --split all|test|dev(기본 all) --baseline 1(기준 칸 번호) --agent-from 13(이 번호부터 AutoRAG Agent 칸)
+#   옵션: --split all|test|dev(기본 all) --baseline 1(기준 칸 번호). Agent 칸은 components의 'Agent'로 가름
 # 막대 = 값 맞힘(JUDGE-v2가 값이 맞다고 판정한 비율, 300문항). 둘째 줄 = 최고 칸의 값 맞힘 · 이유까지 맞힘 · 근거 문서 다/하나라도 찾음(근거 있는 문항).
 import argparse
 import json
@@ -13,8 +13,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "exp-results.json"
+# 부품 이름: v2_gen.py CELLS(일반 RAG)와 v2_agent.py freeze components(['Agent', 검색, (qwen3-rerank), (kg-표/그래프)])
 PART = {"bm25": "BM25", "embedding": "밀집 임베딩 text-embedding-v4", "kure": "희소 KURE", "rerank": "리랭커 qwen3-rerank",
-        "bm25-kiwi": "BM25 + Kiwi 형태소", "kg-table": "지식 표", "kg-graph": "지식 그래프"}
+        "qwen3-rerank": "리랭커 qwen3-rerank", "bm25-kiwi": "BM25 + Kiwi 형태소", "bm25-kure": "BM25 + 희소 KURE",
+        "bm25-embedding": "BM25 + 밀집 임베딩 text-embedding-v4", "kg-table": "지식 표", "kg-graph": "지식 그래프"}
 
 
 def pct(x):
@@ -24,7 +26,7 @@ def pct(x):
 def comp_text(c):
     if isinstance(c, str):
         return c
-    return " + ".join(PART.get(x, x) for x in (c or []))
+    return " + ".join(PART.get(x, x) for x in (c or []) if x != "Agent")
 
 
 def main():
@@ -32,7 +34,6 @@ def main():
     ap.add_argument("root", nargs="?", default="/home/orca/work/qwen-exp/results/V2")
     ap.add_argument("--split", default="all")
     ap.add_argument("--baseline", default="1")
-    ap.add_argument("--agent-from", type=int, default=13)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
@@ -50,12 +51,14 @@ def main():
         val, rea, ha, hl = (m.get(k) or {} for k in ("value", "value_and_reason", "hit_any", "hit_all"))
         mc = ((m.get(f"mcnemar_vs_{a.baseline}") or {}).get("value")) or {}
         name = str(s.get("cell", p.name))
-        agent = name.isdigit() and int(name) >= a.agent_from
+        comps = s.get("components") or []
+        # Agent 칸: v2_agent.py가 components 맨 앞에 'Agent'를 씀(칸 번호 규칙은 바뀌어 왔으므로 번호로 가르지 않음).
+        agent = "Agent" in comps if not isinstance(comps, str) else comps.startswith("Agent")
         complete = bool(s.get("complete")) and val.get("n") == 300 if a.split == "all" else bool(s.get("complete"))
         arm = {"arm": name, "code": f"#{name}", "group": "r" if agent else "g",
-               "components": ("Agent: " if agent else "일반 RAG: ") + comp_text(s.get("components")),
+               "components": ("Agent: " if agent else "일반 RAG: ") + comp_text(comps),
                "target_n": 300 if a.split == "all" else val.get("n"), "n": val.get("n"),
-               "status": "완료" if complete else ("미완" if val.get("n") else "시작 전"),
+               "status": "완료" if complete else ("미완" if (val.get("n") or s.get("retrieved")) else "시작 전"),
                "correct": val.get("k"), "acc": pct(val.get("rate")), "ci": [pct(x) for x in val["ci95"]] if val.get("ci95") else None,
                "reason": pct(rea.get("rate")), "hit_any": pct(ha.get("rate")), "hit_all": pct(hl.get("rate")), "hit_any_n": ha.get("n"),
                "paired": ({"baseline": a.baseline, "n": mc.get("paired_n"), "up": mc.get("up"), "down": mc.get("down"),
