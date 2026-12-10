@@ -1,0 +1,23 @@
+{
+  "text-embedding-v4": {
+    "calls": 154,
+    "cached_hits": 30,
+    "prompt_tokens": 725777,
+    "completion_tokens": 0,
+    "total_tokens": 725777
+  },
+  "qwen3.7-plus": {
+    "calls": 100,
+    "cached_hits": 30,
+    "prompt_tokens": 265232,
+    "completion_tokens": 3320,
+    "total_tokens": 268552
+  },
+  "qwen3.8-max": {
+    "calls": 100,
+    "cached_hits": 30,
+    "prompt_tokens": 23992,
+    "completion_tokens": 4040,
+    "total_tokens": 28032
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "sample": "f100",
+  "start_kst": "2026-12-10T14:20:42.259+09:00",
+  "end_kst": "2026-12-10T14:22:11.152+09:00",
+  "elapsed_seconds": 88.893,
+  "cumulative_elapsed_seconds": 128.566,
+  "incremental_usage": {
+    "qwen3.7-plus": {
+      "calls": 70,
+      "cached_hits": 30,
+      "prompt_tokens": 178972,
+      "completion_tokens": 5273,
+      "total_tokens": 184245
+    },
+    "qwen3.8-max": {
+      "calls": 70,
+      "cached_hits": 30,
+      "prompt_tokens": 19810,
+      "completion_tokens": 3227,
+      "total_tokens": 23037
+    }
+  },
+  "cumulative_usage": {
+    "qwen3.7-plus": {
+      "calls": 100,
+      "cached_hits": 30,
+      "prompt_tokens": 252570,
+      "completion_tokens": 7126,
+      "total_tokens": 259696
+    },
+    "qwen3.8-max": {
+      "calls": 100,
+      "cached_hits": 30,
+      "prompt_tokens": 27831,
+      "completion_tokens": 4513,
+      "total_tokens": 32344
+    }
+  },
+  "tracing": {
+    "succeeded": 140,
+    "failed": 0,
+    "skipped": 0
+  },
+  "phases": [
+    {
+      "phase": "f100.index",
+      "start_kst": "2026-12-10T14:20:42.259+09:00",
+      "end_kst": "2026-12-10T14:20:42.698+09:00",
+      "wall_seconds": 0.438404,
+      "usage": {},
+      "tracing": {
+        "succeeded": 0,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "phase": "f100.generate",
+      "start_kst": "2026-12-10T14:20:42.698+09:00",
+      "end_kst": "2026-12-10T14:21:37.298+09:00",
+      "wall_seconds": 54.600285,
+      "usage": {
+        "qwen3.7-plus": {
+          "calls": 70,
+          "cached_hits": 30,
+          "prompt_tokens": 178972,
+          "completion_tokens": 5273,
+          "total_tokens": 184245
+        }
+      },
+      "tracing": {
+        "succeeded": 70,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "phase": "f100.judge",
+      "start_kst": "2026-12-10T14:21:37.457+09:00",
+      "end_kst": "2026-12-10T14:22:11.152+09:00",
+      "wall_seconds": 33.695321,
+      "usage": {
+        "qwen3.8-max": {
+          "calls": 70,
+          "cached_hits": 30,
+          "prompt_tokens": 19810,
+          "completion_tokens": 3227,
+          "total_tokens": 23037
+        }
+      },
+      "tracing": {
+        "succeeded": 70,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "sample": "s30",
+  "start_kst": "2026-12-10T14:20:02.586+09:00",
+  "end_kst": "2026-12-10T14:20:41.950+09:00",
+  "elapsed_seconds": 39.364,
+  "cumulative_elapsed_seconds": 39.364,
+  "incremental_usage": {
+    "qwen3.7-plus": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 73598,
+      "completion_tokens": 1853,
+      "total_tokens": 75451
+    },
+    "qwen3.8-max": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 8021,
+      "completion_tokens": 1286,
+      "total_tokens": 9307
+    }
+  },
+  "cumulative_usage": {
+    "qwen3.7-plus": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 73598,
+      "completion_tokens": 1853,
+      "total_tokens": 75451
+    },
+    "qwen3.8-max": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 8021,
+      "completion_tokens": 1286,
+      "total_tokens": 9307
+    }
+  },
+  "tracing": {
+    "succeeded": 60,
+    "failed": 0,
+    "skipped": 0
+  },
+  "phases": [
+    {
+      "phase": "s30.index",
+      "start_kst": "2026-12-10T14:20:02.586+09:00",
+      "end_kst": "2026-12-10T14:20:02.946+09:00",
+      "wall_seconds": 0.359901,
+      "usage": {},
+      "tracing": {
+        "succeeded": 0,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "phase": "s30.generate",
+      "start_kst": "2026-12-10T14:20:02.946+09:00",
+      "end_kst": "2026-12-10T14:20:25.419+09:00",
+      "wall_seconds": 22.472652,
+      "usage": {
+        "qwen3.7-plus": {
+          "calls": 30,
+          "cached_hits": 0,
+          "prompt_tokens": 73598,
+          "completion_tokens": 1853,
+          "total_tokens": 75451
+        }
+      },
+      "tracing": {
+        "succeeded": 30,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "phase": "s30.judge",
+      "start_kst": "2026-12-10T14:20:25.609+09:00",
+      "end_kst": "2026-12-10T14:20:41.950+09:00",
+      "wall_seconds": 16.340235,
+      "usage": {
+        "qwen3.8-max": {
+          "calls": 30,
+          "cached_hits": 0,
+          "prompt_tokens": 8021,
+          "completion_tokens": 1286,
+          "total_tokens": 9307
+        }
+      },
+      "tracing": {
+        "succeeded": 30,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "project": "autorag-hackathon",
+  "arm": "G1",
+  "checked_at_kst": "2026-12-10T14:24:51.909585+09:00",
+  "readback": true,
+  "sample_runs": 1,
+  "run_id": "81357a05-476f-4ed4-bd5f-4a38d4424a1f",
+  "run_type": "llm",
+  "tag_present": true,
+  "project_matches": true,
+  "inputs_full_mask": true,
+  "outputs_full_mask": true,
+  "metadata_arm_matches": true,
+  "valid": true
+}

@@ -1,0 +1,91 @@
+{
+  "arm": "G1",
+  "valid": true,
+  "source_document_files": 1062,
+  "parsed_documents": 986,
+  "chunks": 1428,
+  "unparsed_documents": 76,
+  "unparsed_suffixes": {
+    ".png": 25,
+    ".jpg": 25,
+    ".html": 26
+  },
+  "chunk_parity_g1_g2": true,
+  "s30_f100_overlapping_cache_reused": 30,
+  "inputs_sha256": {
+    "golden": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+    "sample30": "eb32304f73e06f506db721df9e8d7661b5144301aee002c18235c697c0a68082",
+    "prompts": "b791544e1116ed6c7cb9671cd0933bdef2e70d9c2cbdf1968e516dbfd48e5e16",
+    "staging": "de67878f02a842aa423f262bc98b99bf23b79500a777e2a2b62cd0dbc3b6bf77",
+    "chunks": "cc1d5219e3a34d022792df47363b154ccf3bd2e10e00eada47b69983f430853a"
+  },
+  "s30": {
+    "n": 30,
+    "with_evidence": 26,
+    "evidence_files": 49,
+    "found_evidence_files": 5,
+    "ranking_checked": 30,
+    "generation_cache_checked": 30,
+    "judge_cache_checked": 30,
+    "documents_per_top5_chunks": {
+      "5": 30
+    },
+    "generation_cache_hits": 0,
+    "judge_cache_hits": 0,
+    "ms_median": 2887.4563869612757,
+    "uncached_generation_n": 30,
+    "uncached_generation_ms_median": 2887.4563869612757,
+    "retrieval_ms_median": 945.5590374709573,
+    "types": {
+      "unanswerable": 4,
+      "fact": 12,
+      "summary": 3,
+      "relation": 6,
+      "trap": 3,
+      "confidential": 2
+    },
+    "valid": true
+  },
+  "f100": {
+    "n": 100,
+    "with_evidence": 85,
+    "evidence_files": 169,
+    "found_evidence_files": 16,
+    "ranking_checked": 100,
+    "generation_cache_checked": 100,
+    "judge_cache_checked": 100,
+    "documents_per_top5_chunks": {
+      "3": 1,
+      "4": 5,
+      "5": 94
+    },
+    "generation_cache_hits": 30,
+    "judge_cache_hits": 30,
+    "ms_median": 2643.3783669781405,
+    "uncached_generation_n": 70,
+    "uncached_generation_ms_median": 2926.279490493471,
+    "retrieval_ms_median": 860.2610330272,
+    "types": {
+      "relation": 20,
+      "unanswerable": 15,
+      "fact": 40,
+      "trap": 10,
+      "summary": 10,
+      "confidential": 5
+    },
+    "valid": true
+  },
+  "ledger": {
+    "actual_calls": 354,
+    "successful_calls": 354,
+    "failed_calls": 0,
+    "successful_response_caches_verified": 354,
+    "usage_verified": true,
+    "tracing": {
+      "succeeded": 354,
+      "failed": 0,
+      "skipped": 0
+    },
+    "per_call_ledger_events": 424
+  }
+}

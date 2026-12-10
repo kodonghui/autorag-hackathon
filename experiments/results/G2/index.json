@@ -1,0 +1,14 @@
+{
+  "parsed_documents": 986,
+  "chunks": 1428,
+  "chunk_size": 1000,
+  "chunk_overlap": 200,
+  "staging_sha256": "de67878f02a842aa423f262bc98b99bf23b79500a777e2a2b62cd0dbc3b6bf77",
+  "chunks_sha256": "cc1d5219e3a34d022792df47363b154ccf3bd2e10e00eada47b69983f430853a",
+  "k1": 1.5,
+  "b": 0.75,
+  "idf": "log(1+(N-df+0.5)/(df+0.5))",
+  "avgdl": 275.19117647058823,
+  "vocabulary": 1990,
+  "empty_parsed_documents": 10
+}

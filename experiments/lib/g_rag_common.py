@@ -388,12 +388,20 @@ def generation_rows(arm, out, sample, retrieve, workers=4, client=None):
         gold = gold_files(q)
         docs, selected, answer, usage, err = [], [], '', {}, None
         cached = False
+        query_ms = 0.0
         try:
-            selected = retrieve(q['question'])
+            fetched = retrieve(q['question'])
+            # G1 embeds questions in batches of ten before ranking. Include
+            # measured query-embedding batch latency in that question's timing.
+            query_ms = 0.0
+            if isinstance(fetched, tuple):
+                selected, query_ms = fetched
+            else:
+                selected = fetched
             if len(selected) != 5:
                 raise ValueError('expected five retrieved chunks')
             docs = list(dict.fromkeys(c['doc'] for c in selected))
-            retrieval_ms = (time.perf_counter() - t) * 1000
+            retrieval_ms = query_ms + (time.perf_counter() - t) * 1000
             answer, usage, cached = client.chat(GEN_MODEL, 'GEN-v1', gen_messages(q['question'], selected))
         except Exception as exc:
             err = str(exc) if isinstance(exc, SafeAPIError) else type(exc).__name__
@@ -401,7 +409,7 @@ def generation_rows(arm, out, sample, retrieve, workers=4, client=None):
             print(f'{arm} {q["id"]}: {err}', file=sys.stderr, flush=True)
         return {'id': q['id'], 'type': q['type'], 'gold': gold, 'docs': docs,
                 'hit': len(set(gold) & set(docs)), 'need': len(gold),
-                'ms': (time.perf_counter() - t) * 1000, 'retrieval_ms': retrieval_ms,
+                'ms': (time.perf_counter() - t) * 1000 + query_ms, 'retrieval_ms': retrieval_ms,
                 'err': err, 'answer': answer, 'usage': usage, 'cache_hit': cached,
                 'chunks': [{k: c[k] for k in ('id', 'doc', 'start')} for c in selected]}
 
