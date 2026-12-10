@@ -1,0 +1,9 @@
+{
+  "source": "/home/orca/work/qwen-exp/results/R1/s30.jsonl",
+  "seeded_n": 26,
+  "excluded_errors": [
+    "DEV-005",
+    "DEV-081",
+    "DEV-083"
+  ]
+}

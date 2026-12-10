@@ -1,0 +1,126 @@
+{
+  "historical_s30_and_preparation": {
+    "qwen3.7-plus": {
+      "calls": 210,
+      "cached_hits": 35,
+      "prompt_tokens": 1381776,
+      "completion_tokens": 24858,
+      "total_tokens": 1406634,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 0,
+      "failed_calls": 0,
+      "cached_tokens_reported": 32876
+    },
+    "qwen3-rerank": {
+      "calls": 61,
+      "cached_hits": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 849300,
+      "missing_total_usage_calls": 1,
+      "missing_prompt_usage_calls": 61,
+      "missing_completion_usage_calls": 61,
+      "failed_calls": 1,
+      "cached_tokens_reported": 3049
+    },
+    "qwen3.8-max": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 9018,
+      "completion_tokens": 1280,
+      "total_tokens": 10298,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 0,
+      "failed_calls": 0,
+      "cached_tokens_reported": 0
+    }
+  },
+  "extension_by_split": {
+    "dev": {
+      "qwen3.7-plus": {
+        "calls": 510,
+        "cached_hits": 159,
+        "prompt_tokens": 3688296,
+        "completion_tokens": 59500,
+        "total_tokens": 3747796,
+        "missing_usage_calls": 2,
+        "failed_calls": 2
+      },
+      "qwen3-rerank": {
+        "calls": 73,
+        "cached_hits": 6,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 245789,
+        "missing_usage_calls": 0,
+        "failed_calls": 0
+      },
+      "qwen3.8-max": {
+        "calls": 68,
+        "cached_hits": 30,
+        "prompt_tokens": 20459,
+        "completion_tokens": 3303,
+        "total_tokens": 23762,
+        "missing_usage_calls": 0,
+        "failed_calls": 0
+      }
+    },
+    "test": {},
+    "unattributed": {}
+  },
+  "extension_total": {
+    "qwen3.7-plus": {
+      "calls": 510,
+      "cached_hits": 159,
+      "prompt_tokens": 3688296,
+      "completion_tokens": 59500,
+      "total_tokens": 3747796,
+      "missing_usage_calls": 2,
+      "failed_calls": 2
+    },
+    "qwen3-rerank": {
+      "calls": 73,
+      "cached_hits": 6,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 245789,
+      "missing_usage_calls": 0,
+      "failed_calls": 0
+    },
+    "qwen3.8-max": {
+      "calls": 68,
+      "cached_hits": 30,
+      "prompt_tokens": 20459,
+      "completion_tokens": 3303,
+      "total_tokens": 23762,
+      "missing_usage_calls": 0,
+      "failed_calls": 0
+    }
+  },
+  "tracing_by_split": {
+    "dev": {
+      "agent_attempted": 510,
+      "agent_succeeded": 65,
+      "judge_succeeded": 0,
+      "judge_failed": 0,
+      "judge_skipped": 68
+    },
+    "test": {},
+    "unattributed": {}
+  },
+  "relay_trace_counts": {
+    "embedding": {
+      "attempted": 0,
+      "succeeded": 0
+    },
+    "rerank": {
+      "attempted": 73,
+      "succeeded": 8
+    }
+  },
+  "langsmith_actual_calls": 651,
+  "langsmith_registered": 73,
+  "langsmith_unregistered": 578
+}

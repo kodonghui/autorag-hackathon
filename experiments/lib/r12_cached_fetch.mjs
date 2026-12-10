@@ -5,8 +5,9 @@ import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, appendF
 import { join } from 'node:path';
 import { traceLLM } from './lstrace.mjs';
 
-export const QWEN_BASE = 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1';
-export const RERANK_BASE = 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-api/v1';
+export const QWEN_BASE = (process.env.QWEN_BASE_URL ?? 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1').replace(/\/$/,'');
+export const RERANK_BASE = (process.env.QWEN_RERANK_BASE_URL ?? QWEN_BASE.replace('/compatible-mode/v1','/compatible-api/v1')).replace(/\/$/,'');
+const TOKEN_LIMIT = Number(process.env.AGENT_TOKEN_CAP ?? 3_000_000) || Infinity;
 const ROOT = '/home/orca/work/qwen-exp';
 const ALLOWED = new Set(['qwen3.7-plus', 'qwen3.8-max', 'qwen3.8-flash', 'qwen3-rerank', 'text-embedding-v4']);
 export const tokenTotal = u => u?.total_tokens ?? ((u?.prompt_tokens ?? 0) + (u?.completion_tokens ?? 0));
@@ -68,7 +69,7 @@ export function installCache({arm,outDir,phase='eval'}) {
     }finally{closeSync(fd);unlinkSync(lock);}
   }
   async function reserve(id,tokens){return withBudget(b=>{
-    if(b.spent+b.unknown_reserved+Object.values(b.inflight).reduce((s,x)=>s+x,0)+tokens>=3_000_000)return false;
+    if(b.spent+b.unknown_reserved+Object.values(b.inflight).reduce((s,x)=>s+x,0)+tokens>=TOKEN_LIMIT)return false;
     b.inflight[id]=tokens;return true;
   });}
   async function settle(id,usage){return withBudget(b=>{
@@ -125,7 +126,7 @@ export function installCache({arm,outDir,phase='eval'}) {
       }
     }
     // Reserve a conservative input-byte upper bound plus requested completion.
-    if(tokenSpend()+Buffer.byteLength(serialized,'utf8')+(body.max_tokens??body.max_completion_tokens??0)>=3_000_000)throw new Error('arm token limit');
+    if(tokenSpend()+Buffer.byteLength(serialized,'utf8')+(body.max_tokens??body.max_completion_tokens??0)>=TOKEN_LIMIT)throw new Error('arm token limit');
     const reservation=`rerank-${process.pid}-${digest}-${started}`;
     if(!await reserve(reservation,Buffer.byteLength(serialized,'utf8')+(body.max_tokens??body.max_completion_tokens??0)+2048))throw new Error('arm token limit');
     let res,text;

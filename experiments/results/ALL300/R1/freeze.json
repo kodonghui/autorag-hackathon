@@ -1,0 +1,38 @@
+{
+  "arm": "R1",
+  "frozen_kst": "2026-12-10T15:19:57.894658+09:00",
+  "config": {
+    "arm": "R1",
+    "topK": 5,
+    "minSync": {
+      "maxChunkSize": 4096,
+      "embedder": {
+        "id": "openai:text-embedding-v4",
+        "baseUrl": "http://127.0.0.1:46245/v1",
+        "apiKeyEnv": "QWEN_API_KEY",
+        "dimension": 1024
+      },
+      "sparse": {
+        "id": "native:nlpai-lab/KURE-Sparse-nano"
+      },
+      "bm25": {
+        "enabled": true,
+        "language": "multilingual"
+      }
+    },
+    "rerank": false
+  },
+  "runtime_config_sha256": "c04ccbd10d005e97184889c1e663f8f2b5124e9a8e0dc3ff1865e84f108db078",
+  "template_config_sha256": "c04ccbd10d005e97184889c1e663f8f2b5124e9a8e0dc3ff1865e84f108db078",
+  "agent_runner_sha256": "3358f5c599a145d898d687dba2d24d7c2f706e53621941535e9c8059b10a200d",
+  "prompts_sha256": "b791544e1116ed6c7cb9671cd0933bdef2e70d9c2cbdf1968e516dbfd48e5e16",
+  "dev_summary_sha256": "d847313d892ac8a8b0ea885c3b81942c6b64fced9067d09cb945ded6fefdd16e",
+  "test_outputs_read": false,
+  "policy": "test once; 1 retry on an Agent error; no tuning after test; global $50 notice / $60 stop",
+  "operational_policy_update": {
+    "decision_kst": "2026-12-10T15:19:00+09:00",
+    "previous": "test once; 1 retry on an Agent error; no tuning after test; global $50 notice / $60 stop",
+    "new": "no cost cap; provider quota/payment exhaustion immediately stops all; 16:30 snapshot and continue",
+    "semantic_config_unchanged": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "arm": "R2",
+  "frozen_kst": "2026-12-10T15:30:40.714859+09:00",
+  "config": {
+    "arm": "R2",
+    "topK": 5,
+    "minSync": {
+      "maxChunkSize": 4096,
+      "embedder": {
+        "id": "none"
+      },
+      "sparse": {
+        "id": "native:nlpai-lab/KURE-Sparse-nano"
+      },
+      "bm25": {
+        "enabled": true,
+        "language": "multilingual"
+      }
+    },
+    "rerank": {
+      "provider": "openrouter",
+      "model": "qwen3-rerank",
+      "baseUrl": "http://127.0.0.1:43891",
+      "apiKeyEnv": "QWEN_API_KEY",
+      "topN": 25
+    }
+  },
+  "runtime_config_sha256": "c6c0b747d1cad6d6ad847c1be8a3467718b6f19279f146e3d8871bdf83a89631",
+  "template_config_sha256": "c5bd4d897bb447e5fe315957863a9036ba363b4b61878efa0b2bb3c8d0d01bb7",
+  "agent_runner_sha256": "20dd5afb9ccd663d89f03f903dd5b58cea41f1d37715c131177f2b398b9469cf",
+  "prompts_sha256": "b791544e1116ed6c7cb9671cd0933bdef2e70d9c2cbdf1968e516dbfd48e5e16",
+  "dev_summary_sha256": "39f741eb24857e549ba9c54c8960f88e75a7f87ebad6e49f41aec14528de8495",
+  "test_outputs_read": false,
+  "policy": "test once; 1 retry on an Agent error; no tuning after test; no cost cap, stop immediately on provider quota/payment exhaustion; 16:30 snapshot, continue thereafter"
+}

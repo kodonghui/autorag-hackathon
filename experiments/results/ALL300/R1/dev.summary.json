@@ -1,0 +1,92 @@
+{
+  "arm": "R1",
+  "split": "dev",
+  "requested_n": 100,
+  "requested_with_evidence": 85,
+  "n": 100,
+  "with_evidence": 85,
+  "hit_all": 27,
+  "hit_any": 55,
+  "judged_n": 100,
+  "correct": 48,
+  "partial": 30,
+  "wrong": 18,
+  "agent_failed": 4,
+  "judge_failed": 0,
+  "unjudged": 0,
+  "unexecuted": [],
+  "complete": true,
+  "ms_median": 26707.0,
+  "type_counts": {
+    "relation": 20,
+    "unanswerable": 15,
+    "fact": 40,
+    "trap": 10,
+    "summary": 10,
+    "confidential": 5
+  },
+  "errors": [
+    {
+      "id": "DEV-008",
+      "error": "tool-call-burst,no-final-answer"
+    },
+    {
+      "id": "DEV-021",
+      "error": "tool-call-burst,no-final-answer"
+    },
+    {
+      "id": "DEV-023",
+      "error": "tool-call-burst,no-final-answer"
+    },
+    {
+      "id": "DEV-084",
+      "error": "tool-call-burst,no-final-answer"
+    }
+  ],
+  "retry_first_attempt_rows": 4,
+  "concurrency_waves": [
+    {
+      "time": "2026-12-10T06:10:01.942Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 8,
+      "failures": 1,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:11:11.932Z",
+      "attempted": 8,
+      "concurrency": 8,
+      "next": 16,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:13:44.796Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 16,
+      "failures": 2,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:15:41.780Z",
+      "attempted": 16,
+      "concurrency": 16,
+      "next": 32,
+      "failures": 0,
+      "overloaded": false
+    },
+    {
+      "time": "2026-12-10T06:17:43.762Z",
+      "attempted": 26,
+      "concurrency": 32,
+      "next": 32,
+      "failures": 1,
+      "overloaded": false
+    }
+  ],
+  "validation_problems": [],
+  "raw_sha256": "98375e9b99871aaba246f07b6b0b3d07905ab4cab94bab0c98f5e95aa04f8902",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d"
+}

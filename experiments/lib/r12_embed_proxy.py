@@ -23,7 +23,7 @@ from lstrace import trace_llm
 MODEL = "text-embedding-v4"
 BASE = os.environ.get("QWEN_BASE_URL", "https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1").rstrip("/")
 CACHE = pathlib.Path("/home/orca/work/qwen-exp/cache/emb")
-LIMIT = 3_000_000
+LIMIT = int(os.environ.get("AGENT_TOKEN_CAP", "3000000")) or float("inf")
 LOCK = threading.RLock()
 KEY_LOCKS = {}
 ARGS = None
@@ -248,7 +248,9 @@ if __name__ == "__main__":
         raise SystemExit("QWEN_API_KEY missing")
     ARGS.out.mkdir(parents=True, exist_ok=True)
     LEDGER = ARGS.out / "embedding-calls.jsonl"
-    server = ThreadingHTTPServer(("127.0.0.1", ARGS.port), Handler)
+    class ParallelEmbeddingServer(ThreadingHTTPServer):
+        request_queue_size = 128
+    server = ParallelEmbeddingServer(("127.0.0.1", ARGS.port), Handler)
     save_atomic(ARGS.out / "embedding-relay.json", {"baseUrl": f"http://127.0.0.1:{server.server_port}/v1", "pid": os.getpid()})
     print(f"{ARGS.arm} embedding relay listening on loopback:{server.server_port}", flush=True)
     server.serve_forever()

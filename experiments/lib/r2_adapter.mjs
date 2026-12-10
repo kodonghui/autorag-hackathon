@@ -39,7 +39,11 @@ export async function startRerankAdapter(outDir) {
       return reply(200,{model:body.model,results,usage:data.usage});
     }catch(e){return reply(502,{error:e?.name??'adapter error'});}
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  // Permit restarting only the transport relay at the same loopback address
+  // after dev; the frozen Agent/reranker configuration remains identical.
+  const port=Number(process.env.RERANK_ADAPTER_PORT??0);
+  if(!Number.isSafeInteger(port)||port<0||port>65535)throw new Error('invalid adapter port');
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
   return {baseUrl:`http://127.0.0.1:${server.address().port}`,records,close:()=>new Promise(r=>server.close(r))};
 }
 
