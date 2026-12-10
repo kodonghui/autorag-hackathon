@@ -9,6 +9,12 @@ ENDPOINT = os.environ.get("LANGSMITH_ENDPOINT", "https://api.smith.langchain.com
 def _iso(t): return t.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 def trace_llm(arm, name, model, inputs, outputs=None, usage=None, start=None, end=None, error=None, run_type="llm", metadata=None, extra_tags=()):
     """Post one finished run. start/end: datetime in UTC. usage: OpenAI-style usage dict. Returns run id or None."""
+    if os.path.exists("/home/orca/work/qwen-exp/langsmith-stop.json"):
+        # Metadata-only local record; no source text or network retry.
+        with open("/home/orca/work/qwen-exp/results/ALL300/langsmith-unregistered.jsonl","a",encoding="utf-8") as f:
+            f.write(json.dumps({"arm":arm,"name":name,"model":model,"at":dt.datetime.now(dt.timezone.utc).isoformat(),
+                                "usage":usage,"reason":"monthly trace quota","text":"[MASKED]"},ensure_ascii=False)+"\n")
+        return None
     key = os.environ.get("LANGSMITH_API_KEY")
     if not key: return None
     rid = str(uuid.uuid4()); start = start or dt.datetime.now(dt.timezone.utc); end = end or dt.datetime.now(dt.timezone.utc)

@@ -3,7 +3,7 @@
 // Usage: import { maskObj, traceLLM, wrapFetchForQwen } from './lstrace.mjs';
 //        wrapFetchForQwen({ arm: 'R0', base: process.env.QWEN_BASE_URL, question_id }) once per process,
 //        then set setTraceContext({ question_id }) before each question.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 const PROJECT = process.env.LANGSMITH_PROJECT || 'autorag-hackathon';
 const ENDPOINT = (process.env.LANGSMITH_ENDPOINT || 'https://api.smith.langchain.com').replace(/\/$/, '');
@@ -38,6 +38,13 @@ export const maskObj = (o) => typeof o === 'string' ? mask(o) : Array.isArray(o)
   : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, maskObj(v)])) : o;
 const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.(\d{3})Z$/, '$1000Z').replace('T', 'T');
 export async function traceLLM({ arm, name, model, inputs, outputs = {}, usage, start, end, error, metadata = {}, tags = [] }) {
+  const stop = '/home/orca/work/qwen-exp/langsmith-stop.json';
+  if (existsSync(stop)) {
+    // Monthly quota exhausted: retain metadata only, never upload or retry.
+    appendFileSync('/home/orca/work/qwen-exp/results/ALL300/langsmith-unregistered.jsonl',
+      JSON.stringify({arm,name,model,at:new Date().toISOString(),usage:usage??null,reason:'monthly trace quota',text:'[MASKED]'})+'\n');
+    return null;
+  }
   const key = process.env.LANGSMITH_API_KEY; if (!key) return null;
   const id = randomUUID(); start ??= new Date(); end ??= new Date();
   const out = { ...outputs };
