@@ -4,7 +4,7 @@
 // Each question runs in a fresh process/session with separate retrieval memory.
 import {
   appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync,
-  writeFileSync, openSync, closeSync
+  writeFileSync, openSync, closeSync, cpSync
 } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { fork } from 'node:child_process';
@@ -19,7 +19,13 @@ const BASE = process.env.AGENT_QWEN_BASE_URL ?? 'https://ws-xy0x6eo72e8uuer8.ap-
 const RERANK_BASE = BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
 const MODEL = 'qwen3.7-plus';
 const VERSION = 'AGENT-2.16.4-v1';
-const CAP = 3_000_000;
+// 0 means the coordinator's shared dollar guard is authoritative.
+const CAP = Number(process.env.AGENT_TOKEN_CAP ?? 3000000) || Infinity;
+const INITIAL = Number(process.env.AGENT_CONCURRENCY ?? 2);
+const MAX_CONCURRENCY = Number(process.env.AGENT_MAX_CONCURRENCY ?? INITIAL);
+const RETRIES = Number(process.env.AGENT_RETRIES ?? 0);
+const COST_GUARD = process.env.AGENT_BUDGET_STOP_FILE ?? join(EXP, 'agent-budget-stop.json');
+const budgetStopped = () => existsSync(COST_GUARD);
 const QUESTION_TIMEOUT = 120_000;
 const key = process.env.QWEN_API_KEY;
 const args = Object.fromEntries(Array.from({ length: (process.argv.length - 2) / 2 }, (_, i) => process.argv.slice(2 + 2 * i, 4 + 2 * i)));
@@ -214,11 +220,11 @@ async function main() {
             const stream = /text\/event-stream/i.test(res.headers.get('content-type') ?? '') || text.trimStart().startsWith('data:');
             call.usage = usageFrom(text, stream);
             const complete = !stream || /(?:^|\n)data:\s*\[DONE\]\s*(?:\r?\n|$)/m.test(text);
-            if (complete) {
+            if (complete && res.ok) {
               writeJSON(cachedPath, { status: res.status, headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' }, body: text, usage: call.usage });
               call.cached_written = true;
             } else {
-              call.error = 'INCOMPLETE_SSE_NOT_REPLAYABLE';
+              call.error = res.ok ? 'INCOMPLETE_SSE_NOT_REPLAYABLE' : 'HTTP ' + res.status;
             }
             await settle(call.call_id, call.usage);
           } catch (e) {
@@ -322,6 +328,8 @@ async function main() {
     for (const c of calls) appendFileSync(callLog, safeJson(c) + '\n', { mode: 0o600 });
     row.trace = { attempted: calls.filter(c => c.api_called).length, succeeded: calls.filter(c => c.trace_ok).length };
     row.usage = qwenUsage;
+    row.rate_limited = calls.some(c => c.http === 429);
+    if (row.rate_limited && !row.err) row.err = 'HTTP_429';
     if (calls.some(c => c.error === 'TOKEN_BUDGET_LIMIT')) row.err = 'TOKEN_BUDGET_LIMIT';
     if (process.send) {
       await new Promise((done, fail) => process.send(row, err => err ? fail(err) : done()));
@@ -354,16 +362,52 @@ async function main() {
         });
       });
     }
-    await Promise.all(roots.map(async ws => {
-      while (!stop && queue.length) {
-        const id = queue.shift();
-        const row = await runQuestion(id, ws);
+    // Use independent index copies; never share a mutable Agent workspace
+    // between simultaneous questions. Each copied index preserves its config.
+    const cloneBase = join(resultDir, 'parallel-workspaces-' + process.pid);
+    function ensureRoot(i) {
+      if (!roots[i]) {
+        const target = join(cloneBase, String(i));
+        mkdirSync(target, { recursive: true, mode: 0o700 });
+        cpSync(join(roots[0], '.autorag'), join(target, '.autorag'), { recursive: true });
+        roots[i] = target;
+      }
+      return roots[i];
+    }
+    if (![INITIAL, MAX_CONCURRENCY, RETRIES].every(Number.isSafeInteger) || INITIAL < 1 || MAX_CONCURRENCY < INITIAL || MAX_CONCURRENCY > 32 || RETRIES < 0 || RETRIES > 1)
+      throw new Error('Invalid concurrency/retry environment');
+    const concurrencyLog = join(resultDir, basename(out) + '.concurrency.jsonl');
+    let concurrency = INITIAL;
+    const adaptive = MAX_CONCURRENCY > INITIAL;
+    while (!stop && queue.length) {
+      if (budgetStopped()) { stop = true; break; }
+      const ids = queue.splice(0, concurrency);
+      const before = concurrency;
+      let overloaded = false;
+      let failures = 0;
+      await Promise.all(ids.map(async (id,i) => {
+        if (budgetStopped()) { queue.unshift(id); stop = true; return; }
+        const ws = ensureRoot(i);
+        let row = await runQuestion(id, ws);
+        const retryable = row.err && row.err !== 'TOKEN_BUDGET_LIMIT';
+        overloaded ||= Boolean(row.rate_limited || /TIMEOUT|CHILD_EXIT/i.test(row.err ?? ''));
+        if (retryable && RETRIES && !budgetStopped()) {
+          appendFileSync(join(resultDir, basename(out) + '.attempts.jsonl'), safeJson({ ...row, attempt: 1 }) + '\n', { mode: 0o600 });
+          if (row.rate_limited) await wait(2000);
+          row = await runQuestion(id, ws);
+          row.attempts = 2;
+          overloaded ||= Boolean(row.rate_limited || /TIMEOUT|CHILD_EXIT/i.test(row.err ?? ''));
+        } else row.attempts = 1;
+        failures += Number(Boolean(row.err));
         appendFileSync(out, safeJson(row) + '\n', { mode: 0o600 });
         finished++;
         console.log(arm + ' n=' + wanted.length + ' ' + finished + '/' + wanted.length + ' ' + id + ' ms=' + row.ms + ' error=' + Boolean(row.err));
         if (row.err === 'TOKEN_BUDGET_LIMIT') stop = true;
-      }
-    }));
+      }));
+      if (adaptive && overloaded) concurrency = Math.max(1, Math.floor(concurrency / 2));
+      else if (adaptive && !failures) concurrency = Math.min(MAX_CONCURRENCY, concurrency * 2);
+      appendFileSync(concurrencyLog, safeJson({time:new Date().toISOString(), attempted:ids.length, concurrency:before, next:concurrency, failures, overloaded})+'\n');
+    }
     const rows = readRows(out);
     const byId = new Map(rows.map(r => [r.id, r]));
     const tmp = out + '.sorted-' + process.pid;
