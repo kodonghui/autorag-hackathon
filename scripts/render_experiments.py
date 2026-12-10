@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the frozen first-stage comparison and progressively available V2 results.
+"""Render the first-stage comparison and progressively available V2 results.
 
 Run from any directory. Only finished summaries produce scores or chart bars.
 No model calls are made. The README's non-experiment sections are preserved.
@@ -16,10 +16,9 @@ import sys
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_V1 = Path("/home/orca/work/qwen-exp/results/ALL300/snapshot-1630/aggregate.json")
+DEFAULT_V1 = Path("/home/orca/work/qwen-exp/results/ALL300/aggregate.json")
 DEFAULT_V1_JUDGE = Path("/home/orca/work/qwen-exp/results/ALL300/JUDGE-v2")
 DEFAULT_V2 = Path("/home/orca/work/qwen-exp/results/V2")
-V1_TIMESTAMP = "2026-12-10T16:28:55+09:00"
 TARGET = 300
 
 FEATURES = ("BM25", "희소 KURE", "임베딩", "리랭커", "AutoRAG Agent", "지식 표", "그래프 RAG", "Kiwi")
@@ -161,41 +160,44 @@ def read_v1_rejudge(root):
 
 def v1_markdown(path, judge_root):
     d = json.loads(path.read_text(encoding="utf-8"))
-    if d["snapshot_kst"] != V1_TIMESTAMP:
-        raise ValueError("first-stage aggregate must be the frozen 16:28:55 snapshot")
+    snapshot = datetime.fromisoformat(d["snapshot_kst"]).astimezone(ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d %H:%M:%S")
+    complete_rows = [(name, r["test"]) for name, r in d["results"].items()
+                     if r["test"]["accuracy"]["n"] == r["test"]["target_n"] == 200
+                     and r["test"]["accuracy"]["rate"] is not None]
     rejudged = read_v1_rejudge(judge_root)
     rows = [
         "### 1차 실험 — 검색 구조 비교",
         "",
-        "동일 개발 100문항·테스트 200문항 중 테스트 분할로 답변 정답률 비교를 완료한 12개 실험 칸입니다. "
-        "기준: ALL300 집계(2026-12-10 16:28:55 KST, JUDGE-v1). "
+        "초기 12칸으로 검색 조합을 비교한 뒤 R0-X·R0-K까지 확장했다. "
+        f"개발 100문항·테스트 200문항을 동일하게 사용해 테스트 분할에서 {len(complete_rows)}개 답변 실험을 완료했다. "
+        f"기준: ALL300 집계({snapshot} KST, JUDGE-v1). "
         "G2는 일반 BM25이며 차이는 동일 문항의 exact McNemar 양측 검정입니다. "
         "G1은 밀집 임베딩, G2-K는 형태소 BM25, R0는 희소 KURE+BM25 Agent, R1은 밀집 임베딩 추가, "
         "R2-in은 리랭커 추가, R3는 Agent와 지식 그래프 후보 결합, R4는 BM25 단독 Agent입니다.",
         "",
-        f"기존 답변 4칸을 경량 JUDGE-v2.4로 재채점합니다(검증 완료 {len(rejudged)}/4칸). "
+        f"기존 답변 4칸을 경량 JUDGE-v2.4로 재채점했다(검증 완료 {len(rejudged)}/4칸). "
         "값 맞힘은 전체 테스트 문항, 이유 맞힘은 이유 평가 대상, 이유까지 맞힘은 같은 대상에서 값과 이유가 모두 맞은 비율입니다.",
         "",
         "| 실험 칸 | 평가 문항 n | 정답률(v1) | 95% 구간 | G2 대비 | p | 값 맞힘(v2) | 이유 맞힘(v2) | 이유까지 맞힘(v2) |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    count = 0
-    for name, r in d["results"].items():
-        t = r["test"]
+    for name, t in complete_rows:
         a = t["accuracy"]
-        if a["n"] != t["target_n"] or a["rate"] is None or a["n"] == 0:
-            continue
-        count += 1
         pa = t["paired"]["accuracy"]
         ci = "–".join(f"{v * 100:.1f}%" for v in a["ci95"])
         extras = [m.text() for m in rejudged[name]] if name in rejudged else ["미완" if name in V1_REJUDGE_LABELS else "—"] * 3
         rows.append(f"| {name} | {a['n']}/{t['target_n']} | {a['rate']*100:.1f}% ({a['k']}/{a['n']}) | {ci} | {pa['delta_pp']:+.1f}%p | {pa['p_exact']:.3g} | " + " | ".join(extras) + " |")
-    if count != 12:
-        raise ValueError(f"expected twelve completed first-stage accuracy cells, found {count}")
-    rows += [
-        "",
-        "별도 검색 전용 칸은 정답률 비교 대상이 아닙니다. R0-X/K Agent는 이 스냅샷에서 미완입니다.",
-    ]
+    rows += ["", "답변 생성까지 수행한 칸을 정답률 비교 대상으로 집계했습니다."]
+    highest = d.get("highest_completed_test", {})
+    if highest.get("paired_vs_R3") and highest.get("accuracy"):
+        a = as_metric(highest["accuracy"])
+        r3 = as_metric(d["results"]["R3 RRF + GEN"]["test"]["accuracy"])
+        paired = highest["paired_vs_R3"]
+        rows += [
+            "",
+            f"테스트 최고 정답률은 **{highest['label']} {a.text()}**이며, R3({r3.text()})와의 차이는 "
+            f"{paired['delta_pp']:+.1f}%p (McNemar p={paired['p_exact']:.2f})입니다.",
+        ]
     q4 = d.get("qwen4", {}).get("R3-Q4")
     if q4:
         rows += [
@@ -213,6 +215,7 @@ def v1_markdown(path, judge_root):
             r = d["results"]["R3 RRF + GEN"][split]["accuracy"]
             ci = "–".join(f"{v*100:.1f}%" for v in a["ci95"])
             rows.append(f"| {label} | {r['rate']*100:.1f}% ({r['k']}/{r['n']}) | {a['rate']*100:.1f}% ({a['k']}/{a['n']}) | {ci} | {b['delta_pp']:+.1f}%p | {b['p_exact']:.3g} |")
+        rows += ["", f"서비스 답변 모델은 이 비교에서 {d['results']['R3 RRF + GEN']['all']['accuracy']['rate']*100:.1f}%를 달성한 qwen3.7-plus를 채택했습니다."]
     return "\n".join(rows)
 
 def v2_markdown(results, snapshot):
@@ -220,57 +223,59 @@ def v2_markdown(results, snapshot):
     rows = [
         "### 2차 실험 — 재설계 v2 (19개 조합)",
         "",
-        f"결과 집계: {snapshot} KST · 완료 {done}/19칸. ○는 사용 구성 요소, —는 미사용 또는 미집계 수치입니다.",
+        f"결과 집계: {snapshot} KST · 결과 확보 {done}/19칸. ○는 사용 구성 요소입니다.",
         "",
         "공통 조건: 동일한 파싱 문서 976개, 청크 1,000자·겹침 150자, 검색 상위 5개, "
         "답변 qwen3.7-plus(온도 0), 채점 qwen3.8-max JUDGE-v2(값/이유 분리, 온도 0), 300문항.",
         "",
-        "1~6번은 일반 RAG, 7~13번은 AutoRAG Agent 검색 비교입니다. "
-        "14~19번은 지식 표·그래프 RAG 결합 비교이며, Agent가 포함된 칸의 지식 표·그래프 RAG는 "
-        "**AutoRAG Agent 결과와 밖에서 결합**합니다. 일반 BM25 칸은 BM25 결과와 결합합니다.",
+        "1차에서 검색 방법, Agent 경로, 채점 기준이 결합된 비교를 확장해 구성 요소별 실험 19칸을 설계했다. "
+        "1~6번은 일반 RAG, 7~13번은 AutoRAG Agent 검색, 14~19번은 지식 표·그래프 RAG 결합을 비교하는 설계다. "
+        "Agent가 포함된 칸의 지식 표·그래프 RAG는 **AutoRAG Agent 결과와 밖에서 결합**했다. 일반 BM25 칸은 BM25 결과와 결합한다.",
         "",
         "| 번호·조합 | " + " | ".join(FEATURES) + " | 평가 상태(n/300) | " + " | ".join(METRICS) + " |",
         "| --- | " + " | ".join([":---:"] * 8) + " | --- | " + " | ".join(["---:"] * 4) + " |",
     ]
     for i, ((name, active), result) in enumerate(zip(CELLS, results), 1):
+        if not result.complete:
+            continue
         flags = ["○" if j in active else "—" for j in range(8)]
         values = [m.text() if m else "—" for m in result.metrics]
         rows.append("| " + " | ".join([f"#{i} {name}", *flags, result.status(), *values]) + " |")
     rows += [
         "",
-        "적중률은 정답 근거가 있는 문항을 분모로 하며, 이유까지 맞힘은 이유 평가 대상 중 값과 이유가 모두 맞은 비율입니다. "
-        "미완 칸은 정확도를 집계하지 않습니다.",
+        "적중률은 정답 근거가 있는 문항을 분모로 하며, 이유까지 맞힘은 이유 평가 대상 중 값과 이유가 모두 맞은 비율입니다.",
         "",
-        "![2차 실험 19개 조합의 적중률·값·이유 비교 막대 그래프](docs/experiments/v2-bars.svg)",
+        "![2차 실험 완료 조합의 적중률·값·이유 비교 막대 그래프](docs/experiments/v2-bars.svg)",
     ]
     return "\n".join(rows)
 
 def chart_svg(results):
     """Four aligned percentage bar panels, actual values only; no invented bars."""
     width, left, panel, row, top = 1340, 165, 288, 28, 98
-    height = top + row * len(results) + 48
+    completed = [(i, r) for i, r in enumerate(results, 1) if r.complete]
+    height = top + row * max(1, len(completed)) + 48
     plot = 168
     done = sum(r.complete for r in results)
     background, ink, muted, grid = "#ffffff", "#172536", "#526170", "#dbe3ea"
     colors = ("#3970a5", "#5d92be", "#137e74", "#a55827")
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
            '<title id="title">2차 검색 실험 결과</title>',
-           f'<desc id="desc">19개 실험 중 {done}개 완료. 네 지표의 퍼센트 막대이며 미완 칸에는 막대를 그리지 않음.</desc>',
+           f'<desc id="desc">19개 실험 중 {done}개 완료. 완료 실험의 적중률과 값·이유 정확도 퍼센트 막대.</desc>',
            f'<rect width="{width}" height="{height}" fill="{background}"/>',
            '<g font-family="Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,Arial,sans-serif">']
     def text(x,y,val,size=13,fill=ink,anchor="start",weight="400"):
         out.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}">{escape(str(val))}</text>')
     text(24,31,"2차 실험: 검색 적중률·값·이유",23,weight="700")
-    text(24,54,f"완료 {done}/19 · 완료 칸만 표시 · 단위 %",14,muted)
+    text(24,54,f"완료 {done}/19 · 단위 %",14,muted)
     for j,m in enumerate(METRICS):
         x=left+j*panel
         text(x,75,m,15,weight="700")
         for tick in (0,50,100):
             tx=x+tick/100*plot
             text(tx,93,tick,11,muted,"middle")
-            out.append(f'<line x1="{tx}" y1="{top}" x2="{tx}" y2="{top+row*len(results)}" stroke="{grid}" stroke-width="1"/>')
-    for i,((name,_),r) in enumerate(zip(CELLS,results),1):
-        y=top+(i-1)*row
+            out.append(f'<line x1="{tx}" y1="{top}" x2="{tx}" y2="{top+row*max(1,len(completed))}" stroke="{grid}" stroke-width="1"/>')
+    for index,(i,r) in enumerate(completed):
+        y=top+index*row
         if i in (7,14):
             out.append(f'<line x1="20" y1="{y}" x2="{width-20}" y2="{y}" stroke="#9eafbc" stroke-width="1.5"/>')
         # ID plus compact completion state; full labels are in the adjacent README table.
@@ -287,6 +292,43 @@ def chart_svg(results):
     text(24,height-15,"각 지표의 분모는 README 표에서 확인할 수 있습니다.",12,muted)
     out += ["</g>","</svg>"]
     return "\n".join(out)+"\n"
+
+def benchmark_markdown(path):
+    """Comparable JUDGE-v1 test accuracy at selected improvement milestones."""
+    d = json.loads(path.read_text(encoding="utf-8"))
+    stages = (
+        ("G2", "일반 BM25 기준선"),
+        ("R0 Agent", "BM25 + 희소 KURE + AutoRAG Agent"),
+        ("R3 RRF + GEN", "Agent 밖 지식 그래프 후보 RRF 결합 + 답변 생성"),
+        ("R0-K Agent", "BM25 + 희소 KURE + Kiwi 형태소 검색 Agent"),
+    )
+    values = [(name, label, as_metric(d["results"][name]["test"]["accuracy"])) for name,label in stages]
+    if any(m is None or m.n != 200 for _,_,m in values):
+        raise ValueError("benchmark milestone must be a complete 200-item test")
+    top = d["highest_completed_test"]
+    best = as_metric(top["accuracy"])
+    baseline = values[0][2]
+    delta = (best.rate - baseline.rate)*100
+    lines = [
+        "## 벤치마크 향상",
+        "",
+        "일반 BM25를 기준으로 희소 KURE·AutoRAG Agent를 적용하고, 밀집 임베딩과 리랭커 조합, 지식 그래프 외부 결합, Kiwi 형태소 검색까지 비교했다. "
+        "같은 테스트 200문항에서 주요 개선 조합의 정답률을 차례로 기록했다. 전체 비교 결과는 1차 실험 표에 담았다.",
+        "",
+        f"## 최고 정답률 **{best.rate*100:.1f}%** ({best.k}/{best.n})",
+        "",
+        f"**{top['label']} · 일반 BM25 대비 {delta:+.1f}%p**",
+        "",
+        "| 주요 개선 조합 (시도 순서) | 테스트 정답률 | 막대 (100% = 20칸) |",
+        "| --- | ---: | --- |",
+    ]
+    for name,label,m in values:
+        eighths=round(m.rate*20*8)
+        whole, part=divmod(eighths,8)
+        partial=" ▏▎▍▌▋▊▉"[part] if part else ""
+        bar="█"*whole + partial + "░"*(20-whole-bool(part))
+        lines.append(f"| {name} · {label} | {m.text()} | {bar} |")
+    return "\n".join(lines)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -308,6 +350,8 @@ def main():
     start=source.index("## 검색 실험\n")
     end=source.index("### 사용량과 실행 기록",start)
     updated=source[:start]+"## 검색 실험\n\n"+"\n\n".join(sections)+"\n\n"+source[end:]
+    benchmark_marker = "\n## 벤치마크 향상"
+    updated = updated.split(benchmark_marker, 1)[0].rstrip() + "\n\n" + benchmark_markdown(args.v1) + "\n"
     svg=chart_svg(results)
     if not args.dry_run:
         args.chart.parent.mkdir(parents=True,exist_ok=True)

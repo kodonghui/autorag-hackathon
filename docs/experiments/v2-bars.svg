@@ -1,38 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="678" viewBox="0 0 1340 678" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="286" viewBox="0 0 1340 286" role="img" aria-labelledby="title desc">
 <title id="title">2차 검색 실험 결과</title>
-<desc id="desc">19개 실험 중 5개 완료. 네 지표의 퍼센트 막대이며 미완 칸에는 막대를 그리지 않음.</desc>
-<rect width="1340" height="678" fill="#ffffff"/>
+<desc id="desc">19개 실험 중 5개 완료. 완료 실험의 적중률과 값·이유 정확도 퍼센트 막대.</desc>
+<rect width="1340" height="286" fill="#ffffff"/>
 <g font-family="Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,Arial,sans-serif">
 <text x="24" y="31" font-size="23" fill="#172536" text-anchor="start" font-weight="700">2차 실험: 검색 적중률·값·이유</text>
-<text x="24" y="54" font-size="14" fill="#526170" text-anchor="start" font-weight="400">완료 5/19 · 완료 칸만 표시 · 단위 %</text>
+<text x="24" y="54" font-size="14" fill="#526170" text-anchor="start" font-weight="400">완료 5/19 · 단위 %</text>
 <text x="165" y="75" font-size="15" fill="#172536" text-anchor="start" font-weight="700">hit@5 다</text>
 <text x="165.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">0</text>
-<line x1="165.0" y1="98" x2="165.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="165.0" y1="98" x2="165.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="249.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">50</text>
-<line x1="249.0" y1="98" x2="249.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="249.0" y1="98" x2="249.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="333.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">100</text>
-<line x1="333.0" y1="98" x2="333.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="333.0" y1="98" x2="333.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="453" y="75" font-size="15" fill="#172536" text-anchor="start" font-weight="700">hit@5 하나라도</text>
 <text x="453.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">0</text>
-<line x1="453.0" y1="98" x2="453.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="453.0" y1="98" x2="453.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="537.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">50</text>
-<line x1="537.0" y1="98" x2="537.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="537.0" y1="98" x2="537.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="621.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">100</text>
-<line x1="621.0" y1="98" x2="621.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="621.0" y1="98" x2="621.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="741" y="75" font-size="15" fill="#172536" text-anchor="start" font-weight="700">값 맞힘</text>
 <text x="741.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">0</text>
-<line x1="741.0" y1="98" x2="741.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="741.0" y1="98" x2="741.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="825.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">50</text>
-<line x1="825.0" y1="98" x2="825.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="825.0" y1="98" x2="825.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="909.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">100</text>
-<line x1="909.0" y1="98" x2="909.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="909.0" y1="98" x2="909.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="1029" y="75" font-size="15" fill="#172536" text-anchor="start" font-weight="700">이유까지 맞힘</text>
 <text x="1029.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">0</text>
-<line x1="1029.0" y1="98" x2="1029.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="1029.0" y1="98" x2="1029.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="1113.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">50</text>
-<line x1="1113.0" y1="98" x2="1113.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="1113.0" y1="98" x2="1113.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="1197.0" y="93" font-size="11" fill="#526170" text-anchor="middle" font-weight="400">100</text>
-<line x1="1197.0" y1="98" x2="1197.0" y2="630" stroke="#dbe3ea" stroke-width="1"/>
+<line x1="1197.0" y1="98" x2="1197.0" y2="238" stroke="#dbe3ea" stroke-width="1"/>
 <text x="24" y="116" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#01</text>
 <text x="64" y="116" font-size="12" fill="#526170" text-anchor="start" font-weight="400">완료</text>
 <rect x="165" y="103" width="52.71" height="13" rx="2" fill="#3970a5"/>
@@ -53,122 +53,36 @@
 <text x="916" y="143" font-size="12" fill="#172536" text-anchor="start" font-weight="400">36.0%</text>
 <rect x="1029" y="131" width="57.06" height="13" rx="2" fill="#a55827"/>
 <text x="1204" y="143" font-size="12" fill="#172536" text-anchor="start" font-weight="400">34.0%</text>
-<text x="24" y="172" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#03</text>
-<text x="64" y="172" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="172" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="172" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="172" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="172" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="200" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#04</text>
+<text x="24" y="172" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#04</text>
+<text x="64" y="172" font-size="12" fill="#526170" text-anchor="start" font-weight="400">완료</text>
+<rect x="165" y="159" width="38.21" height="13" rx="2" fill="#3970a5"/>
+<text x="340" y="171" font-size="12" fill="#172536" text-anchor="start" font-weight="400">22.7%</text>
+<rect x="453" y="159" width="76.42" height="13" rx="2" fill="#5d92be"/>
+<text x="628" y="171" font-size="12" fill="#172536" text-anchor="start" font-weight="400">45.5%</text>
+<rect x="741" y="159" width="89.60" height="13" rx="2" fill="#137e74"/>
+<text x="916" y="171" font-size="12" fill="#172536" text-anchor="start" font-weight="400">53.3%</text>
+<rect x="1029" y="159" width="80.30" height="13" rx="2" fill="#a55827"/>
+<text x="1204" y="171" font-size="12" fill="#172536" text-anchor="start" font-weight="400">47.8%</text>
+<text x="24" y="200" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#05</text>
 <text x="64" y="200" font-size="12" fill="#526170" text-anchor="start" font-weight="400">완료</text>
-<rect x="165" y="187" width="38.21" height="13" rx="2" fill="#3970a5"/>
-<text x="340" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">22.7%</text>
-<rect x="453" y="187" width="76.42" height="13" rx="2" fill="#5d92be"/>
-<text x="628" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">45.5%</text>
-<rect x="741" y="187" width="89.60" height="13" rx="2" fill="#137e74"/>
-<text x="916" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">53.3%</text>
-<rect x="1029" y="187" width="80.30" height="13" rx="2" fill="#a55827"/>
-<text x="1204" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">47.8%</text>
-<text x="24" y="228" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#05</text>
+<rect x="165" y="187" width="73.13" height="13" rx="2" fill="#3970a5"/>
+<text x="340" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">43.5%</text>
+<rect x="453" y="187" width="106.73" height="13" rx="2" fill="#5d92be"/>
+<text x="628" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">63.5%</text>
+<rect x="741" y="187" width="103.04" height="13" rx="2" fill="#137e74"/>
+<text x="916" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">61.3%</text>
+<rect x="1029" y="187" width="89.81" height="13" rx="2" fill="#a55827"/>
+<text x="1204" y="199" font-size="12" fill="#172536" text-anchor="start" font-weight="400">53.5%</text>
+<text x="24" y="228" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#06</text>
 <text x="64" y="228" font-size="12" fill="#526170" text-anchor="start" font-weight="400">완료</text>
-<rect x="165" y="215" width="73.13" height="13" rx="2" fill="#3970a5"/>
-<text x="340" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">43.5%</text>
-<rect x="453" y="215" width="106.73" height="13" rx="2" fill="#5d92be"/>
-<text x="628" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">63.5%</text>
-<rect x="741" y="215" width="103.04" height="13" rx="2" fill="#137e74"/>
-<text x="916" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">61.3%</text>
-<rect x="1029" y="215" width="89.81" height="13" rx="2" fill="#a55827"/>
-<text x="1204" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">53.5%</text>
-<text x="24" y="256" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#06</text>
-<text x="64" y="256" font-size="12" fill="#526170" text-anchor="start" font-weight="400">완료</text>
-<rect x="165" y="243" width="40.85" height="13" rx="2" fill="#3970a5"/>
-<text x="340" y="255" font-size="12" fill="#172536" text-anchor="start" font-weight="400">24.3%</text>
-<rect x="453" y="243" width="69.84" height="13" rx="2" fill="#5d92be"/>
-<text x="628" y="255" font-size="12" fill="#172536" text-anchor="start" font-weight="400">41.6%</text>
-<rect x="741" y="243" width="80.64" height="13" rx="2" fill="#137e74"/>
-<text x="916" y="255" font-size="12" fill="#172536" text-anchor="start" font-weight="400">48.0%</text>
-<rect x="1029" y="243" width="86.64" height="13" rx="2" fill="#a55827"/>
-<text x="1204" y="255" font-size="12" fill="#172536" text-anchor="start" font-weight="400">51.6%</text>
-<line x1="20" y1="266" x2="1320" y2="266" stroke="#9eafbc" stroke-width="1.5"/>
-<text x="24" y="284" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#07</text>
-<text x="64" y="284" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="284" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="284" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="284" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="284" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="312" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#08</text>
-<text x="64" y="312" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="312" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="312" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="312" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="312" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="340" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#09</text>
-<text x="64" y="340" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="340" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="340" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="340" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="340" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="368" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#10</text>
-<text x="64" y="368" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="368" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="368" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="368" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="368" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="396" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#11</text>
-<text x="64" y="396" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="396" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="396" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="396" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="396" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="424" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#12</text>
-<text x="64" y="424" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="424" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="424" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="424" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="424" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="452" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#13</text>
-<text x="64" y="452" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="452" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="452" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="452" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="452" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<line x1="20" y1="462" x2="1320" y2="462" stroke="#9eafbc" stroke-width="1.5"/>
-<text x="24" y="480" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#14</text>
-<text x="64" y="480" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="480" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="480" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="480" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="480" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="508" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#15</text>
-<text x="64" y="508" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="508" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="508" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="508" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="508" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="536" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#16</text>
-<text x="64" y="536" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="536" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="536" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="536" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="536" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="564" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#17</text>
-<text x="64" y="564" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="564" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="564" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="564" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="564" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="592" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#18</text>
-<text x="64" y="592" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="592" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="592" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="592" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="592" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="620" font-size="14" fill="#172536" text-anchor="start" font-weight="700">#19</text>
-<text x="64" y="620" font-size="12" fill="#526170" text-anchor="start" font-weight="400">미완</text>
-<text x="169" y="620" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="457" y="620" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="745" y="620" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="1033" y="620" font-size="12" fill="#526170" text-anchor="start" font-weight="400">—</text>
-<text x="24" y="663" font-size="12" fill="#526170" text-anchor="start" font-weight="400">각 지표의 분모는 README 표에서 확인할 수 있습니다.</text>
+<rect x="165" y="215" width="40.85" height="13" rx="2" fill="#3970a5"/>
+<text x="340" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">24.3%</text>
+<rect x="453" y="215" width="69.84" height="13" rx="2" fill="#5d92be"/>
+<text x="628" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">41.6%</text>
+<rect x="741" y="215" width="80.64" height="13" rx="2" fill="#137e74"/>
+<text x="916" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">48.0%</text>
+<rect x="1029" y="215" width="86.64" height="13" rx="2" fill="#a55827"/>
+<text x="1204" y="227" font-size="12" fill="#172536" text-anchor="start" font-weight="400">51.6%</text>
+<text x="24" y="271" font-size="12" fill="#526170" text-anchor="start" font-weight="400">각 지표의 분모는 README 표에서 확인할 수 있습니다.</text>
 </g>
 </svg>
