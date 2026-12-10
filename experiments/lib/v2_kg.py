@@ -49,6 +49,17 @@ PROJECT = re.compile(r'PJ-\d{3}', re.I)
 FIELDS = {'table': ('project','item','value','date','previous_value','reason','status'),
           'graph': ('project','entity_type','entity','relation','value','unit','date',
                     'previous_value','reason','status','target_type')}
+UNIFIED_PROMPT = """업무 인수인계 자료의 현재 청크에서 명시된 사실만 추출한다. JSON만 출력한다.
+표와 그래프에 공통으로 쓰는 행: 대상, 항목, 값, 날짜, 이전 값, 이유, 상태, 행동 주체, 관계 대상, 근거. 
+1. 사업번호(project), 주인(entity), 유형(entity_type: 사업|거래처|고객사|품목|계약|사람|일정|장소|장비|발주|값|문서)을 식별한다. 모든 명시된 업무 항목을 독립 행으로 만들고 라벨을 relation에 그대로 쓴다. 문서 표의 항목|내용, 필드: 값 형식을 읽는다.
+2. 매입/매출 단가/공급가를 분리하고 수량, 품목, 사양, 정확한 납품일, 구축 시작·종료, 검수일·결과, 점검일, 발주번호, 납품장소, 서비스 태그 전체, 고객사·총판·각 담당, 출발장소, 전력, 후속 조치, 계약, 승인 등을 빠짐없이 추출한다. 다른 일정 라벨로 바꾸지 않는다. 날짜 YYYY-MM-DD, 금액 숫자, 단위 unit.
+3. 값 변경은 이전 값과 변경 이유를 동일 사실 행에 저장한다. 누가(actor), 무엇을(relation/value), 누구와(target), 왜(reason)를 적고 승인·소속·근거 메일은 별도 관계 행으로도 추출한다. 문서에 있는 관련 문서 이름만 linked_document에 기록한다.
+4. 각 청크의 명시된 사실을 짧은 사업·문서 단위 요약 행(relation=요약)으로도 하나 만든다. 요약이 다른 항목 행을 대체하지 않는다. 문서 버전·보관 사본·비밀/접근 제한 표기가 있을 때 별도 행으로 보존한다. 비밀 값 자체를 요약하지 않는다. 기록에 없는 값이나 부재는 지어내지 않는다.
+형식: {"rows":[{"project":"PJ-001","entity_type":"사업","entity":"사업 또는 사실 주인 이름","relation":"원문 라벨","value":"값","unit":null,"date":null,"previous_value":null,"reason":null,"status":"확정|제안|취소|언급","target_type":null,"actor":null,"target":null,"linked_document":null}]}
+값이나 관계 대상이 식별 가능한 엔터티이면 target_type을 적는다. 모르는 칸은 null. 값이 없으면 {"rows":[]}."""
+PROMPTS['unified']=('kg-v2-2', UNIFIED_PROMPT)
+FIELDS['unified']=FIELDS['graph']+('actor','target','linked_document')
+INPUT_CAP=2500
 ALIASES = {
     '수량':'장비수량', '대상수량':'장비수량', '장비수량':'장비수량',
     '규격':'사양', '검수일자':'검수일', '납품일자':'납품일', '납품위치':'납품장소',
@@ -190,6 +201,9 @@ def extract_one(mode, chunk):
                     spent += cost
                     if spent >= LIMIT:
                         stop.set()
+                    if mode=='unified' and u['prompt_tokens']>INPUT_CAP:
+                        stop.set()
+                        raise Stop(f'unified extraction input tokens {u["prompt_tokens"]} exceeded cap {INPUT_CAP}')
                 if result['choices'][0]['finish_reason'] != 'stop':
                     raise ValueError('incomplete extraction output')
                 rows = json.loads(result['choices'][0]['message']['content'])['rows']
@@ -201,13 +215,15 @@ def extract_one(mode, chunk):
                         raise ValueError('invalid extracted row')
                     rr = {k:row.get(k) for k in FIELDS[mode]}
                     rr.update(chunk_id=chunk['chunk_id'],source=chunk['source'])
-                    if mode == 'graph':
+                    if mode in ('graph','unified'):
                         p = PROJECT.search(rr['source'])
                         if p:
                             rr['project_extracted'] = rr['project']
                             rr['project'] = p.group().upper()
                         rr['relation_norm'] = relation(rr['relation'])
                         rr['doc_type'] = Path(rr['source']).stem
+                        if mode=='unified':
+                            rr['item']=rr['relation']
                     cleaned.append(rr)
                 dump(cp, {'identity':identity,'usage':u,'cost_usd_before_cache':cost,'rows':cleaned})
                 return cleaned, False
@@ -267,7 +283,7 @@ def extract(mode, records):
           'model':MODEL,'temperature':0,'chunks_total':len(records),'chunks_done':len(by_id),
           'rows':len(rows),'stats':dict(stats),'errors':errors,'wall_s':time.monotonic()-start,
           'cumulative_estimated_usd_before_cache':spent}
-    if mode=='graph':
+    if mode in ('graph','unified'):
         data['project_path_mismatches']=sum(
             normalize(r.get('project_extracted'))!=normalize(r.get('project')) for r in rows)
         data['relation_counts']=dict(Counter(r['relation_norm'] for r in rows))
@@ -327,11 +343,18 @@ class KnowledgeGraph:
             self.incident[subject].add(i)
             target=None
             if r.get('target_type'):
-                target=self.entity(r['target_type'],r['value'],r['project'])
-                self.names[target]=str(r['value'])
+                target_name=r.get('target') or r['value']
+                target=self.entity(r['target_type'],target_name,r['project'])
+                self.names[target]=str(target_name)
                 self.adj[subject].add(target)
                 self.adj[target].add(subject)
                 self.incident[target].add(i)
+            if r.get('actor'):
+                actor=self.entity('사람',r['actor'],r['project'])
+                self.names[actor]=str(r['actor'])
+                self.adj[subject].add(actor)
+                self.adj[actor].add(subject)
+                self.incident[actor].add(i)
             self.fact_edges.append({'from':subject,'to':target,'project':p,'relation':r['relation'],
                 'value':r['value'],'previous_value':r.get('previous_value'),'reason':r.get('reason'),
                 'source':r.get('source'),'chunk_id':r['chunk_id'],'row_id':i})
