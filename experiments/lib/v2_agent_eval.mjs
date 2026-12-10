@@ -36,15 +36,21 @@ const stopNewQuestion = () => budgetStopped() || Date.now() >= STOP_AT;
 // a cross-process semaphore, not merely a per-arm concurrency cap.
 const DEMO_START = Number(process.env.AGENT_DEMO_LIMIT_START_MS ?? Date.parse('2026-12-10T16:32:00+09:00'));
 const DEMO_END = Number(process.env.AGENT_DEMO_LIMIT_END_MS ?? Date.parse('2026-12-10T17:10:00+09:00'));
-const DEMO_TOTAL = Number(process.env.AGENT_DEMO_TOTAL ?? 8);
-const demoWindow = () => Date.now() >= DEMO_START && Date.now() < DEMO_END && !(process.env.AGENT_DEMO_RELEASE_FILE && existsSync(process.env.AGENT_DEMO_RELEASE_FILE));
+const DEMO_TOTAL = Number(process.env.AGENT_DEMO_TOTAL ?? 200);
+const leaseControl=join(V2,'_ready','lease-control.json');
+function leaseSettings(){
+  try {const x=JSON.parse(readFileSync(leaseControl,'utf8'));return {total:x.total,reserved:x.recording_reserved??2,workerMax:x.worker_max??60};}
+  catch {return {total:DEMO_TOTAL,reserved:2,workerMax:60};}
+}
+const demoWindow = () => existsSync(leaseControl) || (Date.now() >= DEMO_START && Date.now() < DEMO_END);
 const demoDir = join(EXP,'agent-demo-slots');
 const demoLog = join(V2,'agent-demo-slot-events.jsonl');
 async function acquireDemoSlot() {
   if (!demoWindow()) return null;
   mkdirSync(demoDir,{recursive:true,mode:0o700});
   while (demoWindow() && !stopNewQuestion()) {
-    for(let i=0;i<DEMO_TOTAL;i++){
+    const {total,reserved}=leaseSettings();
+    for(let i=reserved;i<total;i++){
       const path=join(demoDir,String(i));
       try {
         const fd=openSync(path,'wx',0o600);
@@ -406,7 +412,8 @@ async function main() {
     const prior = readRows(out);
     if (prior.some(r => !wanted.includes(r.id)) || new Set(prior.map(r => r.id)).size !== prior.length) throw new Error('Output sample mismatch');
     const have = new Set(prior.map(r => r.id));
-    const queue = wanted.filter(id => !have.has(id));
+    let queue = wanted.filter(id => !have.has(id));
+    let retryQueue=[], round=0;
     let stop = false;
     let finished = prior.length;
     async function runQuestion(id, ws) {
@@ -449,16 +456,17 @@ async function main() {
       }
       return roots[i];
     }
-    if (![INITIAL, MAX_CONCURRENCY, RETRIES].every(Number.isSafeInteger) || INITIAL < 1 || MAX_CONCURRENCY < INITIAL || MAX_CONCURRENCY > 32 || RETRIES < 0 || RETRIES > 1)
+    if (![INITIAL, MAX_CONCURRENCY, RETRIES].every(Number.isSafeInteger) || INITIAL < 1 || MAX_CONCURRENCY < INITIAL || MAX_CONCURRENCY > 100 || RETRIES < 0 || RETRIES > 1)
       throw new Error('Invalid concurrency/retry environment');
     const concurrencyLog = join(resultDir, basename(out) + '.concurrency.jsonl');
     let concurrency = INITIAL;
     let overloadedWaves = 0;
-    const adaptive = MAX_CONCURRENCY > INITIAL;
-    while (!stop && queue.length) {
+    const adaptive = true;
+    while (!stop && (queue.length || retryQueue.length)) {
+      if(!queue.length){round++; if(round>3)break; queue=retryQueue;retryQueue=[];await wait(Math.min(30000,1000*2**round));}
       if (stopNewQuestion()) { stop = true; break; }
       const inDemo=demoWindow();
-      const before = inDemo ? Math.min(concurrency,DEMO_TOTAL) : concurrency;
+      const before = Math.min(concurrency,leaseSettings().workerMax);
       const ids = queue.splice(0, before);
       let overloaded = false;
       let failures = 0;
@@ -467,27 +475,23 @@ async function main() {
         const ws = ensureRoot(i);
         let row = await runQuestion(id, ws);
         if(!row){queue.unshift(id);stop=true;return;}
-        const retryable = row.err && row.err !== 'TOKEN_BUDGET_LIMIT';
         overloaded ||= Boolean(row.rate_limited || /TIMEOUT|CHILD_EXIT/i.test(row.err ?? ''));
-        if (retryable && RETRIES && !budgetStopped()) {
-          appendFileSync(join(resultDir, basename(out) + '.attempts.jsonl'), safeJson({ ...row, attempt: 1 }) + '\n', { mode: 0o600 });
-          if (row.rate_limited) await wait(2000);
-          const retry = await runQuestion(id, ws);
-          if(retry)row=retry;
-          row.attempts = retry ? 2 : 1;
-          overloaded ||= Boolean(row.rate_limited || /TIMEOUT|CHILD_EXIT/i.test(row.err ?? ''));
-        } else row.attempts = 1;
-        failures += Number(Boolean(row.err));
-        appendFileSync(out, safeJson(row) + '\n', { mode: 0o600 });
+        row.attempts = round+1;
+        if(row.err){
+          failures++;
+          appendFileSync(join(resultDir,basename(out)+'.attempts.jsonl'),safeJson({...row,attempt:round+1})+'\n',{mode:0o600});
+          if (row.err === 'TOKEN_BUDGET_LIMIT') {stop=true;return;}
+          if(round<3){retryQueue.push(id);return;}
+        }
+        appendFileSync(out,safeJson(row)+'\n',{mode:0o600});
         finished++;
-        console.log(arm + ' n=' + wanted.length + ' ' + finished + '/' + wanted.length + ' ' + id + ' ms=' + row.ms + ' error=' + Boolean(row.err));
-        if (row.err === 'TOKEN_BUDGET_LIMIT') stop = true;
+        console.log(arm+' n='+wanted.length+' '+finished+'/'+wanted.length+' '+id+' ms='+row.ms+' error='+Boolean(row.err));
       }));
       if (adaptive && overloaded) {
         concurrency = Math.max(1, Math.floor(before / 2));
         overloadedWaves++;
         await wait(Math.min(30000,1000 * (2 ** overloadedWaves)));
-      } else if (adaptive && !failures && !inDemo) {
+      } else if (adaptive && !failures) {
         overloadedWaves = 0;
         concurrency = Math.min(MAX_CONCURRENCY, concurrency * 2);
       }

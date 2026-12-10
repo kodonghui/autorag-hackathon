@@ -1,5 +1,5 @@
 """V2 Agent experiments: one fixed dev/test protocol, no live indexes."""
-import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, time, shutil
+import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, time, shutil, contextlib, threading, datetime, fcntl
 from pathlib import Path
 from g_rag_common import DATASET, atomic_json, canonical, read_jsonl, gold_files, sha256_file, kst, now, gen_messages, GEN_MODEL, JUDGE_MODEL
 from qwen_quota_guard import STOP
@@ -11,6 +11,8 @@ READY=ROOT/'_ready'
 LIB=Path(__file__).resolve().parent
 OWN_STOP=ROOT/'AGENT-STOP'
 LEASE_RELEASE=READY/'agent-lease-release.done'
+LEASE_CONTROL=READY/'lease-control.json'
+LEASE_SLOTS=Path('/home/orca/work/qwen-exp/agent-demo-slots')
 NODE='/home/orca/.local/opt/node-v24.22.3-linux-x64/bin/node'
 CALLERS={'exp:v2-agent','exp:V2-AGENT-judge'}
 CELLS={7:('bm25',None),8:('kure',None),9:('embedding',None),
@@ -26,11 +28,34 @@ gen.PROXY='http://127.0.0.1:18765/exp:v2-agent/v1'
 gen.LIMIT=10.0
 gen.CALL_LOG=ROOT/'AGENT-calls.jsonl'
 os.environ['JUDGE_PROXY_CALLER']='exp:V2-AGENT-judge'
+os.environ['JUDGE_MAX_WORKERS']='60'
 import judge_v2 as j
 # Do not write frozen ALL300 paths, including judge log / cache / lease events.
 j.IN=ROOT
 j.OUT=ROOT/'agent-judge'
 j.OUT.mkdir(exist_ok=True)
+def lease_acquire():
+    while not OWN_STOP.exists() and not STOP.exists():
+        x=json.loads(LEASE_CONTROL.read_text())
+        for i in range(x.get('recording_reserved',2),x['total']):
+            p=LEASE_SLOTS/str(i)
+            try: fd=os.open(p,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+            except FileExistsError:continue
+            with os.fdopen(fd,'w') as f:json.dump({'pid':os.getpid(),'caller':'v2-agent','at':kst(now())},f)
+            return p
+        time.sleep(.2)
+    return None
+def lease_release(p):
+    if p:p.unlink()
+@contextlib.contextmanager
+def agent_lease():
+    p=lease_acquire()
+    if p is None:raise RuntimeError('Agent lease stopped')
+    try:yield p
+    finally:lease_release(p)
+gen.lease=agent_lease
+j.acquire_demo_slot=lease_acquire
+j.release_demo_slot=lease_release
 # Judge budget covers its own average/limit; Agent+judge caller guard below.
 def guard():
     if OWN_STOP.exists() or STOP.exists(): raise RuntimeError('Agent or Qwen stop')
@@ -117,8 +142,8 @@ def invoke_agent(cell,split,ws,configpath,qs):
         from g_rag_common import write_jsonl
         write_jsonl(qpath,[{**q,'question_k':' '.join(x.form for x in tok.tokenize(q['question']) if x.form.strip())} for q in qs])
         field='question_k'
-    env={**os.environ,'AGENT_TOKEN_CAP':'0','AGENT_CONCURRENCY':'2','AGENT_MAX_CONCURRENCY':'32',
-         'AGENT_DEMO_RELEASE_FILE':str(LEASE_RELEASE),'AGENT_RETRIES':'1','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
+    env={**os.environ,'AGENT_TOKEN_CAP':'0','AGENT_CONCURRENCY':'60','AGENT_MAX_CONCURRENCY':'60',
+         'AGENT_DEMO_TOTAL':'200','AGENT_RETRIES':'0','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
          'AGENT_BUDGET_STOP_FILE':str(OWN_STOP),'PYTHONDONTWRITEBYTECODE':'1'}
     guard()
     started=time.monotonic()
@@ -184,13 +209,24 @@ def fill(cell,split,qs,chunks,phase):
         if z.get('judge_err'): raise RuntimeError('JUDGE error: '+str(z['judge_err']))
         return {**z,'id':q['id'],'split':split,'type':q['type']}
     # At most two concurrent questions during recording; lease is acquired inside each API.
-    workers=2 if (not LEASE_RELEASE.exists() and kst(now())<'2026-12-10T17:10:00+09:00') else 8
+    workers=60
     pending=[q for q in qs if q['id'] not in have]
     j.OUT=d/'judge-cache';j.OUT.mkdir(exist_ok=True)
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-        for off in range(0,len(pending),workers):
-            for future in cf.as_completed([pool.submit(one,q) for q in pending[off:off+workers]]): 
-                emit(dest,future.result())
+        for attempt in range(4):
+            failed=[]
+            for off in range(0,len(pending),workers):
+                futures={pool.submit(one,q):q for q in pending[off:off+workers]}
+                for future in cf.as_completed(futures):
+                    q=futures[future]
+                    try:emit(dest,future.result())
+                    except Exception as e:
+                        emit(d/f'{phase}.failures.jsonl',dict(id=q['id'],attempt=attempt+1,error=str(e)[:160]))
+                        failed.append(q)
+            if not failed:break
+            if STOP.exists() or OWN_STOP.exists() or j.HALT.is_set():raise RuntimeError('Agent quota/budget stop')
+            pending=failed;time.sleep(2**(attempt+1))
+        if failed:raise RuntimeError(f'{phase} unresolved after retries: {len(failed)}')
     bot(f'V2 AGENT #{cell} {phase}: {len(get(dest))}/300')
 def summary(cell):
     d=ROOT/str(cell); fp=d/'freeze.json'
