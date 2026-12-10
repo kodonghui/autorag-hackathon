@@ -109,15 +109,20 @@ CSS = r"""
 #sc12 h2,#sc13 h2{position:absolute;left:110px;top:130px;font:900 64px/1.25 "Noto Serif KR",serif;letter-spacing:-1px}
 #sc12 .lead{position:absolute;left:110px;top:225px;font:600 32px Pretendard;color:#6b6457}
 .bars12{position:absolute;left:110px;top:300px;width:1700px}
-.bars12 .row{display:grid;grid-template-columns:460px 1fr 180px;align-items:center;height:80px;border-bottom:1px solid #d6cfbf}
+.bars12 .row{display:grid;grid-template-columns:460px 1fr 280px;align-items:center;height:80px;border-bottom:1px solid #d6cfbf}
 .bars12 .row.gap{border-top:3px solid #b9b09d}
 .bars12 .nm{font:800 30px/1.15 Pretendard;word-break:keep-all}
 .bars12 .nm small{display:block;font:600 22px Pretendard;color:#6b6457;margin-top:2px}
 .bars12 .tr{height:36px;background:rgba(255,253,247,.7);border:2px dashed #cfc6b4;position:relative}
 .bars12 .fl{position:absolute;left:0;top:0;bottom:0;width:0;background:#E8732A;transition:width 1.2s cubic-bezier(.23,1,.32,1)}
-.bars12 .v{font:900 40px Pretendard;text-align:right;color:#6b6457}
+.bars12 .v{font:900 40px/1.05 Pretendard;text-align:right;color:#6b6457}
+.bars12 .v small{display:block;font:700 20px Pretendard;color:#6b6457;margin-top:2px}
+.bars12 .row.best .nm,.bars12 .row.best .v{color:#1d1b17}
+.bars12 .row.s2{margin-top:18px;border-top:3px solid #C8321E}
+.bars12 .row.s2 .fl{background:#C8321E}
+.bars12 .row.s2 .v{color:#C8321E}
 .bars12 .row.g .fl{background:#8a8170}
-.src12{position:absolute;left:110px;top:900px;font:600 24px Pretendard;color:#6b6457}
+.src12{position:absolute;left:110px;top:832px;font:600 24px/1.6 Pretendard;color:#6b6457}
 svg.g12{position:absolute;left:0;top:0;width:1920px;height:1080px}
 svg.g12 .nd rect{fill:#fffdf7;stroke:#1d1b17;stroke-width:3}
 svg.g12 .nd.ai rect{stroke:#E8732A;stroke-width:4}
@@ -248,28 +253,111 @@ gb += edge("M810 445V560", True, "호출 실패", 900, 500)
 
 LEG = '<div class="leg12"><span><i style="border-color:#E8732A"></i>AI</span><span><i style="border-color:#2D5BD3"></i>사람</span><span><i style="border-color:#1d1b17;border-style:dashed"></i>조건 분기</span></div>'
 
-# 검색 실험 값은 exp-results.json에서만 읽음. 값이 null이면 '—'와 빈 막대. 숫자를 여기서 만들지 않음.
+# 검색 실험 값은 exp-results.json에서만 읽음. 비어 있으면 '—'와 빈 막대. 숫자를 여기서 만들지 않음.
+# 두 단계(15:16 결정): ① 같은 모델(답변·채점 모델 고정)로 칸 비교 → ② 최고 조합 하나만 답변 모델을 바꿔 '여기까지'.
+# 줄 고르기 규칙(결과표가 오면 자동으로 적용):
+#   - 기준: stage1.baseline_arm(기본 G1). 값이 없으면 일반 RAG 중 정답률이 가장 높은 칸.
+#   - 비교 대상(pool): 문항 수가 select.prefer_n 이상인 칸이 있으면 그 칸들만(F100 우선, DESIGN.md 9절). 기준은 n과 관계없이 넣음.
+#   - 고르는 순서: 기준 → 일반 RAG 최고(기준과 다르면) → R0(Agent 기본) → 전체 최고 → 나머지는 정답률 높은 순(Kiwi 대조 칸 -K·-X는 최고일 때만).
+#   - 최대 select.max_rows 줄. 표시 순서는 일반 RAG 먼저, 그 안에서 정답률 낮은 순 → 마지막 줄이 최고.
+#   - 줄마다 정답률, 95% 구간(correct·n이 있으면 Wilson 구간을 계산, 없으면 결과표의 ci), 기준 대비 차이(%p). n이 다른 줄은 n을 함께 씀.
+#   - ② 줄은 맨 아래에 따로(빨강), 기준 대비 차이도 같이.
 import json
+import math
 EXP = json.loads((ROOT / "exp-results.json").read_text(encoding="utf-8"))
+S1, S2, US, SEL = EXP["stage1"], EXP["stage2"], EXP["usage"], EXP["select"]
 
 
-def bar_row(i, r, prev):
-    v = r.get("value")
-    w = 0 if v is None else max(0.0, min(100.0, float(v) / float(EXP.get("max") or 100) * 100))
-    txt = "—" if v is None else f"{v}{EXP.get('unit') or ''}"
-    sub = r["sub"] + (f" · {r['note']}" if r.get("note") else "")
-    gap = " gap" if prev is not None and prev.get("group") != r.get("group") else ""
-    return (f'<div class="row {r.get("group", "")}{gap}" data-at="{i*120}" data-w="{w:.1f}"><div class="nm">{r["name"]}<small>{sub}</small></div>'
-            f'<div class="tr"><div class="fl"></div></div><div class="v">{txt}</div></div>')
+def stat(a):
+    c, n = a.get("correct"), a.get("n")
+    if c is not None and n:
+        p = c / n
+        z = 1.96
+        den = 1 + z * z / n
+        mid = (p + z * z / (2 * n)) / den
+        half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+        return p * 100, [(mid - half) * 100, (mid + half) * 100], n
+    if a.get("acc") is not None:
+        return float(a["acc"]), a.get("ci"), n
+    return None, None, n
 
 
-bars = "".join(bar_row(i, r, EXP["rows"][i - 1] if i else None) for i, r in enumerate(EXP["rows"]))
-foot = " · ".join(x for x in [EXP.get("metric"), f"{EXP['n']}문항" if EXP.get("n") else None, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
+ARMS = {a["arm"]: a for a in S1["arms"]}
+for a in S1["arms"]:
+    a["_acc"], a["_ci"], a["_n"] = stat(a)
+measured = [a for a in S1["arms"] if a["_acc"] is not None]
+
+
+def pick_rows():
+    if not measured:
+        return [ARMS[k] for k in SEL["fallback_rows"]], None, None
+    big = [a for a in measured if (a["_n"] or 0) >= SEL["prefer_n"]]
+    pool = big or measured
+    key = lambda a: (a["_acc"], a["_n"] or 0)
+    base = ARMS.get(S1["baseline_arm"])
+    if not base or base["_acc"] is None:
+        gs = [a for a in measured if a["group"] == "g"]
+        base = max(gs, key=key) if gs else min(measured, key=key)
+    best = max(pool, key=key)
+    chosen = [base]
+    gbest = [a for a in pool if a["group"] == "g" and a is not base]
+    for a in ([max(gbest, key=key)] if gbest else []) + ([ARMS["R0"]] if ARMS["R0"] in pool else []) + [best]:
+        if a not in chosen:
+            chosen.append(a)
+    rest = sorted([a for a in pool if a not in chosen and not a["arm"].endswith(("-K", "-X"))], key=key, reverse=True)
+    chosen = (chosen + rest)[:SEL["max_rows"]]
+    if best not in chosen:
+        chosen[-1] = best
+    chosen.sort(key=lambda a: (a["group"] != "g", a["_acc"]))
+    return chosen, base, best
+
+
+ROWS12, BASE12, BEST12 = pick_rows()
+NS = [a["_n"] for a in ROWS12 if a.get("_n")]
+NMAIN = max(set(NS), key=NS.count) if NS else None
+
+
+def fmt(v):
+    return f"{v:.1f}%"
+
+
+def row_html(i, a, name, sub, acc, ci, n, cls, at):
+    w = 0 if acc is None else max(0.0, min(100.0, acc))
+    big = "—" if acc is None else fmt(acc)
+    small = []
+    if ci:
+        small.append(f"95% {ci[0]:.0f}–{ci[1]:.0f}")
+    if acc is not None and BASE12 is not None:
+        small.append("기준" if a is BASE12 else f"{acc - BASE12['_acc']:+.1f}%p")
+    if acc is not None and n and NMAIN and n != NMAIN:
+        small.append(f"n={n}")
+    sub = sub + (f" · {a['note']}" if a and a.get("note") else "")
+    return (f'<div class="row {cls}" data-at="{at}" data-w="{w:.1f}"><div class="nm">{name}<small>{sub}</small></div>'
+            f'<div class="tr"><div class="fl"></div></div><div class="v">{big}<small>{" · ".join(small)}</small></div></div>')
+
+
+bars = ""
+for i, a in enumerate(ROWS12):
+    cls = a["group"] + (" gap" if i and ROWS12[i - 1]["group"] != a["group"] else "") + (" best" if a is BEST12 else "")
+    bars += row_html(i, a, a["name"], a["sub"], a["_acc"], a["_ci"], a["_n"], cls, i * 120)
+s2acc, s2ci, s2n = stat(S2)
+src = ARMS.get(S2.get("from_arm") or "")
+bars += row_html(len(ROWS12), None, src["name"] if src else "최고 조합", (src["sub"] + " · " if src else "") + f"답변 {S2['answer_model']}",
+                 s2acc, s2ci, s2n, "s2", len(ROWS12) * 120 + 900)
+lead12 = f"{EXP['dataset']} · 같은 질문 · 답변 {S1['answer_model']} · 채점 {S1['judge_model']}"
+foot1 = " · ".join(x for x in [EXP.get("metric"), f"{NMAIN}문항" if NMAIN else None, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
+use = [f"호출 {US['calls']:,}회" if US.get("calls") is not None else None,
+       f"토큰 {US['tokens']:,}" if US.get("tokens") is not None else None,
+       f"추정 비용 US${US['cost_usd']:,.2f}({US['price_basis']})" if US.get("cost_usd") is not None else None]
+foot2 = " · ".join(x for x in use if x)
+if foot2:
+    foot2 += f" · {US['source']}"
+foot = "<br>".join(x for x in [foot1, foot2] if x)
 
 SC12 = f"""
  <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
   <div class="lbl4"><b>다섯 번째 장</b> · 오늘 만든 것</div>
-  <div class="pn" id="p120"><h2>검색 실험</h2><div class="lead">실제 문서 1,062건 · 같은 질문, 같은 모델</div><div class="bars12">{bars}</div><div class="src12">{foot}</div></div>
+  <div class="pn" id="p120"><h2>검색 실험</h2><div class="lead">{lead12}</div><div class="bars12">{bars}</div><div class="src12">{foot}</div></div>
   <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080">{g_rag}</svg>{LEG}</div>
   <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{ga}</svg>{LEG}</div>
   <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{gb}</svg>{LEG}</div>

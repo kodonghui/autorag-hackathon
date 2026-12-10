@@ -1,16 +1,43 @@
 {
+  "dataset": "실제 문서 1,062건",
   "metric": null,
-  "n": null,
   "source": null,
-  "unit": "%",
-  "max": 100,
-  "rows": [
-    {"arm": "G1", "name": "일반 RAG", "sub": "임베딩만", "group": "g", "value": null, "note": null},
-    {"arm": "G2", "name": "일반 RAG", "sub": "BM25만", "group": "g", "value": null, "note": null},
-    {"arm": "R0", "name": "AutoRAG Agent", "sub": "기본", "group": "r", "value": null, "note": null},
-    {"arm": "R1", "name": "AutoRAG Agent", "sub": "+ 임베딩", "group": "r", "value": null, "note": null},
-    {"arm": "R2", "name": "AutoRAG Agent", "sub": "+ 리랭커", "group": "r", "value": null, "note": null},
-    {"arm": "R3", "name": "AutoRAG Agent", "sub": "+ 지식 그래프", "group": "r", "value": null, "note": null},
-    {"arm": "R5", "name": "AutoRAG Agent", "sub": "모두 합침", "group": "r", "value": null, "note": null}
-  ]
+  "stage1": {
+    "answer_model": "qwen3.7-plus",
+    "judge_model": "qwen3.8-max",
+    "baseline_arm": "G1",
+    "arms": [
+      {"arm": "G1",   "group": "g", "name": "일반 RAG",      "sub": "임베딩만",          "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "G2",   "group": "g", "name": "일반 RAG",      "sub": "BM25만",            "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "G2-K", "group": "g", "name": "일반 RAG",      "sub": "BM25만 · Kiwi",     "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R0",   "group": "r", "name": "AutoRAG Agent", "sub": "기본",              "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R1",   "group": "r", "name": "AutoRAG Agent", "sub": "+ 임베딩",          "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R2",   "group": "r", "name": "AutoRAG Agent", "sub": "+ 리랭커",          "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R3",   "group": "r", "name": "AutoRAG Agent", "sub": "+ 지식 그래프",     "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R4",   "group": "r", "name": "AutoRAG Agent", "sub": "BM25만",            "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R5",   "group": "r", "name": "AutoRAG Agent", "sub": "모두 합침",         "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R4-X", "group": "r", "name": "AutoRAG Agent", "sub": "BM25만 · Kiwi 없음", "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R4-K", "group": "r", "name": "AutoRAG Agent", "sub": "BM25만 · Kiwi",     "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R0-X", "group": "r", "name": "AutoRAG Agent", "sub": "기본 · Kiwi 없음",  "correct": null, "n": null, "acc": null, "ci": null, "note": null},
+      {"arm": "R0-K", "group": "r", "name": "AutoRAG Agent", "sub": "기본 · Kiwi",       "correct": null, "n": null, "acc": null, "ci": null, "note": null}
+    ]
+  },
+  "stage2": {
+    "answer_model": "qwen4-max",
+    "judge_model": "qwen3.8-max",
+    "from_arm": null,
+    "correct": null, "n": null, "acc": null, "ci": null
+  },
+  "usage": {
+    "source": "report.py",
+    "calls": null,
+    "tokens": null,
+    "cost_usd": null,
+    "price_basis": "정가표 기준 추정"
+  },
+  "select": {
+    "max_rows": 5,
+    "prefer_n": 100,
+    "fallback_rows": ["G1", "G2", "R0", "R3", "R5"]
+  }
 }
