@@ -1,0 +1,9 @@
+{
+  "arm": "R4-X",
+  "topK": 5,
+  "traceTags": ["R4-K"],
+  "stripMirrorMd": true,
+  "searchPaths": ["/home/orca/work/qwen-exp/kiwi/X/documents"],
+  "minSync": {"maxChunkSize":4096,"embedder":{"id":"none"},"sparse":{"id":"none"},"bm25":{"enabled":true,"language":"multilingual"}},
+  "rerank": false
+}

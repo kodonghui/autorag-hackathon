@@ -1,0 +1,14 @@
+{
+  "source_id": "26f9055a-4bff-4ee3-9bc6-ec581f6ed04a",
+  "last_synced_at": "2026-12-10T05:44:30.051748657+00:00",
+  "manifest_hash": "sha256:d11c904e07023746073ebefa1c68c811a19d8091057be47bcff78e719ed84764",
+  "chunk_schema_id": "line-cdc+heading",
+  "embedder_id": "none",
+  "embedder": {
+    "model": "none",
+    "dimension": 1
+  },
+  "collection_path": "store",
+  "sparse_id": null,
+  "bm25_language": "multilingual"
+}

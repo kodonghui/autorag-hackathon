@@ -14,7 +14,8 @@ import { traceLLM } from './lstrace.mjs';
 
 const EXP = '/home/orca/work/qwen-exp';
 const SOURCE = '/home/orca/data/bootcamp-dummynator-scale';
-const BASE = 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1';
+// Explicit opt-in prevents changing URL-bearing cache identities in old runs.
+const BASE = process.env.AGENT_QWEN_BASE_URL ?? 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1';
 const RERANK_BASE = BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
 const MODEL = 'qwen3.7-plus';
 const VERSION = 'AGENT-2.16.4-v1';
@@ -99,6 +100,8 @@ async function main() {
   const questions = readRows(args['--golden'] ?? join(SOURCE, 'golden-dev.jsonl'));
   const wanted = args['--sample'] === 'all' ? questions.map(q => q.id) : readFileSync(args['--sample'], 'utf8').trim().split(/\s+/);
   const questionById = new Map(questions.map(q => [q.id, q]));
+  const questionField = args['--question-field'] ?? 'question';
+  if (wanted.some(id => typeof questionById.get(id)?.[questionField] !== 'string')) throw new Error('Missing question field');
   if (new Set(wanted).size !== wanted.length || wanted.some(id => !questionById.has(id))) throw new Error('Invalid question sample');
   const out = resolve(args['--out']);
   const resultDir = dirname(out);
@@ -143,6 +146,7 @@ async function main() {
         outputs: { text: '[본문 전체 마스킹]', http: call.http, cache_hit: !!call.cache_hit },
         usage: call.usage, start, end,
         error: call.error ? 'QWEN_CALL_FAILED' : (call.http >= 400 ? 'HTTP ' + call.http : null),
+        tags: conf.traceTags ?? [],
         metadata: { question_id: q.id, sample_n: wanted.length, cache_hit: !!call.cache_hit, call_id: call.call_id }
       }).then(id => { call.trace_ok = !!id; call.trace_run_id = id; }).catch(() => { call.trace_ok = false; }));
     }
@@ -265,11 +269,11 @@ async function main() {
       limits: { mergedEvidenceCeiling: 15, minSyncTopK: 8, prefetch: { minSyncTopK: 8, sectionLimit: 8 } },
       toolCallBurstGuard: { maxCalls: 12, windowMs: 60000 }
     };
-    const { arm: ignoredArm, topK: k = 5, agentOptions, ...overrides } = conf;
+    const { arm: ignoredArm, topK: k = 5, agentOptions, traceTags, stripMirrorMd, ...overrides } = conf;
     const options = merge(defaults, agentOptions ?? overrides);
     mkdirSync(options.piAgentDir, { recursive: true, mode: 0o700 });
     const agent = new AutoRAGAgent(options);
-    const docRoot = join(SOURCE, 'documents');
+    const docRoot = resolve(options.searchPaths[0]);
     const stageFile = join(ws, '.autorag/.minsync-autorag-staging.json');
     const reverse = new Map();
     if (existsSync(stageFile)) {
@@ -280,16 +284,20 @@ async function main() {
     function toDoc(src) {
       const s = String(src ?? '').replaceAll('\\', '/');
       const mapped = reverse.get(s) ?? reverse.get(basename(s));
-      if (mapped) return mapped;
-      if (isAbsolute(s) && s.startsWith(docRoot + '/')) return 'documents/' + relative(docRoot, s);
+      if (mapped) return stripMirrorMd ? mapped.replace(/\.md$/, '') : mapped;
+      if (isAbsolute(s) && s.startsWith(docRoot + '/')) {
+        const path = 'documents/' + relative(docRoot, s);
+        return stripMirrorMd ? path.replace(/\.md$/, '') : path;
+      }
       const idx = s.indexOf('/documents/');
-      return (idx >= 0 ? s.slice(idx + 1) : s).replace(/\.md$/, '');
+      const path = idx >= 0 ? s.slice(idx + 1) : s;
+      return stripMirrorMd ? path.replace(/\.md(?:\.md)?$/, '') : path.replace(/\.md$/, '');
     }
     const started = Date.now();
     let row, timer;
     try {
       const response = await Promise.race([
-        agent.searchDocuments(q.question, { routeOverride: 'local', scope: docRoot, topK: k, signal: AbortSignal.timeout(QUESTION_TIMEOUT) }),
+        agent.searchDocuments(q[questionField], { routeOverride: 'local', scope: docRoot, topK: k, signal: AbortSignal.timeout(QUESTION_TIMEOUT) }),
         new Promise((_, reject) => { timer = setTimeout(() => { agent.abort(); reject(new Error('QUESTION_TIMEOUT')); }, QUESTION_TIMEOUT); })
       ]);
       const rawResults = (response.results ?? []).slice(0, k);

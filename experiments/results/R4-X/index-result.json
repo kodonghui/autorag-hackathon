@@ -1,0 +1,37 @@
+{
+  "source": "/home/orca/work/qwen-exp/kiwi/X/documents",
+  "workspace": "/home/orca/work/qwen-exp/ws/KX-B",
+  "index_ms": 12363,
+  "error": null,
+  "result": {
+    "scanned": 976,
+    "written": 976,
+    "deleted": 0,
+    "skipped": 0,
+    "indexPath": "/home/orca/work/qwen-exp/ws/KX-B/.autorag/parsed/stage",
+    "diagnostics": [
+      {
+        "code": "fsearch-binary-missing",
+        "severity": "warning",
+        "message": "fsearch-cli is not installed; file-name search uses a slow filesystem walk: fsearch-cli --version exit null: fsearch-cli: spawn fsearch-cli ENOENT",
+        "source": "fsearch"
+      },
+      {
+        "code": "jikji-unavailable",
+        "severity": "warning",
+        "message": "Jikji indexing is degraded: the Jikji binary could not be started (missing or not executable).",
+        "source": "jikji"
+      }
+    ],
+    "minsync": {
+      "ok": true,
+      "synced": 976
+    },
+    "datasources": [],
+    "fsearch": {
+      "ok": false,
+      "reason": "binary-missing",
+      "message": "fsearch-cli --version exit null: fsearch-cli: spawn fsearch-cli ENOENT"
+    }
+  }
+}

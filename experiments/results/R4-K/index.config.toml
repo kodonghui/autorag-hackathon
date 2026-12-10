@@ -1,0 +1,52 @@
+version = 1
+source_id = "26f9055a-4bff-4ee3-9bc6-ec581f6ed04a"
+
+[collection]
+name = "minsync_26f9055a"
+path = "store"
+
+[chunker]
+id = "line-cdc"
+
+[chunker.options]
+max_chunk_size = 4096
+delimiters = "\n.?!"
+heading_context = true
+
+[embedder]
+id = "none"
+batch_size = 64
+max_concurrent = 1
+max_retries = 3
+timeout_seconds = 60
+truncate = false
+
+[vectorstore]
+id = "lancedb"
+
+[vectorstore.options]
+dimension = 1
+
+[sparse]
+id = "none"
+batch_size = 64
+max_retries = 3
+timeout_seconds = 60
+query_prefix = "[Q] "
+passage_prefix = "[D] "
+
+[bm25]
+enabled = true
+language = "multilingual"
+
+[normalize]
+strip_trailing_whitespace = true
+normalize_newlines = true
+collapse_whitespace = false
+strip_frontmatter = false
+
+[sync]
+checkpoint_every_files = 50
+batch_files = 25
+on_file_error = "skip"
+max_file_bytes = 67108864

@@ -1,0 +1,12 @@
+{
+  "n": 100,
+  "index_start_kst": "2026-12-10T14:44:14+09:00",
+  "index_end_kst": "2026-12-10T14:44:30+09:00",
+  "index_wall_seconds": 15.52,
+  "retrieval_start_kst": "2026-12-10T14:45:27+09:00",
+  "retrieval_end_kst": "2026-12-10T14:45:48+09:00",
+  "retrieval_wall_seconds": 20.66,
+  "Qwen_calls": 0,
+  "Qwen_tokens": 0,
+  "cache_hits": 0
+}

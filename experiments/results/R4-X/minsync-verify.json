@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "basic_checks": {
+    "no_pending_txn": true,
+    "cursor_exists": true,
+    "sample_chunks_match": true,
+    "embedding_integrity": true,
+    "schema_matches_config": true,
+    "no_stale_paths": true
+  },
+  "embedding_integrity": {
+    "flagged_pairs": []
+  },
+  "fixed": false,
+  "index_state": {
+    "ann_indexed": false,
+    "unindexed_rows": null,
+    "sparse_indexed": false,
+    "bm25_indexed": true
+  }
+}

@@ -59,7 +59,7 @@ def secret_scan(paths):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('arm', choices=['R0', 'R4'])
+    p.add_argument('arm', choices=['R0', 'R4', 'R4-X', 'R4-K'])
     args = p.parse_args()
     arm = args.arm
     out = EXP / 'results' / arm
@@ -113,7 +113,8 @@ def main():
         'combined_tokens_below_limit': sum(u['total_tokens'] for u in combined.values()) < 3_000_000,
     }
     secret_paths = list(out.rglob('*')) + list(cache_dir.rglob('*'))
-    for w in [EXP / 'ws' / arm, EXP / 'ws' / (arm + '-b')]:
+    workspace = {'R4-X':'KX-B','R4-K':'KK-B'}.get(arm,arm)
+    for w in [EXP / 'ws' / workspace, EXP / 'ws' / (workspace + '-b')]:
         secret_paths.extend((w / 'experiment-sessions').rglob('*'))
     scan = secret_scan(secret_paths)
     checks['no_keys_in_owned_outputs_and_session_files'] = scan.get('checked') and scan.get('files_with_key') == 0

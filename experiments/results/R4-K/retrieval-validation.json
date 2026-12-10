@@ -1,0 +1,20 @@
+{
+  "arm": "R4-K",
+  "retrieval_n": 100,
+  "source_documents": 1062,
+  "mirror_files": 976,
+  "index_file_bytes_match": 976,
+  "source_line_counts_match": true,
+  "original_question_fields_match": true,
+  "minsync_verify_passed": true,
+  "bm25_only_verified": true,
+  "all_checks_passed": true,
+  "qwen_calls": 0,
+  "qwen_tokens": 0,
+  "pj_questions": 100,
+  "pj_with_evidence": 85,
+  "pj_hit_all": 44,
+  "pj_hit_any": 62,
+  "gold_evidence_refs_missing_mirror": 5,
+  "retrieval_sha256": "2c32910c14d597fb50c3c80c37d5a149be128c07034c8c1a5ee37d06d7fcfe05"
+}

@@ -1,0 +1,14 @@
+{
+  "files": 976,
+  "source_documents": 1062,
+  "questions": 100,
+  "X_bytes": 1394178,
+  "K_bytes": 1612954,
+  "lines": 43130,
+  "seconds": 11.601853736967314,
+  "kiwipiepy": "0.25.1",
+  "model_type": "cong",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+  "questions_sha256": "ea54e8f6075ccd62408f96ecaa878da85d63744a178f238d1b300034286e32c6",
+  "line_counts_match": true
+}

@@ -14,7 +14,7 @@ JUDGE = 'qwen3.8-max'
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('arm', choices=['R0', 'R4'])
+    p.add_argument('arm', choices=['R0', 'R4', 'R4-X', 'R4-K'])
     args = p.parse_args()
     out = EXP / 'results' / args.arm
     rows = [json.loads(line) for line in (out / 's30.judged.jsonl').read_text().splitlines() if line.strip()]
