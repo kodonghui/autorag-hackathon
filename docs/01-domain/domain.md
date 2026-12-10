@@ -29,8 +29,8 @@
 
 ## 2. 이벤트 스토밍
 
-- 보드: [해커톤_나갈게 디벨롭 DDD](https://miro.com/app/board/uXjVEEA7Uew=/). 프레임: [Step 0 준비](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016330817)(통과 12/10 13:49, [DEC-002](../decisions.md)), [Step 1-a 이벤트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016564564)(통과 12/10 13:59), [Step 1-b 타임라인](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017001028)(체크포인트 1 통과 12/10 14:11, [DEC-010~013](../decisions.md)), [Step 2 외부 시스템](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017533044)(통과 12/10 14:24, [DEC-016~020](../decisions.md)), [Step 3 커맨드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017908107)(답 기다림). 이 문서는 그 전에 보드 없이 쓴 초안이고, 보드 스텝의 AI 초안 재료로 씀. 체크포인트 때 보드를 읽어 이 문서를 고침. 입력: [시작 대화 요약](../00-conversation/summary.md)과 그 근거 문서.
-- 진행 방식: 초안 쓰고 고치기, 매 스텝마다 멈춤(보드). 사람이 고친 항목·댓글 수: 스텝 1-a까지 0개, 답은 대화로만 받음(13:49, 13:59).
+- 보드: [해커톤_나갈게 디벨롭 DDD](https://miro.com/app/board/uXjVEEA7Uew=/). 프레임: [Step 0 준비](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016330817)(통과 12/10 13:49, [DEC-002](../decisions.md)), [Step 1-a 이벤트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693016564564)(통과 12/10 13:59), [Step 1-b 타임라인](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017001028)(체크포인트 1 통과 12/10 14:11, [DEC-010~013](../decisions.md)), [Step 2 외부 시스템](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017533044)(통과 12/10 14:24, [DEC-016~020](../decisions.md)), [Step 3 커맨드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017908107)(통과 12/10 14:38, [DEC-021~025](../decisions.md)), [Step 4 핫스팟](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018380845), [Step 5 액터](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018503842), [Step 6 애그리거트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018615694), [Step 7 바운디드 컨텍스트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018780412), [Step 7-b 컨텍스트 카드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018895233)(체크포인트 2, 코디네이터 검토 기다림). 이 문서는 그 전에 보드 없이 쓴 초안이고, 보드 스텝의 AI 초안 재료로 씀. 체크포인트 때 보드를 읽어 이 문서를 고침. 입력: [시작 대화 요약](../00-conversation/summary.md)과 그 근거 문서.
+- 진행 방식: 초안 쓰고 고치기. 스텝 3까지는 매 스텝마다 멈춤(보드), 스텝 4부터는 멈추지 않고 이어서 그림([DEC-026](../decisions.md), 동희님 14:40 「아 어어 묻지 말고 그냥 쭉 해.」). 체크포인트 7-b·9 질문은 코디네이터가 검토함. 사람이 고친 항목·댓글 수: 스텝 1-a까지 0개, 답은 대화로만 받음(13:49, 13:59).
 - 신뢰도 표기: [확실] 문서·동희님 말씀에 근거, [추론] 근거에서 이끈 것, [추측] 근거 없는 것(핫스팟으로도 둠).
 - 01·02 확정 반영(a8b075d 대비): 승인 이벤트를 확정 질문 4에 맞춤(승인본 확정과 B 공개는 한 트랜잭션, 패키지는 따로). 지식 표 규칙에 확정 질문 5·7 반영. 문의 답변 반영을 확정 질문 6 형식으로 나눔. 패키지 규칙을 확정 질문 3(Claude Code)에 맞춤. 풀린 핫스팟 H-01·H-02·H-03·H-06을 닫음.
 - 앞 초안(b8a8c20)에서 바뀐 것: 용어 ID를 TERM-01~23에서 CORTHEX 기본 형식 TERM-001~023으로 옮김(번호 순서와 뜻은 같음, 새 용어는 TERM-024부터). 이벤트를 과거형으로 다시 쓰고 커맨드 표를 붙임. 감사 기록·실패 이벤트를 더함.
@@ -244,6 +244,9 @@ flowchart LR
 | H-07 | AutoRAG Agent를 서비스 서버에서 qwen3.7-plus로 실제 호출한 기록이 아직 없음 | CTX-006 | 열림 | 11 개발의 첫 게이트에서 확인(독립 검토 H05) |
 | H-09 | LangSmith 키가 어느 서버 환경 변수에 있는지 | 공통 | 닫힘 | AI 키 파일(`/home/orca/.config/corthex/ai-keys.env`)에 `LANGSMITH_API_KEY` 이름으로 있음. 기본으로는 환경 변수에 내보내지 않고, 실험(kodonghui/retrieval-exp)은 `experiments/lib/load_langsmith_key.sh`로 그 변수 하나만 읽음. Docker에는 환경 변수 전달로 넘김(코디네이터 확인 12/10 14:22, 값은 보지 않음). Step 2 Q6 |
 | H-10 | 아직 값이 없는 것: 승인본 색인에 걸린 시간([DEC-018](../decisions.md)), '모름' 근거 점수 기준값과 그 근거([DEC-020](../decisions.md)), 임베딩 모델([DEC-019](../decisions.md)) | CTX-005, CTX-006 | 열림 | 기준값·임베딩은 검색 실험(retrieval-exp) dev 질문 결과로, 색인 시간은 11 개발에서 측정해 기록 |
+| H-11 | CTX-003(작성·승인)과 CTX-005(지식) 사이에 정책 4개(승인·값 수정·보완 질문 답·초안 생성)가 몰림. 경계를 그대로 둘지 | CTX-003, CTX-005 | 열림 | 체크포인트 7-b Q1. 추천: 그대로 둠(책임과 말이 다르고, 같은 트랜잭션은 승인 하나) |
+| H-12 | 승인본 색인 실패가 계속될 때 [추측] | CTX-005, CTX-006 | 열림 | 추천: B는 이전 승인본 버전으로 계속 답을 받고, C 화면에 실패를 보이며 C가 다시 만듦([DEC-024·025](../decisions.md)). 스텝 8 정책 |
+| H-13 | 자료 다시 처리하기는 어디서부터 다시 하나 [추측] | CTX-004 | 열림 | 추천: 개인정보 가리기부터 다시. 원본은 색인 성공 전까지 남으므로 가능 |
 | H-08 | 원본 문서 간 충돌: 종료 기한, 회사 데이터 DB 단위, 지식 단위(건마다 vs 회사마다) | 공통 | 열림, 오늘 범위 밖 | 정식 구현 전 정함 |
 
 ## 7. 용어
@@ -277,4 +280,7 @@ flowchart LR
 | TERM-025 | 감사 기록 | 누가·언제·무엇을 했는지만 남긴 기록. 본문·답·키는 넣지 않음 | 공통(H-04) | `AuditLog` | 로그 |
 | TERM-026 | 결정 날짜 | 값이 정해진 날짜. 업로드 시각이나 계약 만료일 같은 업무 날짜와 다름 | CTX-005 | `decidedAt` | |
 
+| TERM-027 | 작업본 색인 | A가 올린 자료(가린 뒤)로 만든 AutoRAG Agent 색인. 알파봇이 빈칸 근거를 찾을 때만 씀 | CTX-004 | `workingIndex` | 검색 DB |
+| TERM-028 | 승인본 색인 | 승인본 버전마다 새로 만드는 AutoRAG Agent 색인. 자료 조각·인수인계서·지식 표 행(C 답변 포함)을 넣음. 베타봇만 검색함. 만드는 동안은 이전 버전으로 답함 | CTX-005 | `approvedIndex` | 검색 DB |
 - 용어 대조(12/10): TERM-001~026을 [요구사항](../02-prd/requirements.md)·[정책](../02-prd/policies.md)·[제품 개요](../02-prd/brief.md)와 맞춰 봄. 작업본·승인본·검토 버전·보완 질문·문의·답변 완료·지식 갱신·워크플로우 패키지·결정 날짜·역할 전환·감사 기록은 같은 말로 씀. 피할 말 '확정본'은 세 문서에 없음. '지식 그래프'는 두 문서에서 원본 설명으로만 나옴. 새 용어는 더하지 않음.
+- 용어 추가(12/10 15:00): Step 3 통과([DEC-017](../decisions.md)·[DEC-023](../decisions.md))로 작업본 색인(TERM-027)과 승인본 색인(TERM-028)을 나눔.
