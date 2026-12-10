@@ -30,7 +30,7 @@
 | API-12 | `POST /api/cases/:caseId/approve` | C | `{reviewId}` | `Version` (`packageStatus: "building"`) | 403, 409(대기 중이 아니거나 가장 최근 요청이 아님) | SPEC-08 |
 | API-13 | `POST /api/cases/:caseId/reject` | C | `{reason}` | `Draft` (`status: "draft"`, `rejectReason`) | 400, 403, 409 | SPEC-08 |
 | API-14 | `GET /api/cases/:caseId/versions/latest` | 모두 | - | `Version` | 403 `NOT_APPROVED`(B), 404 | SPEC-09 |
-| API-15 | `GET /api/cases/:caseId/versions` | 모두 | - | `[{version, approvedAt, cause}]` | - | SPEC-09 |
+| API-15 | `GET /api/cases/:caseId/versions` | 모두 | - | `[{version, approvedAt, cause, packageStatus, packageError?}]` (`packageError`는 실패 사유 한 줄 요약, 키·원문 없음) | 403 `NOT_APPROVED`(B) | SPEC-09, SPEC-13 |
 | API-16 | `POST /api/cases/:caseId/ask` | B | `{question}` | `Answer` | 403 `NOT_APPROVED` | SPEC-10, SPEC-14 |
 | API-17 | `POST /api/cases/:caseId/inquiries` | B | `{answerId}` | `Inquiry` (Qwen이 채운 문의 초안 포함. 같은 답의 `open` 문의가 있으면 그것) | 400(`unknown` 답이 아님) | SPEC-11 |
 | API-18 | `GET /api/cases/:caseId/inquiries?status=open\|answered` | C·B | - | `Inquiry[]` | - | SPEC-11 |
@@ -40,6 +40,7 @@
 | API-22 | `POST /api/cases/:caseId/notifications/:id/read` | B | - | `{ok: true}` | 404 | SPEC-15 |
 | API-23 | `GET /api/cases/:caseId/handover.md?version=N` | B·C | - | 마크다운 파일 | 403 `NOT_APPROVED` | SPEC-17 |
 | API-24 | `GET /api/cases/:caseId/audit` | C | - | `[{at, role, action, targetId}]` | 403 | SPEC-18 |
+| API-25 | `POST /api/cases/:caseId/versions/:version/package/retry` | C | - | `Version` (`packageStatus: "building"`). 승인본·승인 상태는 그대로 | 403(C가 아님), 404, 409 `INVALID_STATE`(`packageStatus`가 `failed`가 아님) | SPEC-13 |
 
 ## 자료형
 
@@ -60,7 +61,7 @@ type KnowledgeItem = {
 type DraftItem = { key: string; label: string; value: string | null; source: KnowledgeItem["source"] | null; state: "filled" | "empty" | "unknown"; fileValue?: string | null; candidates?: KnowledgeItem[] };  // fileValue: A 값과 다른 자료 값, candidates: 최신 후보 확인용
 type Question = { id: string; itemKey: string; text: string; state: "open" | "answered" | "unknown" };
 type Draft = { status: "draft" | "pending" | "approved"; reviewId: string | null; items: DraftItem[]; markdown: string; questions: Question[]; rejectReason?: string; basedOnVersion: number | null; canSubmit: boolean; missingItems: string[] };
-type Version = { version: number; approvedAt: string; cause: "approval" | "inquiry"; markdown: string; items: DraftItem[]; packageStatus: "building" | "ready" | "failed"; packageUrl: string | null };
+type Version = { version: number; approvedAt: string; cause: "approval" | "inquiry"; markdown: string; items: DraftItem[]; packageStatus: "building" | "ready" | "failed"; packageError?: string; packageUrl: string | null };
 type Evidence = { itemKey?: string; file?: string; locator?: string; snippet: string };
 type Answer = {
   id: string;
