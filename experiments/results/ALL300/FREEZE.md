@@ -11,3 +11,12 @@
 - R5: DESIGN의 R1 dense+sparse+BM25 index + R2-in adapter 리랭크(qwen3-rerank topN=25) + Agent topK=25 → R3 고정 KT snapshot RRF k=60 → top5, 원본 파싱 전문으로 GEN-v1, 기존 JUDGE-v1. Agent 자체 답도 따로 채점. R1/R2 adapter 사용 가능 여부는 test를 보기 전 연결 확인만, 실패 시 미완.
 - R0-X/K: 동일 976 미러 문서 KX-SB/KK-SB, sparse KURE+BM25, 원문/Kiwi 질문, retrieval topK=5; Agent topK=5 동일 설정. 비용 제한에 따라 미완 허용.
 - 지표: evidence 있는 질문 기준 hit_all/hit_any, 전체 질문 correct/n, partial 별도. Wilson 95%, paired exact two-sided McNemar (동일 ID, 동일 metric 적용 범위). A/R0-lite 기준 검색 및 G2 기준 정확도, R4-X/R0-X와 해당 Kiwi 대조 추가. 미완 표본은 실제 n과 공통 paired n 명시, 오류 별도.
+
+## 운영 변경 기록(검색·생성 설정 유지)
+- 15:08 이후 Agent 동시 실행 8→16→32, 429/timeout에서 아래 단계, 문항 오류 재시도 1회. `7170dd2`; 캐시 URL과 전송 URL 분리 `558fc56`. 테스트 질문의 검색/생성 설정은 바꾸지 않았습니다.
+- 15:19 동희님 비용 상한 폐지. 할당/결제/키 오류만 공용 sentinel 중지(일반 HTTP429는 감속). 16:30은 집계 스냅샷이며 평가 계속. `d3fb9a7`.
+- 15:16 LangSmith 월간 trace 한도 초과, 신규 전송 중지 `4428c44`. 실제 Qwen 응답 사용량 및 모델/시간은 report.py 기반, 본문 없는 로컬 기록.
+- 15:19 freeze 신호(코디네이터 승인): dev100 완료 칸은 test200 시작, 미완 칸은 dev 완료 후 동일 설정. R0-X/K는 sparse 색인 완료 후 동일 설정; CPU 경쟁에 따른 일정 미완은 n 명시. R3-tool은 코디네이터와 합의된 S30 연결 확인만 유지.
+- G1 test 질의 벡터 0/200 캐시로 Phase 1에는 모델 호출하지 않았으며 Phase 2에서 200 질의 임베딩만 생성했습니다. Kiwi venv Python 3.11은 math.sumprod 미지원으로 벡터 캐시 생성 직후(검색 결과를 쓰기 전) 종료했으므로 동일 cosine 구현을 시스템 Python 3.12에서 최초 test 순위 측정했습니다.
+- R5/R1의 MinSync 로컬 relay 주소는 전송 위치만 변경(동일 text-embedding-v4 모델·cache key). R5 dev 이후 test 설정 해시는 `/home/orca/work/qwen-exp/results/ALL300/R5/test-freeze.sha256`에 기록.
+- qwen4-max 단계는 동희님 15:16/15:19 지시에 따른 별도 사후 평가. 1단계에서 완료된 300문항 답 정확도 기준 최고 조합을 선택하고, 동률이면 test 정확도→hit_all 순으로 비교합니다. 같은 test 재사용이므로 새로운 독립 일반화 증거가 아닙니다. GEN-v1 원본 캐시 해시 및 답변 일치 확인 후 최종 생성 모델만 교체.

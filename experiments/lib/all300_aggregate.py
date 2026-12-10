@@ -20,7 +20,7 @@ CELLS=[
  ('R2 reference','R2','reference','reference.s30.jsonl',None),
  ('R2-in Agent','R2','agent','s30.jsonl','s30.judged.jsonl'),
  ('R3 RRF + GEN','R3','retrieval','s30.retrieval.jsonl','s30.judged.jsonl'),
- ('R3-tool Agent','R3-tool','agent','s30.jsonl','s30.judged.jsonl'),
+ ('R3-tool Agent (S30 연결 검증)','R3-tool','agent','s30.jsonl','s30.judged.jsonl'),
  ('R4 Agent','R4','agent','s30.jsonl','s30.judged.jsonl'),
  ('R4-X retrieval','R4-X','retrieval','f100.retrieval.jsonl',None),
  ('R4-K retrieval','R4-K','retrieval','f100.retrieval.jsonl',None),
@@ -87,7 +87,12 @@ def data(cell,split):
     r=merge(r_paths,split); j=merge(j_paths,split)
     # Generation output can supply retrieval only when the ranking matches
     # the same configured arm and retrieval result has not been written yet.
-    for qid,row in j.items():r.setdefault(qid,row)
+    for qid,row in list(j.items()):
+        if qid in r and not (r[qid].get('err') or row.get('err') or row.get('judge_err')) and r[qid].get('answer') is not None and row.get('answer') is not None and r[qid]['answer']!=row['answer']:
+            problems.append(f'{label}/{split}: stale judged answer {qid}')
+            del j[qid]
+            continue
+        r.setdefault(qid,row)
     return r,j
 
 def wilson(k,n):
@@ -114,10 +119,18 @@ def result(r,j,expected):
     for metric in ('hit_all','hit_any','accuracy'):
         v=vector_metric(r,j,metric); k=sum(v.values()); n=len(v)
         out[metric]={'k':k,'n':n,'ci95':wilson(k,n),'rate':k/n if n else None}
-    ms=[r['ms'] for r in r.values() if isinstance(r.get('ms'),(int,float))]
+    ms=[x.get('agent_ms',x['ms'])+x.get('graph_ms',0) if 'agent_ms' in x else x['ms']
+        for x in r.values() if isinstance(x.get('ms'),(int,float))]
     out['median_retrieval_or_agent_ms']=statistics.median(ms) if ms else None
-    genms=[x['ms']+x['gen_ms'] for x in j.values() if isinstance(x.get('gen_ms'),(int,float))]
-    if genms:out['median_retrieval_plus_generation_ms']=statistics.median(genms)
+    answer_ms=[]
+    for x in j.values():
+        if isinstance(x.get('answer_ms'),(int,float)):
+            answer_ms.append(x['answer_ms'])
+        elif isinstance(x.get('gen_ms'),(int,float)):
+            answer_ms.append(x['ms']+x['gen_ms'])
+        elif isinstance(x.get('ms'),(int,float)):
+            answer_ms.append(x['ms'])
+    out['median_answer_path_ms']=statistics.median(answer_ms) if answer_ms else None
     return out
 
 def fmt_metric(m):
@@ -134,13 +147,14 @@ def main():
         split_map['all']=({**split_map['dev'][0],**split_map['test'][0]},{**split_map['dev'][1],**split_map['test'][1]})
     comparisons={'R4-K retrieval':'R4-X retrieval','R4-K Agent':'R4-X Agent',
                  'R0-K retrieval':'R0-X retrieval','R0-K Agent':'R0-X Agent',
-                 'G2-K':'G2','R1 Agent':'R0 Agent','R2-in Agent':'R0 Agent','R3-tool Agent':'R0 Agent',
+                 'G2-K':'G2','R1 Agent':'R0 Agent','R2-in Agent':'R0 Agent','R3-tool Agent (S30 연결 검증)':'R0 Agent',
                  'R3 RRF + GEN':'R0 Agent','R4 Agent':'R0 Agent','R5 RRF + GEN':'R0 Agent'}
     all_results={}
     for label,split_map in data_by.items():
         all_results[label]={}
         for s,(r,j) in split_map.items():
-            out=result(r,j,300 if s=='all' else len(gold[s]))
+            expected=(0 if s=='test' else 30) if label.startswith('R3-tool') else (300 if s=='all' else len(gold[s]))
+            out=result(r,j,expected)
             if label not in NO_ANSWER:out['accuracy_target_n']=out['target_n']
             out['paired']={}
             for metric in ('hit_all','hit_any','accuracy'):
@@ -170,39 +184,85 @@ def main():
                     waves=read_jsonl(p)
                     con[label][s]={'waves':len(waves),'min':min(w['concurrency'] for w in waves),'max':max(w['concurrency'] for w in waves)}
                 except Exception:pass
-    obj={'snapshot_kst':now,'results':all_results,'concurrency':con,'sources':sources,'validation_problems':problems,'budget_latest':budget[-1] if budget else None}
+    cost_path=O/'cost-projection.json'
+    cost=json.loads(cost_path.read_text()) if cost_path.exists() else None
+    obj={'snapshot_kst':now,'results':all_results,'concurrency':con,'sources':sources,'validation_problems':problems,'budget_latest':budget[-1] if budget else None,'cost_projection':cost}
     atomic_json(a.out/'aggregate.json',obj)
     lines=['# 1,062개 원본 문서 검색 실험 — 300문항 집계',f'집계 시각: {now}. dev 100, test 200, 합계 300. 설정: [FREEZE.md](FREEZE.md).',
     '검색 지표는 근거가 있는 문항만, 답 정확도는 채점 결과가 기록된 실제 문항 전체를 분모로 사용합니다. 오류는 성공으로 치지 않습니다. 괄호: 비율 및 Wilson 95% 신뢰구간(%). 미완은 실제 측정 n/목표 n입니다.',
     '비교 기준: 검색 A/R0-lite, 정확도 G2. Δ와 p는 같은 분할·같은 문항 ID의 정답 여부만 비교한 paired exact 양측 McNemar (다중비교 보정 없음); 비교 n은 paired n. Kiwi 대조군 및 Agent R0 비교는 별도 표.',
-    'A/top50 및 R5 raw Agent top25는 후보 풀/원시 답으로, top5 검색과 직접 우열 비교하지 않습니다. G1 검색 test 지연은 질의 임베딩 배치 후 cosine 순위 계산 시간; dev는 기존 배치 임베딩 지연 포함 여부가 달라 직접 시간 비교하지 않습니다.']
+    'A/top50 및 R5 raw Agent top25는 후보 풀/원시 답으로, top5 검색과 직접 우열 비교하지 않습니다. G1 검색 test 지연은 질의 임베딩 배치 후 cosine 순위 계산 시간; dev는 기존 배치 임베딩 지연 포함 여부가 달라 직접 시간 비교하지 않습니다.',
+    '지연: 검색/Agent 원시 기록과 답변 경로를 분리합니다. R3 답변 경로는 기록된 R0 지연+R3 추가 실측의 합(동일 경로 전체 재실행 아님). R5 dev의 답변 경로는 최종 채점 포함 전체 처리 시간이며 test의 answer_ms는 생성 완료까지로, 두 지연은 직접 비교하지 않습니다.']
     for s in ('all','dev','test'):
-        lines += [f'\n## {s} 결과', '| 칸 | 검색 n | 답 n | hit_all | hit_any | 정확도 | partial | 검색/채점 오류 | Δ hit_all·p | Δ hit_any·p | Δ 정확도·p | 지연 중앙값(ms) |',
-        '|---|---:|---:|---|---|---|---:|---:|---|---|---|---:|']
+        lines += [f'\n## {s} 결과', '| 칸 | 검색 n | 답 n | hit_all | hit_any | 정확도 | partial | 검색/채점 오류 | Δ hit_all·p | Δ hit_any·p | Δ 정확도·p | 검색/Agent 중앙값(ms) | 답변 경로 중앙값(ms) |',
+        '|---|---:|---:|---|---|---|---:|---:|---|---|---|---:|---:|']
         for label, ares in all_results.items():
             x=ares[s]; n=x['n']; target=x['target_n']; jn=x['judge_n']
-            sn=f'{n}/{target}'+(' 미완' if n<target else '')
-            ja='—' if label in NO_ANSWER else f'{jn}/{target}'+(' 미완' if jn<target else '')
+            sn='해당 없음' if target==0 else f'{n}/{target}'+(' 미완' if n<target else '')
+            ja='—' if label in NO_ANSWER or target==0 else f'{jn}/{target}'+(' 미완' if jn<target else '')
             pairs=[]
             for metric in ('hit_all','hit_any','accuracy'):
                 xx=x['paired'][metric]
                 pairs.append(fmt_pair(xx if 'paired_n' in xx and xx['baseline']!=label else None))
-            latency=x.get('median_retrieval_plus_generation_ms',x['median_retrieval_or_agent_ms'])
-            lines.append('| '+' | '.join([label,sn,ja,fmt_metric(x['hit_all']),fmt_metric(x['hit_any']),fmt_metric(x['accuracy']),str(x['partial']) if jn else '—',f'{x["search_errors"]}/{x["judge_errors"] if jn else "—"}',*pairs,f'{latency:.0f}' if latency is not None else '—'])+' |')
+            latency=x['median_retrieval_or_agent_ms']
+            answer_latency=x['median_answer_path_ms']
+            lines.append('| '+' | '.join([label,sn,ja,fmt_metric(x['hit_all']),fmt_metric(x['hit_any']),fmt_metric(x['accuracy']),str(x['partial']) if jn else '—',f'{x["search_errors"]}/{x["judge_errors"] if jn else "—"}',*pairs,f'{latency:.0f}' if latency is not None else '—',f'{answer_latency:.0f}' if answer_latency is not None else '—'])+' |')
     lines += ['\n## 대응 대조군과의 차이 (동일 문항)', '| 칸 | 대조군 | split | hit_all Δ/p/n | hit_any Δ/p/n | accuracy Δ/p/n |','|---|---|---|---|---|---|']
     for label,base in comparisons.items():
         for s in ('all','dev','test'):
             x=all_results[label][s]
             metrics=[fmt_pair(p if 'paired_n' in p else None) for p in (x['paired'][m].get('matched_control',{}) for m in ('hit_all','hit_any','accuracy'))]
             lines.append(f'| {label} | {base} | {s} | '+ ' | '.join(metrics)+' |')
+    q4=[]
+    for d in sorted(O.glob('*-Q4')):
+        m=d/'prepare.json'
+        if not m.exists():continue
+        manifest=json.loads(m.read_text())
+        winner=manifest['winner']
+        label={'R3':'R3 RRF + GEN','R5':'R5 RRF + GEN'}.get(winner,winner)
+        if label not in data_by:continue
+        jd={s:read(d/f'{s}.judged.jsonl',s) for s in splits}
+        jd['all']={**jd['dev'],**jd['test']}
+        q4.append((d,manifest,label,jd))
+    if q4:
+        lines += ['\n## 2단계: 최고 조합의 최종 답변 모델 qwen4-max',
+            '이 단계는 1단계 결과로 조합을 선택한 후 같은 dev/test를 재사용한 사후 비교입니다. 독립 test가 아닙니다. 검색·질문 분해·근거·GEN-v1을 유지하고 마지막 모델만 교체, JUDGE-v1/qwen3.8-max는 동일.',
+            '| 조합 | split | 채점 n | qwen3.7-plus 정확도 | qwen4-max 정확도 | Δ/p/n (동일 문항) | 실패 수 |',
+            '|---|---|---:|---|---|---|---:|']
+        obj['qwen4']={}
+        for d,manifest,label,jd in q4:
+            obj['qwen4'][d.name]={'manifest':manifest,'splits':{}}
+            for s in ('all','dev','test'):
+                j=jd[s]; r={id:x for id,x in j.items()}
+                x=result(r,j,300 if s=='all' else len(gold[s]))
+                old=data_by[label][s]
+                pair=mcnemar(vector_metric(r,j,'accuracy'),vector_metric(*old,'accuracy'))
+                base=result(*old,x['target_n'])
+                obj['qwen4'][d.name]['splits'][s]={**x,'paired_original':pair}
+                n=f'{len(j)}/{x["target_n"]}'+(' 미완' if len(j)<x['target_n'] else '')
+                lines.append(f'| {label} | {s} | {n} | {fmt_metric(base["accuracy"])} | {fmt_metric(x["accuracy"])} | {fmt_pair(pair)} | {x["judge_errors"]} |')
+            lines.append(f'원본 GEN 캐시 검증 {manifest["old_final_gen_cache_verified_n"]}/{manifest["n"]}, 예측 생성 비용 USD {manifest["qwen4_final_gen_cost_estimate_usd"]:.4f}(채점 별도).')
     lines += ['\n## 실행 자원·비용', '실행 시작 전/Phase 3 준비 시점 자원: [resources.txt](resources.txt).', '| Agent 칸 | dev 동시 실행 범위 | test 동시 실행 범위 |','|---|---|---|']
     for label,x in con.items():
         vals=[f'{x[s]["min"]}–{x[s]["max"]} (wave {x[s]["waves"]})' if s in x else '미확인/미실행' for s in splits]
         lines.append(f'| {label} | '+ ' | '.join(vals)+' |')
+    if cost:
+        lines += ['\n## 칸별 신규 호출 실측 비용 및 잔여 예상',
+        f'집계 시각 {cost["as_of_kst"]}; 15:03 이후 실제 provider 응답의 중복 제거된 report.py/audit.py 기준. 과거 S30/F100 재사용 제외 신규 문항 수를 분모로 비용을 계산합니다(진행 중 호출 비용 포함, 보수적). 미등록은 quota stop 이후 확인된 실제 호출 수이며 stop 전 미등록은 추가될 수 있습니다.',
+        '| 칸 | dev/test 실측 n | 신규 n | 입력/출력 토큰 | 실제 USD | USD/신규 문항 | 잔여 n | 잔여 추정 USD | LangSmith 미등록(최소 n) |',
+        '|---|---|---:|---|---:|---:|---:|---:|---:|']
+        for arm,c in cost['by_arm'].items():
+            u=c['usage'] or {}
+            per=c['cost_per_new_question_usd']; rem=c['forecast_remaining_usd']
+            lines.append(f'| {arm} | {c["dev_n"]}/{c["test_n"]} | {c["new_n_excluding_prior"]} | {u.get("input_tokens",0):,}/{u.get("output_tokens",0):,} | {float(c["actual_expansion_cost_usd"]):.4f} | '+(f'{float(per):.5f}' if per is not None else '—')+f' | {c["remaining_n"]} | '+(f'{float(rem):.3f}' if rem is not None else '미확인')+f' | {c.get("langsmith_unregistered_after_quota_n",0)} |')
+        lines.append('잔여 예상은 현재 문항당 비용을 동일하게 적용한 산술 추정입니다. R0-X/K 미실행 시 R0 대용 추정. R3-tool은 S30 연결 검증 범위로 종료. 실제 청구·키 잔액은 미확인.')
+        lines.append(f'보정된 전체 당일 비용: USD {float(cost["official_corrected_total"]["estimated_usd"]):.4f}. 기존 중첩 원장 중복 보정 전후: 15:23:00 USD 27.1290 → 15:23:47 USD 12.3793 (집계 시각 상이). [사용량 도구 변경](usage-tools-change.md).')
     if budget:
         b=budget[-1];lines.append('\n최근 사용량 스냅샷: `'+json.dumps(b,ensure_ascii=False)+'`. 가격 출처: 사용량 report.py의 Alibaba Cloud Singapore International 단가. 실제 청구는 미확인.')
     lines+=['\n## 증거 파일', '아래 파일의 실제 행을 검증하고 합산했습니다. [aggregate.json](aggregate.json)에 파일 SHA-256/문항 수, Wilson 구간, discordant pair counts, 비교 n을 기록했습니다.', '| 파일 | 검증 행 n |','|---|---:|']
     for path,x in sorted(sources.items()):lines.append(f'| `{path}` | {x["n"]} |')
     lines += ['\n검증 문제: '+('; '.join(problems) if problems else '없음(질문 ID, 근거 파일 집합, hit 재계산).')]
+    # Include second-stage results and its source hashes added above.
+    atomic_json(a.out/'aggregate.json',obj)
     atomic_text(a.out/'REPORT.md','\n'.join(lines)+'\n')
 if __name__=='__main__':main()

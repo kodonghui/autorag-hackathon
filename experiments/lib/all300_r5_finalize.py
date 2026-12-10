@@ -19,7 +19,8 @@ def one(agent):
     t=time.perf_counter()
     expanded=graph.expand(q['question']); fused=rrf(agent['docs'],expanded['graph_docs'])
     docs=[x['doc'] for x in fused[:5]]
-    row=retrieval_row(q,docs,(time.perf_counter()-t)*1000,agent_docs=agent['docs'],agent_err=agent.get('err'),agent_ms=agent['ms'],fused=fused[:25])
+    graph_ms=(time.perf_counter()-t)*1000
+    row=retrieval_row(q,docs,graph_ms,agent_docs=agent['docs'],agent_err=agent.get('err'),agent_ms=agent['ms'],graph_ms=graph_ms,fused=fused[:25])
     # Preserve pipeline failure even if graph alone returns candidates.
     row['err']=agent.get('err')
     def grade(answer):
@@ -31,7 +32,7 @@ def one(agent):
     try:
         evidence=[{'doc':d,'text':paths[d].read_text()} for d in docs]
         answer,usage,cache=client.chat(GEN_MODEL,'GEN-v1',gen_messages(q['question'],evidence))
-        row.update(answer=answer,usage=usage,cache_hit=cache)
+        row.update(answer=answer,usage=usage,cache_hit=cache,answer_ms=(time.perf_counter()-t)*1000+agent['ms'])
         row.update(grade(answer))
     except Exception as e: row.update(answer='',err=type(e).__name__,verdict=None,judge_err='generation failed')
     agent_only={**agent,**grade(agent.get('answer',''))}
