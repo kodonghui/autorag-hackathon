@@ -96,6 +96,11 @@ def main():
     s1["arms"], s1["baseline_arm"] = arms, a.baseline
     s1["judge_model"] = "qwen3.8-max(JUDGE-v2)"
     exp["select"]["question_set"], exp["select"]["question_set_n"] = a.split, 300 if a.split == "all" else None
+    # [화면 맞춤] 코디네이터 17:36: 2차 실험은 실제 검색 대상 문서 수로 씀(원본 1,062건 중 파싱된 문서). V2/chunks.jsonl의 doc 수를 셈
+    ch = root / "chunks.jsonl"
+    if ch.exists():
+        ndoc = len({json.loads(l).get("doc") for l in ch.read_text(encoding="utf-8").splitlines() if l.strip()})
+        exp["dataset"] = f"문서 {ndoc:,}건"
     exp["version"] = "v2"
     exp["metric"] = "값 맞힘"
     exp["metric_def"] = "값 맞힘: 채점 모델 qwen3.8-max(JUDGE-v2)가 값이 맞다고 판정한 비율"
