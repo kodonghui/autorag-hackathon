@@ -23,7 +23,7 @@ let epoch=0, controller, info=null, data=null, busy=false, message=null, timer, 
 const ui={};
 export const esc=(x)=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const badge=(x,t='neutral')=>'<span class="badge '+esc(t)+'">'+esc(x)+'</span>';
-export const button=(text,action,kind='secondary',disabled=false)=>'<button class="button '+kind+'" data-act="'+esc(action)+'" '+(disabled?'disabled':'')+'>'+esc(text)+'</button>';
+export const button=(text,action,kind='secondary',disabled=false)=>'<button type="button" class="button '+kind+'" data-act="'+esc(action)+'" '+(disabled?'disabled':'')+'>'+esc(text)+'</button>';
 export const empty=(title,desc='',action='')=>'<div class="empty"><div class="empty-icon">◇</div><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+action+'</div>';
 export const section=(title,body,extra='')=>'<section class="panel"><div class="panel-head"><h2>'+esc(title)+'</h2>'+extra+'</div><div class="panel-body">'+body+'</div></section>';
 export const source=(s)=>s?.kind==='file'?[s.file,s.locator].filter(Boolean).join(' · '):s?.kind==='A'?'A 작성':s?.kind==='C'?'C 답변':'출처 없음';

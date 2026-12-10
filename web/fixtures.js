@@ -317,7 +317,7 @@ export default {
       "normal": {
         "error": {
           "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
+          "message": "필수 AI 설정이 없어 작업을 시작할 수 없습니다"
         }
       }
     },
@@ -368,7 +368,7 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -432,7 +432,45 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
+      },
+      "running": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "extra_next_inspection",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
+        ],
+        "botStatus": "running"
       }
     },
     "400": {
@@ -471,7 +509,7 @@ export default {
       "normal": {
         "error": {
           "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
+          "message": "필수 AI 설정이 없어 작업을 시작할 수 없습니다"
         }
       }
     },
@@ -522,7 +560,7 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -586,7 +624,7 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
       },
       "bot_failed": {
         "status": "draft",
@@ -624,8 +662,46 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "failed",
-        "bot_reason": "error"
+        "botStatus": "failed",
+        "botReason": "error"
+      },
+      "running": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "extra_next_inspection",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
+        ],
+        "botStatus": "running"
       }
     },
     "400": {
@@ -699,7 +775,7 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -763,7 +839,7 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
       }
     },
     "400": {
@@ -851,7 +927,7 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -915,7 +991,7 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "bot_status": "ok"
+        "botStatus": "ok"
       }
     },
     "400": {
@@ -1019,7 +1095,7 @@ export default {
         "basedOnVersion": null,
         "canSubmit": false,
         "missingItems": [],
-        "bot_status": "ok"
+        "botStatus": "ok"
       }
     },
     "400": {
@@ -1243,7 +1319,7 @@ export default {
           "open_issues"
         ],
         "rejectReason": "추가 확인 필요",
-        "bot_status": "ok"
+        "botStatus": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -1308,7 +1384,7 @@ export default {
           "open_issues"
         ],
         "rejectReason": "추가 확인 필요",
-        "bot_status": "ok"
+        "botStatus": "ok"
       }
     },
     "400": {
@@ -1619,6 +1695,12 @@ export default {
           "code": "FORBIDDEN_ROLE",
           "message": "요청을 처리할 수 없습니다"
         }
+      },
+      "not_approved": {
+        "error": {
+          "code": "NOT_APPROVED",
+          "message": "아직 승인된 인수인계서 없음"
+        }
       }
     },
     "404": {
@@ -1672,7 +1754,9 @@ export default {
             "called": true,
             "model": "qwen3.7-plus",
             "ms": 1000
-          }
+          },
+          "requestTraceId": "request-answer-normal",
+          "langsmithRunId": "00000000-0000-4000-8000-000000000001"
         }
       },
       "unknown": {
@@ -1696,7 +1780,8 @@ export default {
             "called": true,
             "model": "qwen3.7-plus",
             "ms": 1000
-          }
+          },
+          "requestTraceId": "request-answer-unknown"
         }
       },
       "out_of_scope": {
@@ -1720,7 +1805,8 @@ export default {
             "called": true,
             "model": "qwen3.7-plus",
             "ms": 0
-          }
+          },
+          "requestTraceId": "request-answer-out-of-scope"
         }
       },
       "failed": {
@@ -1744,7 +1830,8 @@ export default {
             "called": true,
             "model": "qwen3.7-plus",
             "ms": 1000
-          }
+          },
+          "requestTraceId": "request-answer-failed"
         },
         "reason": "timeout"
       },
@@ -1780,7 +1867,8 @@ export default {
             "called": true,
             "model": "qwen3.7-plus",
             "ms": 1000
-          }
+          },
+          "requestTraceId": "request-answer-stale"
         }
       },
       "index_building": {
@@ -1804,7 +1892,8 @@ export default {
             "called": false,
             "model": "qwen3.7-plus",
             "ms": 0
-          }
+          },
+          "requestTraceId": "request-answer-index-building"
         },
         "reason": "index_building"
       },
@@ -1839,7 +1928,8 @@ export default {
             "model": "qwen3.7-plus",
             "ms": 1000
           },
-          "fallback": "alternate_search"
+          "fallback": "alternate_search",
+          "requestTraceId": "request-answer-fallback-non-qa"
         }
       },
       "answered_v2": {
@@ -1872,7 +1962,8 @@ export default {
             "called": true,
             "model": "qwen3.7-plus",
             "ms": 1000
-          }
+          },
+          "requestTraceId": "request-answer-answered-v2"
         }
       }
     },
@@ -1918,7 +2009,7 @@ export default {
       "normal": {
         "error": {
           "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
+          "message": "필수 AI 설정이 없어 작업을 시작할 수 없습니다"
         }
       }
     },
@@ -1939,6 +2030,27 @@ export default {
         "draft": "유지보수 계약 체결 여부를 확인해 주세요.",
         "answerId": "answer-2",
         "status": "open"
+      },
+      "failed": {
+        "status": "failed",
+        "reason": "timeout",
+        "trace": {
+          "autorag": {
+            "called": false,
+            "ok": false,
+            "query": "",
+            "ms": 0,
+            "hits": 0,
+            "toolCalls": 0,
+            "evidenceIds": []
+          },
+          "qwen": {
+            "called": true,
+            "model": "qwen3.7-plus",
+            "ms": 30000
+          },
+          "requestTraceId": "request-inquiry-failed"
+        }
       }
     },
     "400": {
@@ -1983,7 +2095,7 @@ export default {
       "normal": {
         "error": {
           "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
+          "message": "필수 AI 설정이 없어 작업을 시작할 수 없습니다"
         }
       }
     },
@@ -2033,6 +2145,12 @@ export default {
         "error": {
           "code": "FORBIDDEN_ROLE",
           "message": "요청을 처리할 수 없습니다"
+        }
+      },
+      "not_approved": {
+        "error": {
+          "code": "NOT_APPROVED",
+          "message": "아직 승인된 인수인계서 없음"
         }
       }
     },
@@ -2140,14 +2258,6 @@ export default {
         }
       }
     },
-    "503": {
-      "normal": {
-        "error": {
-          "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
-        }
-      }
-    },
     "default": {
       "normal": {
         "error": {
@@ -2181,6 +2291,12 @@ export default {
         "error": {
           "code": "FORBIDDEN_ROLE",
           "message": "요청을 처리할 수 없습니다"
+        }
+      },
+      "not_approved": {
+        "error": {
+          "code": "NOT_APPROVED",
+          "message": "아직 승인된 인수인계서 없음"
         }
       }
     },
@@ -2371,7 +2487,7 @@ export default {
       "normal": {
         "error": {
           "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
+          "message": "필수 AI 설정이 없어 작업을 시작할 수 없습니다"
         }
       }
     },
@@ -2430,7 +2546,7 @@ export default {
       "normal": {
         "error": {
           "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
+          "message": "필수 AI 설정이 없어 작업을 시작할 수 없습니다"
         }
       }
     },
@@ -2562,7 +2678,7 @@ export default {
       "normal": {
         "error": {
           "code": "AI_UNAVAILABLE",
-          "message": "요청을 처리할 수 없습니다"
+          "message": "필수 AI 설정이 없어 작업을 시작할 수 없습니다"
         }
       }
     },
@@ -2627,6 +2743,12 @@ export default {
         "error": {
           "code": "FORBIDDEN_ROLE",
           "message": "요청을 처리할 수 없습니다"
+        }
+      },
+      "not_approved": {
+        "error": {
+          "code": "NOT_APPROVED",
+          "message": "아직 승인된 인수인계서 없음"
         }
       }
     },
