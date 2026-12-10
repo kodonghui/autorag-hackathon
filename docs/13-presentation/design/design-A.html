@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디자인 A 양식지</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#e3ded3}
+body{background:#e3ded3;padding:16px;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+main{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.frame{container-type:inline-size;width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.stage{--u:calc(100cqw / 1920);position:absolute;inset:0;width:100%;height:100%;padding:calc(84*var(--u)) calc(112*var(--u));background:var(--bg);color:var(--ink)}
+.notes{display:none}
+
+.video{aspect-ratio:16/9;width:100%;background:#fff;border:calc(2*var(--u)) solid var(--rule);overflow:hidden;display:flex;flex-direction:column}
+.sk-top{height:calc(64*var(--u));display:flex;align-items:center;gap:calc(14*var(--u));padding:0 calc(28*var(--u));border-bottom:calc(2*var(--u)) solid var(--rule)}
+.sk-top i{width:calc(72*var(--u));height:calc(26*var(--u));border-radius:calc(13*var(--u));background:var(--sk)}
+.sk-top i:first-child{background:var(--accent);opacity:.85}
+.sk-top b{margin-left:auto;width:calc(220*var(--u));height:calc(26*var(--u));border-radius:calc(6*var(--u));background:var(--sk)}
+.sk-body{flex:1;display:flex}
+.sk-side{width:calc(220*var(--u));border-right:calc(2*var(--u)) solid var(--rule);padding:calc(28*var(--u)) calc(22*var(--u));display:flex;flex-direction:column;gap:calc(18*var(--u))}
+.sk-side i{height:calc(22*var(--u));border-radius:calc(6*var(--u));background:var(--sk)}
+.sk-main{flex:1;padding:calc(32*var(--u)) calc(36*var(--u));display:flex;flex-direction:column;gap:calc(18*var(--u))}
+.sk-row{height:calc(30*var(--u));border-radius:calc(6*var(--u));background:var(--sk)}
+.sk-row.h{width:46%;height:calc(38*var(--u))}
+.sk-table{display:flex;flex-direction:column;gap:calc(12*var(--u));padding:calc(18*var(--u));border:calc(2*var(--u)) solid var(--rule);border-radius:calc(8*var(--u))}
+.sk-table .sk-row:nth-child(3){background:var(--accent-soft);outline:calc(3*var(--u)) solid var(--accent)}
+.sk-row.q{width:72%;height:calc(54*var(--u));background:var(--accent-soft)}
+
+:root{--bg:#f6f3ec;--ink:#1d2433;--sub:#4a5160;--rule:#c8c0ae;--accent:#a63b17;--accent-soft:#f3dccf;--sk:#e7e1d4}
+.head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:calc(4*var(--u)) solid var(--ink);padding-bottom:calc(22*var(--u))}
+.label{font-size:calc(28*var(--u));color:var(--sub);letter-spacing:.02em}
+h1{font-size:calc(76*var(--u));font-weight:700;letter-spacing:-.01em;margin-top:calc(6*var(--u))}
+.brand{font-size:calc(30*var(--u));font-weight:700;color:var(--sub)}
+table.form{width:100%;border-collapse:collapse;margin-top:calc(44*var(--u));table-layout:fixed}
+.form th,.form td{border:calc(2*var(--u)) solid var(--rule);text-align:left;vertical-align:top}
+.form thead th{background:#ebe5d8;font-size:calc(32*var(--u));padding:calc(18*var(--u)) calc(28*var(--u));font-weight:700}
+.form thead th:first-child{width:calc(220*var(--u))}
+.form tbody th{font-size:calc(28*var(--u));color:var(--sub);font-weight:600;padding:calc(26*var(--u)) calc(28*var(--u));background:#efeadf}
+.form td{font-size:calc(34*var(--u));line-height:1.4;padding:calc(24*var(--u)) calc(28*var(--u));background:#fbf9f4}
+.chip{display:inline-block;font-size:calc(28*var(--u));border:calc(2*var(--u)) solid var(--rule);border-radius:calc(6*var(--u));padding:calc(4*var(--u)) calc(14*var(--u));margin:0 calc(8*var(--u)) calc(10*var(--u)) 0;background:#fff}
+.clash{display:flex;gap:calc(16*var(--u));margin-top:calc(6*var(--u))}
+.clash span{white-space:nowrap;font-size:calc(28*var(--u));font-weight:700;color:var(--accent);border:calc(3*var(--u)) solid var(--accent);border-radius:calc(6*var(--u));padding:calc(6*var(--u)) calc(16*var(--u));background:#fff}
+.who{font-weight:700}
+.gone{color:var(--sub);text-decoration:line-through;text-decoration-thickness:calc(3*var(--u))}
+.foot{margin-top:calc(40*var(--u));font-size:calc(40*var(--u));font-weight:700}
+.foot em{font-style:normal;color:var(--accent)}
+/* 7장 */
+.wf{display:grid;grid-template-columns:calc(600*var(--u)) 1fr;gap:calc(56*var(--u));margin-top:calc(44*var(--u));align-items:start}
+ol.steps{list-style:none;border-top:calc(2*var(--u)) solid var(--rule)}
+ol.steps li{display:grid;grid-template-columns:calc(64*var(--u)) 1fr;align-items:center;border-bottom:calc(2*var(--u)) solid var(--rule);padding:calc(16*var(--u)) calc(16*var(--u));background:#fbf9f4}
+ol.steps .n{font-size:calc(30*var(--u));font-weight:700;color:var(--sub)}
+ol.steps .t{font-size:calc(32*var(--u));font-weight:600}
+ol.steps .r{grid-column:2;font-size:calc(26*var(--u));color:var(--sub);margin-top:calc(2*var(--u))}
+ol.steps li.on{background:var(--accent-soft);border-left:calc(10*var(--u)) solid var(--accent);padding-left:calc(6*var(--u))}
+ol.steps li.on .n,ol.steps li.on .t{color:var(--accent)}
+.prog{margin-top:calc(26*var(--u));font-size:calc(30*var(--u));color:var(--sub)}
+.prog b{font-size:calc(44*var(--u));color:var(--ink)}
+.rightcol{display:flex;flex-direction:column;gap:calc(20*var(--u))}
+.rightcol .video{flex:none}
+.cap{font-size:calc(34*var(--u));line-height:1.4;padding:calc(16*var(--u)) calc(24*var(--u));background:var(--ink);color:#fff}
+
+</style></head>
+<body><main>
+<section class="frame" aria-label="1장 문제의식"><div class="stage">
+ <div class="head"><div><div class="label">01 · 문제의식</div><h1>인수인계는 떠난 뒤에 드러납니다</h1></div><div class="brand">나, 갈게</div></div>
+ <table class="form">
+  <thead><tr><th></th><th>떠나기 전</th><th>떠나는 날</th><th>떠난 뒤</th></tr></thead>
+  <tbody>
+   <tr><th>받은 것</th>
+    <td>인수인계서 두 장<br><span class="chip">엑셀</span><span class="chip">메일</span><span class="chip">계약서</span>
+     <div class="clash"><span>마감 25일</span><span>마감 말일</span></div></td>
+    <td>전임자 퇴사</td>
+    <td>어느 값이 맞는지 모름</td></tr>
+   <tr><th>막히는 곳</th>
+    <td><span class="who">A 전임자</span><br>어디까지 써야 하나</td>
+    <td>물어볼 사람이 사라짐</td>
+    <td><span class="who">B 후임자</span><br>무엇을 물어야 하나</td></tr>
+   <tr><th>남는 것</th>
+    <td>—</td><td>—</td>
+    <td><span class="gone">알아낸 답</span> 내 메모에만<br>다음 사람은 처음부터</td></tr>
+  </tbody>
+ </table>
+ <div class="foot">넘겨주는 방법이 없으면 <em>누가 맡아도 되풀이됩니다</em></div>
+</div></section>
+<section class="frame" aria-label="7장 시연"><div class="stage">
+ <div class="head"><div><div class="label">07 · 시연</div><h1>A에서 C를 거쳐 B까지</h1></div><div class="brand">나, 갈게</div></div>
+ <div class="wf">
+  <div><ol class="steps "><li><span class="n">1</span><span class="t">자료 올리기</span><span class="r">A</span></li><li class="on" aria-current="step"><span class="n">2</span><span class="t">알파봇 초안</span><span class="r">A · 알파봇 · Qwen</span></li><li><span class="n">3</span><span class="t">승인</span><span class="r">C</span></li><li><span class="n">4</span><span class="t">질문과 답</span><span class="r">B · 베타봇 · AutoRAG Agent</span></li><li><span class="n">5</span><span class="t">모름 → 문의 → 새 버전</span><span class="r">B · C</span></li><li><span class="n">6</span><span class="t">패키지</span><span class="r">B</span></li></ol><div class="prog"><b>2</b> / 6 · 초안과 보완 질문</div></div>
+  <div class="rightcol">
+<div class="video " role="img" aria-label="서비스 화면">
+  <div class="sk-top"><i></i><i></i><i></i><b></b></div>
+  <div class="sk-body">
+    <div class="sk-side"><i></i><i></i><i></i><i></i></div>
+    <div class="sk-main">
+      <div class="sk-row h"></div>
+      <div class="sk-table"><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div></div>
+      <div class="sk-row q"></div>
+    </div>
+  </div>
+</div><div class="cap">알파봇이 Qwen으로 초안을 쓰고, 자료에 없는 것만 A에게 묻습니다.</div></div>
+ </div>
+</div></section>
+</main>
+<aside class="notes">SCENE-001. 대사: 새 업무를 받은 첫 주를 떠올려 보세요. … 누가 맡아도 같은 일이 생깁니다. 정산 마감 값 두 개는 장면 예시이며 시연 건의 실제 항목으로 바꿈. 규모 단계(통계)는 원 출처 확인 전이라 뺌.</aside>
+<aside class="notes">SCENE-007 컷 2. 오른쪽은 실제 서비스 녹화가 들어갈 자리이며 시안에서는 화면 골격만 그림.</aside>
+</body></html>
