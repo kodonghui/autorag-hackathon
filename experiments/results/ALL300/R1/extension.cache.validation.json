@@ -1,0 +1,34 @@
+{
+  "actual_agent_calls": 2271,
+  "agent_cache_hits": 418,
+  "actual_rerank_calls": 0,
+  "actual_embedding_calls": 265,
+  "actual_judge_calls": 269,
+  "embedding_success_trace_entries": 265,
+  "missing_agent_response_cache": [
+    {
+      "question_id": "DEV-091",
+      "cache_key": "e6fa78bdcc4bdbe06c94dbb0174eb3044943c38b9f9b79361e475fcc226f7528",
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError"
+    },
+    {
+      "question_id": "TEST-057",
+      "cache_key": "efce39dddc0144ff1a0c8e2431bb033f5440052ba2ed6d3746b3e33f2aaaf115",
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError"
+    },
+    {
+      "question_id": "TEST-062",
+      "cache_key": "e5aa7dc951b1a4d24ea18448243b9f4787a71be272ecb9ccff3f7de8ffadc04d",
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError"
+    },
+    {
+      "question_id": "TEST-156",
+      "cache_key": "f83fe0a0c121aa2ca820271cb33fe4734bb7bfd23c4cb6a77fae7a36a7e6e8e7",
+      "error": "RESPONSE_CAPTURE_FAILED:AbortError"
+    }
+  ],
+  "missing_rerank_response_cache": [],
+  "missing_judge_response_cache": [],
+  "missing_embedding_response_cache": [],
+  "note": "Incomplete/network-error responses may have no replayable body; preserve the call ledger rather than inventing a response."
+}

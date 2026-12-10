@@ -1,0 +1,62 @@
+{
+  "arm": "R1",
+  "split": "test",
+  "n": 200,
+  "with_evidence": 170,
+  "accuracy": 0.595,
+  "accuracy_wilson95": [
+    0.525797100813387,
+    0.6606222871749323
+  ],
+  "hit_all_wilson95": [
+    0.3182174755605508,
+    0.4631925502308545
+  ],
+  "hit_any_wilson95": [
+    0.6705213615852671,
+    0.8011727932859108
+  ],
+  "accuracy_baseline": "G2",
+  "accuracy_paired": {
+    "paired_n": 200,
+    "arm_only_correct": 27,
+    "baseline_only_correct": 15,
+    "difference_pp": 6.0,
+    "mcnemar_exact_p": 0.08842954698775429
+  },
+  "accuracy_baseline_source": "/home/orca/work/qwen-exp/results/ALL300/G2/test.judged.jsonl",
+  "retrieval_baseline": "A/R0-lite",
+  "hit_all_paired": {
+    "paired_n": 170,
+    "arm_only_correct": 12,
+    "baseline_only_correct": 18,
+    "difference_pp": -3.5294117647058822,
+    "mcnemar_exact_p": 0.361594608053565
+  },
+  "hit_any_paired": {
+    "paired_n": 170,
+    "arm_only_correct": 34,
+    "baseline_only_correct": 20,
+    "difference_pp": 8.235294117647058,
+    "mcnemar_exact_p": 0.07590472948910143
+  },
+  "retrieval_baseline_source": "/home/orca/work/qwen-exp/results/ALL300/A/test.retrieval.jsonl",
+  "new_agent_questions": 200,
+  "cost": {
+    "estimated_listprice_usd": 5.570224449999985,
+    "by_model": {
+      "qwen3.7-plus": 5.3616919999999855,
+      "text-embedding-v4": 0.00018444999999999966,
+      "qwen3.8-max": 0.20834799999999992
+    },
+    "actual_calls": 2017,
+    "missing_price_or_usage_calls": 3,
+    "price_source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "price_read_at_kst": "2026-12-10T14:15:25+09:00",
+    "basis": "official Singapore list price, no context cache adjustment; incremental extension only (old S30 retained separately)",
+    "estimated_usd_per_new_agent_question": 0.027851122249999926
+  },
+  "failed_questions": 1,
+  "judge_failed": 0,
+  "unexecuted": 0
+}

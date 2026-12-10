@@ -289,6 +289,25 @@ def stats(arm,split):
     write(d/(split+'.stats.json'),out);print(json.dumps(out,ensure_ascii=False,indent=2));return out
 
 
+def cache_audit(arm):
+    d=ROOT/arm; cache=common.ROOT/'cache'/arm; emb=common.ROOT/'cache'/'emb'
+    agent=rows(d/'agent-calls.jsonl'); relay=rows(d/'qwen-calls.jsonl'); judge=rows(d/'qwen.calls.jsonl'); embeddings=rows(d/'embedding-calls.jsonl'); et=rows(d/'embedding-traces.jsonl')
+    def exists(key,root=cache): return bool(key) and (root/(key+'.json')).is_file()
+    missing_agent=[{'question_id':r.get('question_id'),'cache_key':r.get('cache_key'),'error':r.get('error')}
+                   for r in agent if (r.get('api_called') or r.get('cache_hit')) and not exists(r.get('cache_key'))]
+    missing_relay=[{'digest':r.get('digest'),'http':r.get('http'),'error':r.get('error')}
+                   for r in relay if not exists(r.get('digest')) and not list(cache.glob(str(r.get('digest'))+'.*.failed.json'))]
+    missing_judge=[{'cache_id':r.get('cache_id'),'error':r.get('err')} for r in judge if r.get('cache_id') and not exists(r['cache_id'])]
+    missing_emb=[r['request_sha256'] for r in et if not exists(r['request_sha256'],emb)]
+    out={'actual_agent_calls':sum(bool(r.get('api_called')) for r in agent),'agent_cache_hits':sum(bool(r.get('cache_hit')) for r in agent),
+         'actual_rerank_calls':sum(not r.get('cache_hit') for r in relay),'actual_embedding_calls':sum(not r.get('cache_hit') for r in embeddings),
+         'actual_judge_calls':sum(not r.get('cache_hit') for r in judge),'embedding_success_trace_entries':len(et),
+         'missing_agent_response_cache':missing_agent,'missing_rerank_response_cache':missing_relay,
+         'missing_judge_response_cache':missing_judge,'missing_embedding_response_cache':missing_emb,
+         'note':'Incomplete/network-error responses may have no replayable body; preserve the call ledger rather than inventing a response.'}
+    write(d/'extension.cache.validation.json',out);print(json.dumps(out,ensure_ascii=False,indent=2));return out
+
+
 def freeze(arm):
     d=ROOT/arm
     config=Path(__file__).resolve().parents[1]/'configs'/('R1.json' if arm=='R1' else 'R2-in.direct.json')
@@ -306,9 +325,10 @@ def freeze(arm):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('arm',choices=['R1','R2']);p.add_argument('action',choices=['judge','summary','freeze','usage','stats']);p.add_argument('--split',choices=['dev','test'],default='dev');p.add_argument('--workers',type=int,default=8);a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('arm',choices=['R1','R2']);p.add_argument('action',choices=['judge','summary','freeze','usage','stats','cache-audit']);p.add_argument('--split',choices=['dev','test'],default='dev');p.add_argument('--workers',type=int,default=8);a=p.parse_args()
     if a.action=='judge': judge_rows(a.arm,a.split,a.workers); summarize(a.arm,a.split); usage_summary(a.arm)
     elif a.action=='summary': summarize(a.arm,a.split); usage_summary(a.arm)
     elif a.action=='usage': print(json.dumps(usage_summary(a.arm),ensure_ascii=False,indent=2))
     elif a.action=='stats': stats(a.arm,a.split)
+    elif a.action=='cache-audit': cache_audit(a.arm)
     else: freeze(a.arm)

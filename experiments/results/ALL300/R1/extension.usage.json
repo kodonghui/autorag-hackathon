@@ -1,0 +1,160 @@
+{
+  "historical_s30_and_preparation": {
+    "qwen3.7-plus": {
+      "calls": 242,
+      "cached_hits": 34,
+      "prompt_tokens": 2180032,
+      "completion_tokens": 30478,
+      "total_tokens": 2210510,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 0,
+      "failed_calls": 0,
+      "cached_tokens_reported": 32539
+    },
+    "text-embedding-v4": {
+      "calls": 218,
+      "cached_hits": 31,
+      "prompt_tokens": 716541,
+      "completion_tokens": 0,
+      "total_tokens": 716541,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 218,
+      "failed_calls": 0,
+      "cached_tokens_reported": 26
+    },
+    "qwen3.8-max": {
+      "calls": 29,
+      "cached_hits": 0,
+      "prompt_tokens": 9274,
+      "completion_tokens": 1348,
+      "total_tokens": 10622,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 0,
+      "failed_calls": 0,
+      "cached_tokens_reported": 0
+    }
+  },
+  "extension_by_split": {
+    "dev": {
+      "qwen3.7-plus": {
+        "calls": 672,
+        "cached_hits": 179,
+        "prompt_tokens": 5886786,
+        "completion_tokens": 75825,
+        "total_tokens": 5962611,
+        "missing_usage_calls": 1,
+        "failed_calls": 1
+      },
+      "text-embedding-v4": {
+        "calls": 46,
+        "cached_hits": 63,
+        "prompt_tokens": 531,
+        "completion_tokens": 0,
+        "total_tokens": 531,
+        "missing_usage_calls": 0,
+        "failed_calls": 0
+      },
+      "qwen3.8-max": {
+        "calls": 70,
+        "cached_hits": 26,
+        "prompt_tokens": 23934,
+        "completion_tokens": 3376,
+        "total_tokens": 27310,
+        "missing_usage_calls": 0,
+        "failed_calls": 0
+      }
+    },
+    "test": {
+      "qwen3.7-plus": {
+        "calls": 1599,
+        "cached_hits": 239,
+        "prompt_tokens": 12620502,
+        "completion_tokens": 195932,
+        "total_tokens": 12816434,
+        "missing_usage_calls": 3,
+        "failed_calls": 3
+      },
+      "text-embedding-v4": {
+        "calls": 219,
+        "cached_hits": 142,
+        "prompt_tokens": 2635,
+        "completion_tokens": 0,
+        "total_tokens": 2635,
+        "missing_usage_calls": 0,
+        "failed_calls": 0
+      },
+      "qwen3.8-max": {
+        "calls": 199,
+        "cached_hits": 0,
+        "prompt_tokens": 76082,
+        "completion_tokens": 9364,
+        "total_tokens": 85446,
+        "missing_usage_calls": 0,
+        "failed_calls": 0
+      }
+    },
+    "unattributed": {}
+  },
+  "extension_total": {
+    "qwen3.7-plus": {
+      "calls": 2271,
+      "cached_hits": 418,
+      "prompt_tokens": 18507288,
+      "completion_tokens": 271757,
+      "total_tokens": 18779045,
+      "missing_usage_calls": 4,
+      "failed_calls": 4
+    },
+    "text-embedding-v4": {
+      "calls": 265,
+      "cached_hits": 205,
+      "prompt_tokens": 3166,
+      "completion_tokens": 0,
+      "total_tokens": 3166,
+      "missing_usage_calls": 0,
+      "failed_calls": 0
+    },
+    "qwen3.8-max": {
+      "calls": 269,
+      "cached_hits": 26,
+      "prompt_tokens": 100016,
+      "completion_tokens": 12740,
+      "total_tokens": 112756,
+      "missing_usage_calls": 0,
+      "failed_calls": 0
+    }
+  },
+  "tracing_by_split": {
+    "dev": {
+      "agent_attempted": 672,
+      "agent_succeeded": 112,
+      "judge_succeeded": 0,
+      "judge_failed": 0,
+      "judge_skipped": 70
+    },
+    "test": {
+      "agent_attempted": 1599,
+      "agent_succeeded": 0,
+      "judge_succeeded": 0,
+      "judge_failed": 0,
+      "judge_skipped": 199
+    },
+    "unattributed": {}
+  },
+  "relay_trace_counts": {
+    "embedding": {
+      "attempted": 265,
+      "succeeded": 6
+    },
+    "rerank": {
+      "attempted": 0,
+      "succeeded": 0
+    }
+  },
+  "langsmith_actual_calls": 2805,
+  "langsmith_registered": 118,
+  "langsmith_unregistered": 2687
+}
