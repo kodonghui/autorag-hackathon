@@ -94,8 +94,8 @@ def lease():
         fd=os.open(log,os.O_CREAT|os.O_APPEND|os.O_WRONLY,0o600)
         try:os.write(fd,data.encode())
         finally:os.close(fd)
-    while time.time()<end:
-        ctrl=READY/'lease-control.json'
+    ctrl=READY/'lease-control.json'
+    while ctrl.exists() or time.time()<end:
         config=json.loads(ctrl.read_text()) if ctrl.exists() else {'total':100,'recording_reserved':2,'worker_max':60}
         limit=max(1,int(config['total'])-int(config.get('recording_reserved',2)))
         for i in range(limit):

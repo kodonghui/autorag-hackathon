@@ -1,5 +1,7 @@
 """Precompute exact dense inputs, shared cost and 100-slot lease; retry gaps only."""
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from datetime import datetime
+import fcntl
 import hashlib
 import json
 import os
@@ -20,6 +22,49 @@ def limits():
     path=READY/'lease-control.json'
     cfg=json.loads(path.read_text()) if path.exists() else {'total':100,'worker_max':60,'recording_reserved':2}
     return int(cfg['total']), min(int(cfg['worker_max']),max(1,int(cfg['total'])-int(cfg.get('recording_reserved',2))))
+
+def global_rate_guard():
+    control=READY/'lease-control.json'
+    if not control.exists():return
+    path=Path('/home/orca/work/qwen-usage/usage.jsonl')
+    latest=time.time()
+    with path.open('rb') as f:
+        f.seek(-min(path.stat().st_size,20_000_000),2)
+        lines=f.read().splitlines()[1:]
+    count=total_calls=0
+    recent429=0.0
+    for line in lines:
+        try:r=json.loads(line)
+        except ValueError:continue
+        at=datetime.fromisoformat(r['time']).timestamp()
+        if r.get('http_status')==429:recent429=max(recent429,at)
+        if latest-at<=60:
+            total_calls+=1
+            if r.get('http_status')==429:count+=1
+    with (READY/'lease-control.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        cfg=json.loads(control.read_text())
+        ratio=count/max(1,total_calls)
+        threshold=int(cfg.get('limit429_per_minute',10))
+        ratio_threshold=cfg.get('limit429_ratio')
+        if count<=threshold and (ratio_threshold is None or ratio<=float(ratio_threshold)):
+            clean=cfg.get('step_up_after_clean_minutes')
+            step=cfg.get('step_up_to')
+            updated=datetime.fromisoformat(cfg['updated_kst']).timestamp() if cfg.get('updated_kst') else latest
+            if clean and step and int(cfg['total'])<int(step) and latest-max(recent429,updated)>=60*float(clean):
+                old=int(cfg['total'])
+                cfg.update(total=int(step),updated_kst=kst(now()),reason=f'PREP: no HTTP 429 for {clean} min')
+                atomic_json(control,cfg)
+                print('shared lease raised',old,'->',cfg['total'],'at',cfg['updated_kst'],flush=True)
+            return
+        prev=cfg.get('last_reduced_kst')
+        if prev and latest-datetime.fromisoformat(prev).timestamp()<60:return
+        old=int(cfg['total'])
+        stamp=kst(now())
+        cfg.update(total=max(int(cfg.get('recording_reserved',2))+1,old//2),updated_kst=stamp,last_reduced_kst=stamp,
+                   reason=f'PREP: {count}/{total_calls} HTTP 429 in last 60s')
+        atomic_json(control,cfg)
+        print('shared lease reduced',old,'->',cfg['total'],'429',count,'at',cfg['updated_kst'],flush=True)
 
 class OneShot(PrepQwen):
     def _request(self, endpoint, model, version, payload, target, reserve):
@@ -84,6 +129,9 @@ for client,rows in ((g,general),(a,agent)):
     missing=list(dict.fromkeys(row['text'] for row in rows if not client._emb_key(row['text']).exists()))
     jobs += [(client,missing[i:i+10]) for i in range(0,len(missing),10)]
 print('missing batches',len(jobs),flush=True)
+if not jobs:
+    for c in (g,a):c.trace_pool.shutdown(wait=True)
+    raise SystemExit(0)
 start=now()
 workers=limits()[1]
 def one(job):
@@ -96,32 +144,41 @@ try:
         if not pending:break
         failed=[]
         offset=0
-        while offset<len(pending):
-            if STOP.exists():raise SafeAPIError('Qwen quota stop')
-            workers=min(workers,limits()[1])
-            # A full 100 x 10 x 2000-byte-token upper-bound wave costs < $0.14.
-            if float(report_cost())>2.85:raise RuntimeError('V2 PREP budget guard')
-            wave=pending[offset:offset+workers]
-            errors=[]
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                fs={pool.submit(one,job):(i,job) for i,job in wave}
-                for f in as_completed(fs):
-                    i,job=fs[f]
+        completed=0
+        last_check=0.0
+        with ThreadPoolExecutor(max_workers=500) as pool:
+            futures={}
+            while offset<len(pending) or futures:
+                if STOP.exists():raise SafeAPIError('Qwen quota stop')
+                if time.monotonic()-last_check>=10:
+                    # Reserve enough headroom for every currently active request.
+                    cap=min(len(pending)-offset+len(futures),limits()[1])
+                    reserve_cost=cap*10*2000*.07/1_000_000
+                    if float(report_cost())+reserve_cost>3:raise RuntimeError('V2 PREP budget guard')
+                    global_rate_guard()
+                    last_check=time.monotonic()
+                workers=limits()[1]
+                # Refill one slot as soon as any result returns; no batch barrier.
+                while offset<len(pending) and len(futures)<workers:
+                    i,job=pending[offset]
+                    futures[pool.submit(one,job)]=(i,job)
+                    offset+=1
+                if not futures:continue
+                done,_=wait(futures,timeout=2,return_when=FIRST_COMPLETED)
+                for f in done:
+                    i,job=futures.pop(f)
+                    completed+=1
                     try:f.result()
                     except Exception as exc:
                         failed.append((i,job))
                         err=str(exc) if isinstance(exc,SafeAPIError) else type(exc).__name__
-                        errors.append(err)
                         with (ROOT/'PREP-embedding-failures.jsonl').open('a') as log:
                             log.write(json.dumps(dict(id=i,attempt=attempt+1,error=err,at=kst(now()),
                                 input_sha256=hashlib.sha256(canonical(job[1]).encode()).hexdigest()))+'\n')
-            offset+=len(wave)
-            limited=errors.count('HTTP 429')
-            print('wave',attempt+1,offset,'/',len(pending),'workers',workers,'peak',peak,
-                  'failures',len(errors),'429',limited,flush=True)
-            if STOP.exists():raise SafeAPIError('Qwen quota stop')
-            if limited>=max(3,len(wave)//10):
-                workers=max(1,workers//2)
+                        if err=='HTTP 429':global_rate_guard()
+                    if completed%10==0 or completed==len(pending):
+                        print('sliding',attempt+1,completed,'/',len(pending),'cap',workers,'peak',peak,
+                              'failures',len(failed),flush=True)
         pending=failed
         if pending:
             time.sleep(min(2**(attempt+1),32))
