@@ -6384,6 +6384,7 @@
                             "type": "string",
                             "enum": [
                               "file",
+                              "A",
                               "C"
                             ]
                           },
@@ -6747,6 +6748,42 @@
                           "ms": 1000
                         },
                         "requestTraceId": "request-answer-answered-v2"
+                      }
+                    }
+                  },
+                  "a_authored_inspection": {
+                    "value": {
+                      "id": "answer-inspection-v1",
+                      "status": "ok",
+                      "text": "2027-01-15 정기 점검, 담당 C",
+                      "evidence": [
+                        {
+                          "id": "e-inspection-a",
+                          "sourceKind": "A",
+                          "itemKey": "extra_next_inspection",
+                          "snippet": "2027-01-15 정기 점검, 담당 C"
+                        }
+                      ],
+                      "version": 1,
+                      "latestVersion": 1,
+                      "trace": {
+                        "autorag": {
+                          "called": true,
+                          "ok": true,
+                          "query": "다음 정기 점검 날짜·담당은?",
+                          "ms": 20000,
+                          "hits": 1,
+                          "toolCalls": 1,
+                          "evidenceIds": [
+                            "e-inspection-a"
+                          ]
+                        },
+                        "qwen": {
+                          "called": true,
+                          "model": "qwen3.7-plus",
+                          "ms": 1000
+                        },
+                        "requestTraceId": "request-answer-inspection-v1"
                       }
                     }
                   }
