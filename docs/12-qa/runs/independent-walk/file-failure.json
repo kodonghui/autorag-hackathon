@@ -1,0 +1,27 @@
+[
+  {
+    "label": "file-parse-failed",
+    "expected": "실제 파싱 실패, 재시도 가능, 수집 완료 잠금",
+    "observed": {
+      "status": "failed",
+      "stage": "uploaded",
+      "case": "processing"
+    },
+    "status": "pass",
+    "screen": "SCR-01#error",
+    "screenshot": "file-failure-file-parse-failed.png"
+  },
+  {
+    "label": "file-retry",
+    "expected": "동일 파일 재처리 시작(id 유지, uploaded) 및 실패 표시",
+    "observed": {
+      "HTTP": 200,
+      "returnedStage": "uploaded",
+      "returnedStatus": "processing",
+      "retry_terminal_status": "failed"
+    },
+    "status": "pass",
+    "screen": "SCR-01#error",
+    "screenshot": "file-failure-file-retry.png"
+  }
+]

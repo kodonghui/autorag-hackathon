@@ -1,0 +1,80 @@
+[
+  {
+    "label": "a-pending-lock",
+    "expected": "pending; 승인 대기 수정 잠김",
+    "observed": {
+      "state": "pending",
+      "approve_enabled": false
+    },
+    "status": "pass",
+    "screen": "SCR-02#permission",
+    "screenshot": "latest-review-a-pending-lock.png"
+  },
+  {
+    "label": "c-reject-modal",
+    "expected": "반려 사유 필수·대화상자",
+    "observed": {
+      "textarea_count": 1,
+      "dialog_count": 1
+    },
+    "status": "pass",
+    "screen": "SCR-03#normal",
+    "screenshot": "latest-review-c-reject-modal.png"
+  },
+  {
+    "label": "c-reject-escape",
+    "expected": "Escape로 대화상자 닫힘",
+    "observed": "dialogs=0",
+    "status": "pass",
+    "screen": "SCR-03#normal",
+    "screenshot": "latest-review-c-reject-escape.png"
+  },
+  {
+    "label": "c-rejected",
+    "expected": "반려 후 draft, 반려 사유 저장",
+    "observed": "HTTP 200; state=draft",
+    "status": "pass",
+    "screen": "SCR-03#normal",
+    "screenshot": "latest-review-c-rejected.png"
+  },
+  {
+    "label": "a-reject-visible",
+    "expected": "A 화면에 반려 사유 표시",
+    "observed": "reject reason present=True",
+    "status": "pass",
+    "screen": "SCR-02#stale",
+    "screenshot": "latest-review-a-reject-visible.png"
+  },
+  {
+    "label": "a-resubmitted",
+    "expected": "재요청 pending",
+    "observed": "HTTP=200; state=pending",
+    "status": "pass",
+    "screen": "SCR-02#permission",
+    "screenshot": "latest-review-a-resubmitted.png"
+  },
+  {
+    "label": "c-approved-after-reject",
+    "expected": "재요청 승인, v1 하나",
+    "observed": "HTTP=200; latestVersion=1",
+    "status": "pass",
+    "screen": "SCR-03#normal",
+    "screenshot": "latest-review-c-approved-after-reject.png"
+  },
+  {
+    "label": "c-keyless-index",
+    "expected": "승인 유지, 색인/패키지 독립 상태 표시",
+    "observed": "[{'version': 1, 'indexStatus': 'building', 'packageStatus': 'ready'}]",
+    "status": "pass",
+    "screen": "SCR-07#loading",
+    "screenshot": "latest-review-c-keyless-index.png"
+  },
+  {
+    "label": "b-initial-index-failed",
+    "expected": "최초 색인 준비 전 질문 잠금",
+    "observed": "question disabled=True",
+    "status": "pass",
+    "screen": "SCR-06#permission",
+    "screenshot": "latest-review-b-initial-index-failed.png"
+  }
+]

@@ -1,0 +1,1 @@
+PASS: mock PJ-018 A→C→B→C→B (7 routes); 4 answer states, retry/403 lock, A/C evidence, stale v1→ready v2, v2 index failure→v1 fallback, C build retry, ZIP CRC + 7 names, selected MD, no page errors

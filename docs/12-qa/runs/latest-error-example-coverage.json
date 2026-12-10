@@ -1,0 +1,1038 @@
+[
+  {
+    "api": "API-01",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-01",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-01",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-01",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-02",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-02",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-02",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-02",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-03",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-03",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-03",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-03",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-03",
+    "status": "409",
+    "example": "collection_closed",
+    "code": "COLLECTION_CLOSED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-03",
+    "status": "409",
+    "example": "locked",
+    "code": "LOCKED",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-03",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-04",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-04",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-04",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-04",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-05",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-05",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-05",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-05",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-05",
+    "status": "503",
+    "example": "normal",
+    "code": "AI_UNAVAILABLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-05",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-07",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-07",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-07",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-07",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-07",
+    "status": "503",
+    "example": "normal",
+    "code": "AI_UNAVAILABLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-07",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-08",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-08",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-08",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-08",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-09",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-09",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-09",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-09",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-09",
+    "status": "409",
+    "example": "locked",
+    "code": "LOCKED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-09",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-10",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-10",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-10",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-10",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-10",
+    "status": "409",
+    "example": "locked",
+    "code": "LOCKED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-10",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-11",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-11",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-11",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-11",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-11",
+    "status": "409",
+    "example": "locked",
+    "code": "LOCKED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-11",
+    "status": "422",
+    "example": "normal",
+    "code": "MISSING_ITEMS",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-11",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-12",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-12",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-12",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-12",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-12",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-13",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-13",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-13",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-13",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-13",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-14",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-14",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-14",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-14",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-14",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-15",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-15",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-15",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-15",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-15",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-16",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-16",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-16",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-16",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-16",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-16",
+    "status": "503",
+    "example": "normal",
+    "code": "AI_UNAVAILABLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-16",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-17",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-17",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-17",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-17",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-17",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-17",
+    "status": "503",
+    "example": "normal",
+    "code": "AI_UNAVAILABLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-17",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-18",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-18",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-18",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-18",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-18",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-19",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-19",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-19",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-19",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-19",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-21",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-21",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-21",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-21",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-21",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-22",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-22",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-22",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-22",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-22",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-24",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-24",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-24",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-24",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-25",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-25",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-25",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-25",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-25",
+    "status": "503",
+    "example": "normal",
+    "code": "AI_UNAVAILABLE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-25",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-26",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-26",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-26",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-26",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-26",
+    "status": "503",
+    "example": "normal",
+    "code": "AI_UNAVAILABLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-26",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-27",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-27",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-27",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-27",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-27",
+    "status": "503",
+    "example": "normal",
+    "code": "AI_UNAVAILABLE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-27",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-06",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-06",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-06",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-06",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-06",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-20",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-20",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-20",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-20",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-20",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-20",
+    "status": "409",
+    "example": "package_not_ready",
+    "code": "PACKAGE_NOT_READY",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-20",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-23",
+    "status": "400",
+    "example": "normal",
+    "code": "BAD_REQUEST",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-23",
+    "status": "403",
+    "example": "normal",
+    "code": "FORBIDDEN_ROLE",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-23",
+    "status": "403",
+    "example": "not_approved",
+    "code": "NOT_APPROVED",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-23",
+    "status": "404",
+    "example": "normal",
+    "code": "NOT_FOUND",
+    "actual_code_match": true
+  },
+  {
+    "api": "API-23",
+    "status": "409",
+    "example": "normal",
+    "code": "INVALID_STATE",
+    "actual_code_match": false
+  },
+  {
+    "api": "API-23",
+    "status": "default",
+    "example": "normal",
+    "code": "INTERNAL_ERROR",
+    "actual_code_match": true
+  }
+]

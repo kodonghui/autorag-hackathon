@@ -1,0 +1,15 @@
+Validated 27 operations and 204 named/binary response cases.
+✔ real client: all 27 API requests and every named success/error response (104.510592ms)
+✔ client does not silently fallback to mock on a real network or abort error (1.405575ms)
+✔ Every named JSON example matches the OpenAPI source (13.809883ms)
+✔ case begins collecting with null approved and searchable versions (491.916827ms)
+✔ upload accepted and rejected, close and poll, failed file retry in place (4665.887473ms)
+✔ A draft: required 422, candidate source, A override, optional unknown, submit lock and running rebuild (4296.912416ms)
+✔ C review rejection, resubmission, stale rejection and idempotent approval (3120.001576ms)
+✔ C completes one inquiry and creates one immutable approval version (22200.996066ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 43795.601493

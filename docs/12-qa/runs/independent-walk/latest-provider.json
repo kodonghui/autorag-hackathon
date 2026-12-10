@@ -1,0 +1,52 @@
+[
+  {
+    "label": "failed",
+    "screen": "SCR-06#error",
+    "expected": "실제 통신 실패 200 failed, 재시도, 문의 없음",
+    "observed": {
+      "HTTP": 200,
+      "status": "failed",
+      "reason": "error",
+      "traceId": "5277da97-7806-41b7-970d-396fc923a9ac",
+      "retryCount": 1
+    },
+    "status": "pass",
+    "screenshot": "latest-provider-failed.png"
+  },
+  {
+    "label": "loading",
+    "screen": "SCR-06#loading",
+    "expected": "실제 응답 대기 중 중복 전송 불가",
+    "observed": {
+      "sendEnabled": false,
+      "loadingMarker": false
+    },
+    "status": "pass",
+    "screenshot": "latest-provider-loading.png"
+  },
+  {
+    "label": "retry-ok",
+    "screen": "SCR-06#normal",
+    "expected": "relay 복구 후 실제 응답 ok v2 / Agent 근거",
+    "observed": {
+      "status": "ok",
+      "version": 2,
+      "traceId": "e9f63a7a-ee00-4c2e-9425-9ae8755d0cf3",
+      "agentCalled": true,
+      "evidenceCount": 1,
+      "hasQuantity6": true
+    },
+    "status": "pass",
+    "screenshot": "latest-provider-retry-ok.png"
+  },
+  {
+    "label": "narrow",
+    "screen": "SCR-06#normal",
+    "expected": "390px / 가로 오버플로 없음",
+    "observed": {
+      "width": 390
+    },
+    "status": "pass",
+    "screenshot": "latest-provider-narrow.png"
+  }
+]

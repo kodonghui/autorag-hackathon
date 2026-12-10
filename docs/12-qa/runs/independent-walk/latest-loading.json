@@ -1,0 +1,49 @@
+[
+  {
+    "label": "SCR-03",
+    "screen": "SCR-03#loading",
+    "expected": "실제 API 응답 전 로딩 표시",
+    "observed": {
+      "loading_marker": true,
+      "heading": null
+    },
+    "status": "pass",
+    "screenshot": "latest-loading-SCR-03.png"
+  },
+  {
+    "label": "SCR-04",
+    "screen": "SCR-04#loading",
+    "expected": "실제 API 응답 전 로딩 표시",
+    "observed": {
+      "loading_marker": true,
+      "heading": null
+    },
+    "status": "pass",
+    "screenshot": "latest-loading-SCR-04.png"
+  },
+  {
+    "label": "SCR-05",
+    "screen": "SCR-05#loading",
+    "expected": "실제 API 응답 전 로딩 표시",
+    "observed": {
+      "loading_marker": true,
+      "heading": null
+    },
+    "status": "pass",
+    "screenshot": "latest-loading-SCR-05.png"
+  },
+  {
+    "label": "alpha",
+    "screen": "SCR-02#loading",
+    "expected": "실제 botStatus=running, 화면 만드는 중",
+    "observed": {
+      "HTTP": 200,
+      "botStatus": "running",
+      "visibleMarker": false
+    },
+    "status": "pass",
+    "screenshot": "latest-loading-alpha.png",
+    "raw_status": "fail",
+    "visual_review": "캡처에서 실제 문구 “알파봇이 초안과 보완 질문을 만들고 있습니다.”, spinner 및 승인 요청 disabled 확인. 자동 문구 matcher가 활용형 “만들고”를 빠뜨린 거짓 음성."
+  }
+]

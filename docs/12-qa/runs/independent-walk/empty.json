@@ -1,0 +1,74 @@
+[
+  {
+    "label": "a-empty",
+    "expected": "자료 없음; 업로드 가능",
+    "observed": "file input enabled / collecting / 0 files",
+    "status": "pass",
+    "screen": "SCR-01#empty",
+    "screenshot": "empty-a-empty.png"
+  },
+  {
+    "label": "a-no-draft",
+    "expected": "초안 없음, 자료 수집으로 이동",
+    "observed": "본문으로 이동\n인수인계\nWORKSPACE\nA\n전임자\nC\n상급자\nB\n후임자\nPJ-018\n자료 수집 중\n업무 인수인계\nPJ-018\n전임자 워크스페이스\n01\n자료 수집\n02\n인수인계 작성\n 전임자 · A\n프로젝트\n›\nPJ-018\n›\n인수인계 작성\nPJ-018\n인수인계 작성\n\n자료의 근거를 확인하고 인수인계서를 작성합니다.\n\n◇\n아직 작성할 초안이 없습니다.\n\n자료를 수집한 뒤 초안을 생성하세요.\n\n자료 수집으로 이동",
+    "status": "pass",
+    "screen": "SCR-02#empty",
+    "screenshot": "empty-a-no-draft.png"
+  },
+  {
+    "label": "c-no-review",
+    "expected": "검토 요청 없음",
+    "observed": "본문으로 이동\n인수인계\nWORKSPACE\nA\n전임자\nC\n상급자\nB\n후임자\nPJ-018\n자료 수집 중\n업무 인수인계\nPJ-018\n상급자 워크스페이스\n03\n검토\n04\n문의함\n07\n버전 관리\n 상급자 · C\n프로젝트\n›\nPJ-018\n›\n검토\nSTEP 03 · 상급자\n인수인계 검토\n\n전임자가 제출한 인수인계서를 검토합니다.\n\n버전 관리\n◇\n대기 중인 검토 요청이 없습니다.\n\n전임자가 승인 요청을 보내면 이곳에서 검토할 수 있습니다.\n\n감사 기록\n0건\n◇\n아직 감사 기록이 없습니다.",
+    "status": "pass",
+    "screen": "SCR-03#empty",
+    "screenshot": "empty-c-no-review.png"
+  },
+  {
+    "label": "c-no-inquiry",
+    "expected": "열린 문의 없음",
+    "observed": "본문으로 이동\n인수인계\nWORKSPACE\nA\n전임자\nC\n상급자\nB\n후임자\nPJ-018\n자료 수집 중\n업무 인수인계\nPJ-018\n상급자 워크스페이스\n03\n검토\n04\n문의함\n07\n버전 관리\n 상급자 · C\n프로젝트\n›\nPJ-018\n›\n문의함\nSTEP 04 · 상급자\n문의함\n\n후임자가 확인하지 못한 정보를 보완해 지식을 갱신합니다.\n\n버전 관리\n열린 문의\n0건\n답변 대기\n완료 문의\n0건\n승인본 반영\n최신 승인본\n—\n현재 공개 버전\n문의 목록\n0건\n열린 문의 0\n완료 문의 0\n◇\n열린 문의가 없습니다.\n\n후임자가 모르는 내용을 문의하면 이곳에 표시됩니다.\n\n문의 답변\n◇\n선택한 문의가 없습니다.",
+    "status": "pass",
+    "screen": "SCR-04#empty",
+    "screenshot": "empty-c-no-inquiry.png"
+  },
+  {
+    "label": "c-no-version",
+    "expected": "승인본 없음",
+    "observed": "본문으로 이동\n인수인계\nWORKSPACE\nA\n전임자\nC\n상급자\nB\n후임자\nPJ-018\n자료 수집 중\n업무 인수인계\nPJ-018\n상급자 워크스페이스\n03\n검토\n04\n문의함\n07\n버전 관리\n 상급자 · C\n프로젝트\n›\nPJ-018\n›\n버전 관리\nSTEP 07 · 상급자\n버전 관리\n\n승인 버전마다 색인과 워크플로우 패키지를 관리합니다.\n\n검토\n문의함\n최신 승인본\n—\n문서 공개 버전\n검색 가능 버전\n—\n현재 사용 중인 색인\n승인 버전\n0개\n독립 스냅샷\n◇\n아직 승인된 인수인계서가 없습니다.\n\n검토를 승인하면 버전별 색인과 패키지를 확인할 수 있습니다.\n\n검토로 이동\n감사 기록\n0건\n◇\n아직 감사 기록이 없습니다.",
+    "status": "pass",
+    "screen": "SCR-07#empty",
+    "screenshot": "empty-c-no-version.png"
+  },
+  {
+    "label": "b-no-handover",
+    "expected": "승인된 인수인계서 없음",
+    "observed": "본문으로 이동\n인수인계\nWORKSPACE\nA\n전임자\nC\n상급자\nB\n후임자\nPJ-018\n자료 수집 중\n업무 인수인계\nPJ-018\n후임자 워크스페이스\n05\n승인본\n06\n베타봇\n 후임자 · B\n프로젝트\n›\nPJ-018\n›\n승인본\n후임자\n승인본\n\n승인된 문서만 후임자에게 공개됩니다.\n\n◇\n아직 승인된 인수인계서가 없습니다.\n\n상급자가 승인하면 문서와 베타봇을 이용할 수 있습니다.\n\n승인 상태 다시 확인",
+    "status": "pass",
+    "screen": "SCR-05#empty",
+    "screenshot": "empty-b-no-handover.png"
+  },
+  {
+    "label": "b-no-chat",
+    "expected": "승인 전 질문 금지",
+    "observed": "본문으로 이동\n인수인계\nWORKSPACE\nA\n전임자\nC\n상급자\nB\n후임자\nPJ-018\n자료 수집 중\n업무 인수인계\nPJ-018\n후임자 워크스페이스\n05\n승인본\n06\n베타봇\n 후임자 · B\n프로젝트\n›\nPJ-018\n›\n베타봇\n후임자\n베타봇\n\n승인된 인수인계 지식에만 질문할 수 있습니다.\n\n◇\n아직 승인된 인수인계서가 없습니다.\n\n상급자가 승인하면 문서와 베타봇을 이용할 수 있습니다.\n\n승인 상태 다시 확인",
+    "status": "pass",
+    "screen": "SCR-06#permission",
+    "screenshot": "empty-b-no-chat.png"
+  },
+  {
+    "label": "upload-format",
+    "expected": "one supported and one rejected; format message",
+    "observed": "HTTP 200; accepted=1; rejected=1",
+    "status": "pass",
+    "screen": "SCR-01#error",
+    "screenshot": "empty-upload-format.png"
+  },
+  {
+    "label": "collection-no-key",
+    "expected": "HTTP503 AI_UNAVAILABLE; no state mutation and visible failure",
+    "observed": "HTTP 503; code=AI_UNAVAILABLE; state=collecting",
+    "status": "pass",
+    "screen": "SCR-01#error",
+    "screenshot": "empty-collection-no-key.png"
+  }
+]

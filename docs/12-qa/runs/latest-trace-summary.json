@@ -1,0 +1,16 @@
+{
+  "trace_ids_checked": 21,
+  "db_matched_records": 57,
+  "db_qwen_token_records": 39,
+  "proxy_exact_matches": 0,
+  "proxy_records": [],
+  "alpha_search_count": 4,
+  "alpha_results": {
+    "ok": 2,
+    "timeout": 1,
+    "limit": 1
+  },
+  "alpha_overlap_estimate": 3,
+  "alpha_overlap_method": "created_at minus ms_total; conservative reconstruction, not provider-side overlap",
+  "normal_quantity_trace": "bdd3f350-184b-4712-991e-35270f9aca9a"
+}

@@ -1,0 +1,179 @@
+[
+  {
+    "label": "a-approved-lock",
+    "expected": "승인 후 읽기 전용",
+    "observed": "승인 상태, 승인 버튼 잠금",
+    "status": "pass",
+    "screen": "SCR-02#permission",
+    "screenshot": "approved-a-approved-lock.png"
+  },
+  {
+    "label": "c-approved",
+    "expected": "처리된 검토 잠금",
+    "observed": "approve button enabled count=0",
+    "status": "pass",
+    "screen": "SCR-03#permission",
+    "screenshot": "approved-c-approved.png"
+  },
+  {
+    "label": "c-versions",
+    "expected": "v1/v2 색인·패키지 ready 및 버전 2개",
+    "observed": "[{'version': 2, 'indexStatus': 'ready', 'packageStatus': 'ready'}, {'version': 1, 'indexStatus': 'ready', 'packageStatus': 'ready'}]",
+    "status": "pass",
+    "screen": "SCR-07#normal",
+    "screenshot": "approved-c-versions.png"
+  },
+  {
+    "label": "c-completed",
+    "expected": "완료 문의 읽기 전용",
+    "observed": "completed=1; editable forms=0",
+    "status": "pass",
+    "screen": "SCR-04#permission",
+    "screenshot": "approved-c-completed.png"
+  },
+  {
+    "label": "b-download-v2",
+    "expected": "선택 버전의 MD/ZIP 일치, CRC, 7개 파일",
+    "observed": {
+      "md_match": true,
+      "zip_match": true,
+      "entries": [
+        "agent.md",
+        "install.ps1",
+        "install.sh",
+        "reference.md",
+        "role.md",
+        "skill.md",
+        "인수인계서.md"
+      ]
+    },
+    "status": "pass",
+    "screen": "SCR-05#normal",
+    "screenshot": "approved-b-download-v2.png"
+  },
+  {
+    "label": "b-download-v1",
+    "expected": "선택 버전의 MD/ZIP 일치, CRC, 7개 파일",
+    "observed": {
+      "md_match": true,
+      "zip_match": true,
+      "entries": [
+        "agent.md",
+        "install.ps1",
+        "install.sh",
+        "reference.md",
+        "role.md",
+        "skill.md",
+        "인수인계서.md"
+      ]
+    },
+    "status": "pass",
+    "screen": "SCR-05#normal",
+    "screenshot": "approved-b-download-v1.png"
+  },
+  {
+    "label": "b-chat-empty",
+    "expected": "새 탭 대화 비어 있음, 검색 v2",
+    "observed": "searchableVersion=2",
+    "status": "pass",
+    "screen": "SCR-06#empty",
+    "screenshot": "approved-b-chat-empty.png"
+  },
+  {
+    "label": "b-update",
+    "expected": "v2 갱신 표시 1개",
+    "observed": "unread=1; version=2",
+    "status": "pass",
+    "screen": "SCR-06#stale",
+    "screenshot": "approved-b-update.png"
+  },
+  {
+    "label": "b-update-read",
+    "expected": "갱신 표시 해제, 서버 read=true",
+    "observed": "HTTP=200; unread=0",
+    "status": "pass",
+    "screen": "SCR-05#stale",
+    "screenshot": "approved-b-update-read.png"
+  },
+  {
+    "label": "b-out-of-scope",
+    "expected": "업무 외 안내, Agent 미호출·문의 없음",
+    "observed": {
+      "status": "out_of_scope",
+      "version": 2,
+      "latestVersion": 2,
+      "reason": null,
+      "traceId": "81056de4-1ab6-4fb3-b294-285ec47598ba",
+      "agentCalled": false,
+      "qwenCalled": true,
+      "toolCalls": 0,
+      "agentMs": 0,
+      "qwenMs": 1758,
+      "sourceKinds": []
+    },
+    "status": "pass",
+    "screen": "SCR-06#normal",
+    "screenshot": "approved-b-out-of-scope.png"
+  },
+  {
+    "label": "b-live-provider-failure",
+    "expected": "200 failed, reason, 다시 하기·문의 없음",
+    "observed": {
+      "status": "failed",
+      "version": 2,
+      "latestVersion": 2,
+      "reason": "error",
+      "traceId": "dd297e0a-3bd4-441b-b7f0-f60ac8a78904",
+      "agentCalled": false,
+      "qwenCalled": true,
+      "toolCalls": 0,
+      "agentMs": 0,
+      "qwenMs": 318,
+      "sourceKinds": [],
+      "buttons": [
+        "다시 질문하기"
+      ]
+    },
+    "status": "pass",
+    "screen": "SCR-06#error",
+    "screenshot": "approved-b-live-provider-failure.png"
+  },
+  {
+    "label": "b-retry",
+    "expected": "relay 복구 후 실제 정상 답·근거",
+    "observed": {
+      "status": "ok",
+      "version": 2,
+      "latestVersion": 2,
+      "reason": null,
+      "traceId": "0596b2fd-8602-4708-b9d9-29143f94f251",
+      "agentCalled": true,
+      "qwenCalled": true,
+      "toolCalls": 0,
+      "agentMs": 15722,
+      "qwenMs": 4778,
+      "sourceKinds": [
+        "file"
+      ]
+    },
+    "status": "pass",
+    "screen": "SCR-06#normal",
+    "screenshot": "approved-b-retry.png"
+  },
+  {
+    "label": "c-scroll",
+    "expected": "버전/감사 기록 하단 탐색",
+    "observed": "scrollY=648",
+    "status": "pass",
+    "screen": "SCR-07#normal",
+    "screenshot": "approved-c-scroll.png"
+  },
+  {
+    "label": "b-narrow",
+    "expected": "390px 질문 화면 reflow",
+    "observed": "width=390",
+    "status": "pass",
+    "screen": "SCR-06#normal",
+    "screenshot": "approved-b-narrow.png"
+  }
+]

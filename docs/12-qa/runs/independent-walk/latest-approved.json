@@ -1,0 +1,162 @@
+[
+  {
+    "label": "a-refresh",
+    "expected": "자료 목록 실제 다시 조회, 개수 유지",
+    "observed": {
+      "before": 19,
+      "after": 19
+    },
+    "status": "pass",
+    "screen": "SCR-01#stale",
+    "screenshot": "latest-approved-a-refresh.png"
+  },
+  {
+    "label": "a-approved-lock",
+    "expected": "승인 후 읽기 전용",
+    "observed": "승인 상태, 승인 버튼 잠금",
+    "status": "pass",
+    "screen": "SCR-02#permission",
+    "screenshot": "latest-approved-a-approved-lock.png"
+  },
+  {
+    "label": "c-approved",
+    "expected": "처리된 검토 잠금",
+    "observed": "approve button enabled count=0",
+    "status": "pass",
+    "screen": "SCR-03#permission",
+    "screenshot": "latest-approved-c-approved.png"
+  },
+  {
+    "label": "c-versions",
+    "expected": "v1/v2 색인·패키지 ready 및 버전 2개",
+    "observed": "[{'version': 2, 'indexStatus': 'ready', 'packageStatus': 'ready'}, {'version': 1, 'indexStatus': 'ready', 'packageStatus': 'ready'}]",
+    "status": "pass",
+    "screen": "SCR-07#normal",
+    "screenshot": "latest-approved-c-versions.png"
+  },
+  {
+    "label": "c-completed",
+    "expected": "완료 문의 읽기 전용",
+    "observed": "completed=1; editable forms=0",
+    "status": "pass",
+    "screen": "SCR-04#permission",
+    "screenshot": "latest-approved-c-completed.png"
+  },
+  {
+    "label": "b-no-admin-menu",
+    "expected": "B 역할에는 C 버전관리 메뉴 없음",
+    "observed": {
+      "admin_menu_count": 0
+    },
+    "status": "pass",
+    "screen": "SCR-07#permission",
+    "screenshot": "latest-approved-b-no-admin-menu.png"
+  },
+  {
+    "label": "b-download-v2",
+    "expected": "선택 버전의 MD/ZIP 일치, CRC, 7개 파일",
+    "observed": {
+      "md_match": true,
+      "zip_match": true,
+      "entries": [
+        "agent.md",
+        "install.ps1",
+        "install.sh",
+        "reference.md",
+        "role.md",
+        "skill.md",
+        "인수인계서.md"
+      ]
+    },
+    "status": "pass",
+    "screen": "SCR-05#normal",
+    "screenshot": "latest-approved-b-download-v2.png"
+  },
+  {
+    "label": "b-download-v1",
+    "expected": "선택 버전의 MD/ZIP 일치, CRC, 7개 파일",
+    "observed": {
+      "md_match": true,
+      "zip_match": true,
+      "entries": [
+        "agent.md",
+        "install.ps1",
+        "install.sh",
+        "reference.md",
+        "role.md",
+        "skill.md",
+        "인수인계서.md"
+      ]
+    },
+    "status": "pass",
+    "screen": "SCR-05#normal",
+    "screenshot": "latest-approved-b-download-v1.png"
+  },
+  {
+    "label": "b-chat-empty",
+    "expected": "새 탭 대화 비어 있음, 검색 v2",
+    "observed": "searchableVersion=2",
+    "status": "pass",
+    "screen": "SCR-06#empty",
+    "screenshot": "latest-approved-b-chat-empty.png"
+  },
+  {
+    "label": "b-update",
+    "expected": "v2 갱신 표시 1개",
+    "observed": "unread=1; version=2",
+    "status": "pass",
+    "screen": "SCR-06#stale",
+    "screenshot": "latest-approved-b-update.png"
+  },
+  {
+    "label": "b-update-read",
+    "expected": "갱신 표시 해제, 서버 read=true",
+    "observed": "HTTP=200; unread=0",
+    "status": "pass",
+    "screen": "SCR-05#stale",
+    "screenshot": "latest-approved-b-update-read.png"
+  },
+  {
+    "label": "b-out-of-scope",
+    "expected": "업무 외 안내, Agent 미호출·문의 없음",
+    "observed": {
+      "status": "out_of_scope",
+      "version": 2,
+      "latestVersion": 2,
+      "reason": null,
+      "traceId": "bd5f0144-c191-4c65-971e-09effe1845cc",
+      "agentCalled": false,
+      "qwenCalled": true,
+      "toolCalls": 0,
+      "agentMs": 0,
+      "qwenMs": 1427,
+      "sourceKinds": []
+    },
+    "status": "pass",
+    "screen": "SCR-06#normal",
+    "screenshot": "latest-approved-b-out-of-scope.png"
+  },
+  {
+    "label": "b-live-provider-failure",
+    "expected": "200 failed, reason, 다시 하기·문의 없음",
+    "observed": {
+      "status": "failed",
+      "version": 2,
+      "latestVersion": 2,
+      "reason": "error",
+      "traceId": "5ba069f5-4dcd-4956-b6ad-7d8e5de38d74",
+      "agentCalled": false,
+      "qwenCalled": true,
+      "toolCalls": 0,
+      "agentMs": 0,
+      "qwenMs": 278,
+      "sourceKinds": [],
+      "buttons": [
+        "다시 질문하기"
+      ]
+    },
+    "status": "pass",
+    "screen": "SCR-06#error",
+    "screenshot": "latest-approved-b-live-provider-failure.png"
+  }
+]

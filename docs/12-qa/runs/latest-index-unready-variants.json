@@ -1,0 +1,26 @@
+[
+  {
+    "state_fixture": "building",
+    "HTTP": 200,
+    "status": "failed",
+    "reason": "index_building",
+    "version": 2,
+    "latestVersion": 2,
+    "agentCalled": false,
+    "qwenCalled": false,
+    "traceId": "05956307-21fa-44f4-ac70-f58102fdbaba",
+    "pass": true
+  },
+  {
+    "state_fixture": "failed",
+    "HTTP": 200,
+    "status": "failed",
+    "reason": "index_failed",
+    "version": 2,
+    "latestVersion": 2,
+    "agentCalled": false,
+    "qwenCalled": false,
+    "traceId": "45b4ed73-1669-4cbe-bd65-1563bba741d3",
+    "pass": true
+  }
+]

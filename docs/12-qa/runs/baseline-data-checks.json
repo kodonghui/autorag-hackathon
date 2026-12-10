@@ -1,0 +1,66 @@
+{
+  "live": {
+    "audit_actions": [
+      "answer_inquiry",
+      "approve",
+      "edit_item",
+      "submit"
+    ],
+    "audit_count": 7,
+    "only_contract_fields": true
+  },
+  "review": {
+    "audit_actions": [
+      "approve",
+      "edit_item",
+      "reject",
+      "submit"
+    ],
+    "audit_count": 9,
+    "only_contract_fields": true
+  },
+  "retry": {
+    "audit_actions": [
+      "answer_inquiry",
+      "approve",
+      "edit_item",
+      "submit"
+    ],
+    "audit_count": 7,
+    "only_contract_fields": true
+  },
+  "file": {
+    "audit_actions": [],
+    "audit_count": 0,
+    "only_contract_fields": true
+  },
+  "package_install": {
+    "shell_files": [
+      "CLAUDE.md",
+      "role.md",
+      "reference.md",
+      "skill.md",
+      "인수인계서.md"
+    ],
+    "agent_renamed_and_identical": true,
+    "repeat_install_exit": 1,
+    "powershell_not_run": "pwsh not installed"
+  },
+  "file_storage": {
+    "successful_raw_files": 0,
+    "successful_masked_files": 19,
+    "failed_raw_files": 1,
+    "masked_pattern_counts": {
+      "email": 0,
+      "phone": 0,
+      "resident": 0,
+      "labeled_account": 0
+    },
+    "mask_token_counts": {
+      "email": 11,
+      "phone": 10,
+      "resident": 0,
+      "account": 2
+    }
+  }
+}

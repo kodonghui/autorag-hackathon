@@ -1,0 +1,17 @@
+interaction-check 1.0 · http://127.0.0.1:18101 · HeadlessChrome/159.0.8154.6
+  SCR-01 / A at 1920 px: 3 behaviours work, 8 controls, 0 texts cut with an ellipsis
+  SCR-02 / A at 1920 px: 3 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-03 / C at 1920 px: 3 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-04 / C at 1920 px: 3 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-05 / B at 1920 px: 3 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-06 / B at 1920 px: 3 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-07 / C at 1920 px: 3 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-01 / A at 390 px: 2 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-02 / A at 390 px: 2 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-03 / C at 390 px: 2 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-04 / C at 390 px: 2 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-05 / B at 390 px: 2 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-06 / B at 390 px: 2 behaviours work, 6 controls, 0 texts cut with an ellipsis
+  SCR-07 / C at 390 px: 2 behaviours work, 6 controls, 0 texts cut with an ellipsis
+Not measured: Firefox and Safari, touch and a real trackpad pinch (walk them by hand) / The keyboard alone: Tab order, focus and shortcuts / Whether a control's name tells a newcomer what it does (the label test in references/interaction.md) / What the plan's scenes do not reach
+Result: pass · errors 0 · warnings 0 · info 0 (measured only; if nobody used the screen by hand, say so in the report)

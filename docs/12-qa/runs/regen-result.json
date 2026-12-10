@@ -1,0 +1,24 @@
+{
+  "botStatus": "ok",
+  "botReason": null,
+  "elapsed_s": 10.2,
+  "missingItems": [],
+  "questionStates": [
+    {
+      "itemKey": "extra_next_inspection",
+      "state": "answered"
+    },
+    {
+      "itemKey": "open_issues",
+      "state": "answered"
+    },
+    {
+      "itemKey": "po_number",
+      "state": "resolved"
+    },
+    {
+      "itemKey": "extra_maintenance_contract",
+      "state": "unknown"
+    }
+  ]
+}

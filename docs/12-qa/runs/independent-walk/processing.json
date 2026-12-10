@@ -1,0 +1,34 @@
+[
+  {
+    "label": "a-lock",
+    "expected": "수집 종료 후 업로드 잠금",
+    "observed": "state=processing; disabled=True",
+    "status": "pass",
+    "screen": "SCR-01#permission",
+    "screenshot": "processing-a-lock.png"
+  },
+  {
+    "label": "a-scroll",
+    "expected": "자료 행 및 하단까지 스크롤",
+    "observed": "scrollY=943; body width=1920",
+    "status": "pass",
+    "screen": "SCR-01#loading",
+    "screenshot": "processing-a-scroll.png"
+  },
+  {
+    "label": "a-tab",
+    "expected": "키보드 Tab으로 포커스 이동",
+    "observed": "A",
+    "status": "pass",
+    "screen": "SCR-01#normal",
+    "screenshot": "processing-a-tab.png"
+  },
+  {
+    "label": "a-narrow",
+    "expected": "390px reflow / 수평 넘침 없음",
+    "observed": "width=390",
+    "status": "pass",
+    "screen": "SCR-01#normal",
+    "screenshot": "processing-a-narrow.png"
+  }
+]

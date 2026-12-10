@@ -1,0 +1,156 @@
+[
+  {
+    "label": "SCR-01-network-error",
+    "screen": "SCR-01#error",
+    "expected": "실제 fetch 연결 실패 화면 및 회복 가능",
+    "observed": {
+      "error_marker": true,
+      "network_offline": true
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-01-network-error.png"
+  },
+  {
+    "label": "SCR-01-network-recover",
+    "screen": "SCR-01#normal",
+    "expected": "네트워크 복구 후 해당 화면 조회",
+    "observed": {
+      "heading": "자료 수집",
+      "serverState": "approved"
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-01-network-recover.png"
+  },
+  {
+    "label": "SCR-02-network-error",
+    "screen": "SCR-02#error",
+    "expected": "실제 fetch 연결 실패 화면 및 회복 가능",
+    "observed": {
+      "error_marker": true,
+      "network_offline": true
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-02-network-error.png"
+  },
+  {
+    "label": "SCR-02-network-recover",
+    "screen": "SCR-02#normal",
+    "expected": "네트워크 복구 후 해당 화면 조회",
+    "observed": {
+      "heading": "인수인계 작성",
+      "serverState": "approved"
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-02-network-recover.png"
+  },
+  {
+    "label": "SCR-03-network-error",
+    "screen": "SCR-03#error",
+    "expected": "실제 fetch 연결 실패 화면 및 회복 가능",
+    "observed": {
+      "error_marker": true,
+      "network_offline": true
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-03-network-error.png"
+  },
+  {
+    "label": "SCR-03-network-recover",
+    "screen": "SCR-03#normal",
+    "expected": "네트워크 복구 후 해당 화면 조회",
+    "observed": {
+      "heading": "인수인계 검토",
+      "serverState": "approved"
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-03-network-recover.png"
+  },
+  {
+    "label": "SCR-04-network-error",
+    "screen": "SCR-04#error",
+    "expected": "실제 fetch 연결 실패 화면 및 회복 가능",
+    "observed": {
+      "error_marker": true,
+      "network_offline": true
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-04-network-error.png"
+  },
+  {
+    "label": "SCR-04-network-recover",
+    "screen": "SCR-04#normal",
+    "expected": "네트워크 복구 후 해당 화면 조회",
+    "observed": {
+      "heading": "문의함",
+      "serverState": "approved"
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-04-network-recover.png"
+  },
+  {
+    "label": "SCR-07-network-error",
+    "screen": "SCR-07#error",
+    "expected": "실제 fetch 연결 실패 화면 및 회복 가능",
+    "observed": {
+      "error_marker": true,
+      "network_offline": true
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-07-network-error.png"
+  },
+  {
+    "label": "SCR-07-network-recover",
+    "screen": "SCR-07#normal",
+    "expected": "네트워크 복구 후 해당 화면 조회",
+    "observed": {
+      "heading": "버전 관리",
+      "serverState": "approved"
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-07-network-recover.png"
+  },
+  {
+    "label": "SCR-05-network-error",
+    "screen": "SCR-05#error",
+    "expected": "실제 fetch 연결 실패 화면 및 회복 가능",
+    "observed": {
+      "error_marker": true,
+      "network_offline": true
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-05-network-error.png"
+  },
+  {
+    "label": "SCR-05-network-recover",
+    "screen": "SCR-05#normal",
+    "expected": "네트워크 복구 후 해당 화면 조회",
+    "observed": {
+      "heading": "승인본",
+      "serverState": "approved"
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-05-network-recover.png"
+  },
+  {
+    "label": "SCR-06-network-error",
+    "screen": "SCR-06#error",
+    "expected": "실제 fetch 연결 실패 화면 및 회복 가능",
+    "observed": {
+      "error_marker": true,
+      "network_offline": true
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-06-network-error.png"
+  },
+  {
+    "label": "SCR-06-network-recover",
+    "screen": "SCR-06#normal",
+    "expected": "네트워크 복구 후 해당 화면 조회",
+    "observed": {
+      "heading": "베타봇",
+      "serverState": "approved"
+    },
+    "status": "pass",
+    "screenshot": "latest-network-SCR-06-network-recover.png"
+  }
+]

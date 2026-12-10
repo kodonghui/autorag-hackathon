@@ -1,0 +1,10 @@
+{
+  "HTTP": 200,
+  "status": "failed",
+  "reason": "error",
+  "traceId": "b557662a-f7ec-40a5-81ca-8f4ccea66936",
+  "schema": true,
+  "inquiries_before": 1,
+  "inquiries_after": 1,
+  "pass": true
+}

@@ -1,0 +1,19 @@
+{
+  "01-upload-selected": 1.342,
+  "01-uploaded": 3.636,
+  "01-processing": 9.382,
+  "01-processed": 257.554,
+  "02-draft": 259.884,
+  "02-answered": 264.724,
+  "03-review": 268.202,
+  "03-approved": 270.631,
+  "04-answer": 303.779,
+  "05-unknown": 334.735,
+  "05-inquired": 339.7,
+  "05-c-answer": 342.204,
+  "05-stale": 378.235,
+  "05-v2": 401.97,
+  "06-package-ready": 405.356,
+  "06-package-download": 407.645,
+  "07-versions": 411.068
+}

@@ -1,0 +1,24 @@
+✔ SPEC-02 masks all four classes and preserves ordinary business IDs (1.780671ms)
+✔ SPEC-14 extension enforces cumulative search tool budget across tool names (3.330223ms)
+✔ SPEC-14 actual Agent configuration uses Qwen proxy and method switch (1.037209ms)
+✔ SPEC-26 Agent rendered evidence wrapper preserves actual approved source lines only (0.572016ms)
+✔ alpha six real graph nodes and API-07/08/09/10 preserve A values (400.402094ms)
+✔ API-16 all answer states, H7 unknown, pinned ready version when v2 building/failed and A/C source kinds (291.711291ms)
+✔ all 27 operations enforce documented common role and foreign-case errors (193.581266ms)
+✔ all API-01–27 named response examples validate against their declared schemas (8.083216ms)
+✔ API-01/02: blank store, role and case boundary (94.67182ms)
+✔ before-start missing key returns documented 503, while non-AI HTTP remains available (167.233088ms)
+✔ unexpected handler failure uses default error schema and trace ID (27.108018ms)
+✔ API-03/04/05/26 async collection, rejection and retry preserve same file row (678.081002ms)
+✔ API-17/18/19/21/22: unknown only, no inquiry on failure, concurrent idempotence and v2/v3 notifications (435.388144ms)
+✔ SPEC-03 explicit quantity change; same-day and undated conflicts never select (2.951975ms)
+✔ API-06 work version mapping and approved-only B boundary (74.802295ms)
+✔ API-20/23/24/25: immutable seven-file zip, md, failure/retry and audit boundary (489.760138ms)
+✔ CN-05 LangSmith disabled by default, trace header and per-attempt usage recorded (342.550339ms)
+✔ API-11–15/27: snapshot lock, reject, idempotent approval, ready retry and B visibility (271.478419ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 24842.86919

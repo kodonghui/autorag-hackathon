@@ -1,0 +1,527 @@
+{
+  "tool": "corthex-uxui interaction-check",
+  "version": "1.0",
+  "url": "http://127.0.0.1:18101",
+  "browser": "HeadlessChrome/159.0.8154.6",
+  "pass": true,
+  "counts": {
+    "error": 0,
+    "warn": 0,
+    "info": 0
+  },
+  "byCheck": {},
+  "issues": [],
+  "scenes": [
+    {
+      "name": "SCR-01 / A",
+      "width": 1920,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "leaves the content beside it in view: main#main > div.workspace > aside.sidebar": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "수집 끝내기"
+        },
+        {
+          "role": "button",
+          "name": "업로드"
+        },
+        {
+          "role": "button",
+          "name": "새로고침"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-02 / A",
+      "width": 1920,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "leaves the content beside it in view: main#main > div.workspace > aside.sidebar": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "a",
+          "name": "자료 수집으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-03 / C",
+      "width": 1920,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "leaves the content beside it in view: main#main > div.workspace > aside.sidebar": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-04 / C",
+      "width": 1920,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "leaves the content beside it in view: main#main > div.workspace > aside.sidebar": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-05 / B",
+      "width": 1920,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "leaves the content beside it in view: main#main > div.workspace > aside.sidebar": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-06 / B",
+      "width": 1920,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "leaves the content beside it in view: main#main > div.workspace > aside.sidebar": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-07 / C",
+      "width": 1920,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "leaves the content beside it in view: main#main > div.workspace > aside.sidebar": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-01 / A",
+      "width": 390,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "수집 끝내기"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-02 / A",
+      "width": 390,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "a",
+          "name": "자료 수집으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-03 / C",
+      "width": 390,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-04 / C",
+      "width": 390,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-05 / B",
+      "width": 390,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-06 / B",
+      "width": 390,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    },
+    {
+      "name": "SCR-07 / C",
+      "width": 390,
+      "behaviours": {
+        "reached in 0 clicks": true,
+        "every cut text leads to the whole text": true
+      },
+      "controls": [
+        {
+          "role": "button",
+          "name": "A전임자"
+        },
+        {
+          "role": "button",
+          "name": "C상급자"
+        },
+        {
+          "role": "button",
+          "name": "B후임자"
+        },
+        {
+          "role": "a",
+          "name": "01자료 수집"
+        },
+        {
+          "role": "a",
+          "name": "02인수인계 작성"
+        },
+        {
+          "role": "button",
+          "name": "내 화면으로 이동"
+        }
+      ],
+      "truncated": 0
+    }
+  ],
+  "notMeasured": [
+    "Firefox and Safari, touch and a real trackpad pinch (walk them by hand)",
+    "The keyboard alone: Tab order, focus and shortcuts",
+    "Whether a control's name tells a newcomer what it does (the label test in references/interaction.md)",
+    "What the plan's scenes do not reach"
+  ]
+}

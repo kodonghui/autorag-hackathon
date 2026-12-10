@@ -1,0 +1,1 @@
+PASS: 49 browser state/reflow checks (7 routes × loading/network recovery/permission/empty, delayed role response, stale 409/role polling, bot running/failed, 390/768 reflow, keyboard/hover); named contract data via stub, not backend

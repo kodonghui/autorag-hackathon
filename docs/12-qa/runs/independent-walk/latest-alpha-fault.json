@@ -1,0 +1,29 @@
+[
+  {
+    "label": "alpha-failed",
+    "screen": "SCR-02#error",
+    "expected": "실제 시작 후 Qwen 장애: botStatus failed, 재시도 표시",
+    "observed": {
+      "startHTTP": 200,
+      "botStatus": "failed",
+      "reason": "error",
+      "retryCount": 0
+    },
+    "status": "pass",
+    "screenshot": "latest-alpha-fault-alpha-failed.png",
+    "raw_status": "fail",
+    "visual_review": "캡처에서 “알파봇 처리 실패 · 호출 오류”와 실제 “다시 만들기” 버튼 확인. 테스트 selector가 자료수집 화면용 버튼 속성을 사용한 거짓 음성."
+  },
+  {
+    "label": "alpha-recovered",
+    "screen": "SCR-02#normal",
+    "expected": "실제 다시 만들기 클릭 후 정상 완료 및 A 값 보존",
+    "observed": {
+      "HTTP": 200,
+      "botStatus": "ok",
+      "missing": []
+    },
+    "status": "pass",
+    "screenshot": "latest-alpha-fault-alpha-recovered.png"
+  }
+]

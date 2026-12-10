@@ -1,0 +1,15 @@
+{
+  "http": 200,
+  "status": "ok",
+  "reason": null,
+  "version": 1,
+  "latestVersion": 2,
+  "agentCalled": true,
+  "agentOK": true,
+  "agentMs": 16102,
+  "toolCalls": 0,
+  "hasQuantity6": true,
+  "evidenceCount": 1,
+  "traceId": "bc6df2fe-4e11-43cf-bc5c-af5dea69255c",
+  "pass": true
+}

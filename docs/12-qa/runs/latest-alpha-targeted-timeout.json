@@ -1,0 +1,27 @@
+{
+  "traceId": "d1ed75e5-9d3d-48be-90cb-01a16524d636",
+  "botStatus": "ok",
+  "maintenance_question_state": "open",
+  "calls": [
+    {
+      "node": "write_draft",
+      "result": "ok",
+      "ms": 8492
+    },
+    {
+      "node": "search_materials",
+      "result": "timeout",
+      "ms": 1
+    },
+    {
+      "node": "make_question",
+      "result": "ok",
+      "ms": 2240
+    }
+  ],
+  "only_one_search": true,
+  "only_search_timeout": true,
+  "other_filled_preserved": true,
+  "unique_question_keys": true,
+  "pass": true
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "label": "a-direct-conflict",
+    "screen": "SCR-02#normal",
+    "expected": "A 직접 수정, 자료 후보·원래 값 보존, audit 1건",
+    "observed": {
+      "HTTP": 200,
+      "value": "7",
+      "sourceKind": "A",
+      "fileValue": "6",
+      "candidatesBefore": 18,
+      "candidatesAfter": 18,
+      "auditDelta": 1
+    },
+    "status": "pass",
+    "screenshot": "latest-draft-edit-a-direct-conflict.png"
+  },
+  {
+    "label": "candidate-expanded",
+    "screen": "SCR-02#normal",
+    "expected": "후보 목록 열고 스크롤, 오버플로 없음",
+    "observed": {
+      "open": true,
+      "width": 1920
+    },
+    "status": "pass",
+    "screenshot": "latest-draft-edit-candidate-expanded.png"
+  }
+]

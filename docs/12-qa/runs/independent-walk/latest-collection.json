@@ -1,0 +1,24 @@
+[
+  {
+    "label": "collection-lock",
+    "screen": "SCR-01#permission",
+    "expected": "수집 완료 후 파일 입력·업로드 잠금",
+    "observed": {
+      "fileDisabled": true,
+      "uploadDisabled": true
+    },
+    "status": "pass",
+    "screenshot": "latest-collection-lock.png"
+  },
+  {
+    "label": "collection-normal",
+    "screen": "SCR-01#normal",
+    "expected": "자료 19개 모두 추출 완료, 실제 파일명·단계·상태 표시",
+    "observed": {
+      "total": 19,
+      "done": 19
+    },
+    "status": "pass",
+    "screenshot": "latest-collection-normal.png"
+  }
+]

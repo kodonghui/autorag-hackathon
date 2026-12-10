@@ -1,0 +1,227 @@
+{
+  "version": "4.30.1",
+  "target": "http://127.0.0.1:18101",
+  "checks": [
+    "status_code_conformance",
+    "content_type_conformance",
+    "response_schema_conformance"
+  ],
+  "rows": [
+    {
+      "api": "API-01",
+      "method": "get",
+      "path": "/api/health",
+      "role": "A",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-02",
+      "method": "get",
+      "path": "/api/cases/{caseId}",
+      "role": "A",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-03",
+      "method": "post",
+      "path": "/api/cases/{caseId}/files",
+      "role": "A",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-04",
+      "method": "get",
+      "path": "/api/cases/{caseId}/files",
+      "role": "A",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-05",
+      "method": "post",
+      "path": "/api/cases/{caseId}/collect/close",
+      "role": "A",
+      "status": "pass",
+      "actual": 400
+    },
+    {
+      "api": "API-06",
+      "method": "get",
+      "path": "/api/cases/{caseId}/knowledge",
+      "role": "A",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-07",
+      "method": "post",
+      "path": "/api/cases/{caseId}/draft",
+      "role": "A",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-08",
+      "method": "get",
+      "path": "/api/cases/{caseId}/draft",
+      "role": "A",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-09",
+      "method": "patch",
+      "path": "/api/cases/{caseId}/draft/items/{key}",
+      "role": "A",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-10",
+      "method": "post",
+      "path": "/api/cases/{caseId}/questions/{questionId}/answer",
+      "role": "A",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-11",
+      "method": "post",
+      "path": "/api/cases/{caseId}/submit",
+      "role": "A",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-12",
+      "method": "post",
+      "path": "/api/cases/{caseId}/approve",
+      "role": "C",
+      "status": "pass",
+      "actual": 409
+    },
+    {
+      "api": "API-13",
+      "method": "post",
+      "path": "/api/cases/{caseId}/reject",
+      "role": "C",
+      "status": "pass",
+      "actual": 409
+    },
+    {
+      "api": "API-14",
+      "method": "get",
+      "path": "/api/cases/{caseId}/versions/latest",
+      "role": "C",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-15",
+      "method": "get",
+      "path": "/api/cases/{caseId}/versions",
+      "role": "C",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-16",
+      "method": "post",
+      "path": "/api/cases/{caseId}/ask",
+      "role": "B",
+      "status": "pass",
+      "actual": 403
+    },
+    {
+      "api": "API-17",
+      "method": "post",
+      "path": "/api/cases/{caseId}/inquiries",
+      "role": "B",
+      "status": "pass",
+      "actual": 403
+    },
+    {
+      "api": "API-18",
+      "method": "get",
+      "path": "/api/cases/{caseId}/inquiries",
+      "role": "C",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-19",
+      "method": "post",
+      "path": "/api/cases/{caseId}/inquiries/{inquiryId}/answer",
+      "role": "C",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-20",
+      "method": "get",
+      "path": "/api/cases/{caseId}/package",
+      "role": "C",
+      "status": "pass",
+      "actual": 403
+    },
+    {
+      "api": "API-21",
+      "method": "get",
+      "path": "/api/cases/{caseId}/notifications",
+      "role": "B",
+      "status": "pass",
+      "actual": 403
+    },
+    {
+      "api": "API-22",
+      "method": "post",
+      "path": "/api/cases/{caseId}/notifications/{id}/read",
+      "role": "B",
+      "status": "pass",
+      "actual": 403
+    },
+    {
+      "api": "API-23",
+      "method": "get",
+      "path": "/api/cases/{caseId}/handover.md",
+      "role": "C",
+      "status": "pass",
+      "actual": 403
+    },
+    {
+      "api": "API-24",
+      "method": "get",
+      "path": "/api/cases/{caseId}/audit",
+      "role": "C",
+      "status": "pass",
+      "actual": 200
+    },
+    {
+      "api": "API-25",
+      "method": "post",
+      "path": "/api/cases/{caseId}/versions/{version}/package/retry",
+      "role": "C",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-26",
+      "method": "post",
+      "path": "/api/cases/{caseId}/files/{fileId}/retry",
+      "role": "A",
+      "status": "pass",
+      "actual": 404
+    },
+    {
+      "api": "API-27",
+      "method": "post",
+      "path": "/api/cases/{caseId}/versions/{version}/index/retry",
+      "role": "C",
+      "status": "pass",
+      "actual": 404
+    }
+  ]
+}

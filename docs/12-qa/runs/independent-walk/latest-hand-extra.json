@@ -1,0 +1,13 @@
+{
+  "tool": "Chromium Playwright input",
+  "c_scroll_tab": {
+    "focused_tag": "A",
+    "width": 1920,
+    "screenshot": "latest-hand-c-scroll-tab.png"
+  },
+  "back": {
+    "url_path": "/handover?mock=0",
+    "handover_expected": true,
+    "screenshot": "latest-hand-back.png"
+  }
+}

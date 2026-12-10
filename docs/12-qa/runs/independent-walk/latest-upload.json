@@ -1,0 +1,25 @@
+[
+  {
+    "label": "unsupported",
+    "screen": "SCR-01#error",
+    "expected": "미지원 재업로드 시 파일별 거절",
+    "observed": {
+      "rejected": 1,
+      "accepted": 0
+    },
+    "status": "pass",
+    "screenshot": "latest-upload-unsupported.png"
+  },
+  {
+    "label": "upload-after-reject",
+    "screen": "SCR-01#normal",
+    "expected": "거절 안내에서 다시 정상 파일 업로드",
+    "observed": {
+      "accepted": 1,
+      "fileCountBefore": 1,
+      "fileCountAfter": 2
+    },
+    "status": "pass",
+    "screenshot": "latest-upload-upload-after-reject.png"
+  }
+]

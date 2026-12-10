@@ -1,0 +1,24 @@
+[
+  {
+    "label": "agent-timeout",
+    "screen": "SCR-06#error",
+    "expected": "제어된 10ms Agent timeout: 200 failed/timeout, 문의 없음 및 다시 하기",
+    "observed": {
+      "HTTP": 200,
+      "status": "failed",
+      "reason": "timeout",
+      "version": 2,
+      "traceId": "b6edc906-6518-4af7-9fce-92d7f1d38ae5",
+      "agentCalled": true,
+      "agentOK": false,
+      "agentMs": 3,
+      "toolCalls": 0,
+      "openInquiriesUnchanged": true,
+      "buttons": [
+        "다시 질문하기"
+      ]
+    },
+    "status": "pass",
+    "screenshot": "latest-agent-timeout.png"
+  }
+]

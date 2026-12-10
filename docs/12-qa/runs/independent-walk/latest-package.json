@@ -1,0 +1,26 @@
+[
+  {
+    "label": "actual-build-failed",
+    "screen": "SCR-07#error",
+    "expected": "실제 패키지 출력 실패, v1 승인 유지",
+    "observed": {
+      "retryHTTP": 200,
+      "packageStatus": "failed",
+      "latest": 1
+    },
+    "status": "pass",
+    "screenshot": "latest-package-actual-build-failed.png"
+  },
+  {
+    "label": "actual-build-recovered",
+    "screen": "SCR-07#stale",
+    "expected": "출력 의존성 회복 후 다시 만들기, v1 ready·승인 유지",
+    "observed": {
+      "retryHTTP": 200,
+      "packageStatus": "ready",
+      "versions": 1
+    },
+    "status": "pass",
+    "screenshot": "latest-package-actual-build-recovered.png"
+  }
+]

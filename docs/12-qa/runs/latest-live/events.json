@@ -1,0 +1,360 @@
+[
+  {
+    "at_s": 0.848,
+    "event": "preapproval_403",
+    "count": 7
+  },
+  {
+    "at_s": 3.605,
+    "event": "api_write",
+    "path": "/files",
+    "status": 200,
+    "requestTraceId": "93661244-a436-4a5b-b647-a8d72109c8e4"
+  },
+  {
+    "at_s": 3.606,
+    "event": "uploaded",
+    "accepted": 19,
+    "rejected": 1
+  },
+  {
+    "at_s": 5.877,
+    "event": "api_write",
+    "path": "/collect/close",
+    "status": 200,
+    "requestTraceId": "498f0551-253e-4614-9c06-74d5327bddf3"
+  },
+  {
+    "at_s": 5.877,
+    "event": "collection_start",
+    "requestTraceId": "498f0551-253e-4614-9c06-74d5327bddf3"
+  },
+  {
+    "at_s": 11.598,
+    "event": "file_progress",
+    "counts": {
+      "processing": 19
+    }
+  },
+  {
+    "at_s": 102.902,
+    "event": "file_progress",
+    "counts": {
+      "processing": 18,
+      "done": 1
+    }
+  },
+  {
+    "at_s": 105.917,
+    "event": "file_progress",
+    "counts": {
+      "done": 3,
+      "processing": 16
+    }
+  },
+  {
+    "at_s": 108.938,
+    "event": "file_progress",
+    "counts": {
+      "done": 4,
+      "processing": 15
+    }
+  },
+  {
+    "at_s": 111.962,
+    "event": "file_progress",
+    "counts": {
+      "done": 5,
+      "processing": 14
+    }
+  },
+  {
+    "at_s": 118.018,
+    "event": "file_progress",
+    "counts": {
+      "done": 7,
+      "processing": 12
+    }
+  },
+  {
+    "at_s": 121.068,
+    "event": "file_progress",
+    "counts": {
+      "done": 9,
+      "processing": 10
+    }
+  },
+  {
+    "at_s": 124.1,
+    "event": "file_progress",
+    "counts": {
+      "done": 11,
+      "processing": 8
+    }
+  },
+  {
+    "at_s": 127.135,
+    "event": "file_progress",
+    "counts": {
+      "done": 12,
+      "processing": 7
+    }
+  },
+  {
+    "at_s": 133.226,
+    "event": "file_progress",
+    "counts": {
+      "done": 15,
+      "processing": 4
+    }
+  },
+  {
+    "at_s": 142.377,
+    "event": "file_progress",
+    "counts": {
+      "done": 16,
+      "processing": 3
+    }
+  },
+  {
+    "at_s": 151.476,
+    "event": "file_progress",
+    "counts": {
+      "done": 19
+    }
+  },
+  {
+    "at_s": 151.495,
+    "event": "all_files_done",
+    "count": 19
+  },
+  {
+    "at_s": 257.535,
+    "event": "alpha_result",
+    "botStatus": "ok",
+    "botReason": null,
+    "missing": [
+      "open_issues"
+    ],
+    "questions": [
+      {
+        "key": "open_issues",
+        "state": "open"
+      },
+      {
+        "key": "extra_next_inspection",
+        "state": "open"
+      },
+      {
+        "key": "po_number",
+        "state": "resolved"
+      },
+      {
+        "key": "extra_maintenance_contract",
+        "state": "open"
+      }
+    ]
+  },
+  {
+    "at_s": 263.14,
+    "event": "quantity_candidate",
+    "value": "6",
+    "candidates": 18,
+    "previous": [
+      "5",
+      "5",
+      "5"
+    ]
+  },
+  {
+    "at_s": 264.398,
+    "event": "api_write",
+    "path": "/questions/438e2cdd-c237-4c3b-aafa-a594867d87b8/answer",
+    "status": 200,
+    "requestTraceId": "105b13aa-c789-435e-b96b-0ee0512449af"
+  },
+  {
+    "at_s": 264.541,
+    "event": "api_write",
+    "path": "/questions/743c32d9-9a94-4344-908b-3c7a79ca884d/answer",
+    "status": 200,
+    "requestTraceId": "d6230f18-ef88-4410-afb0-2abc5db8fe42"
+  },
+  {
+    "at_s": 264.707,
+    "event": "api_write",
+    "path": "/draft/items/open_issues",
+    "status": 200,
+    "requestTraceId": "bf2581a1-e11c-4a67-9ce4-b89eddb8f07f"
+  },
+  {
+    "at_s": 264.724,
+    "event": "draft_ready_check",
+    "canSubmit": true,
+    "missing": [],
+    "po": "PJ-018-PO",
+    "quantity": "6"
+  },
+  {
+    "at_s": 268.055,
+    "event": "api_write",
+    "path": "/submit",
+    "status": 200,
+    "requestTraceId": "7254fc82-35aa-492a-a66c-2accdc763750"
+  },
+  {
+    "at_s": 270.494,
+    "event": "api_write",
+    "path": "/approve",
+    "status": 200,
+    "requestTraceId": "c8bb57ad-8b4d-4cc5-92c6-77da5b8f0e9e"
+  },
+  {
+    "at_s": 270.495,
+    "event": "approved",
+    "version": 1,
+    "index": "building",
+    "package": "building"
+  },
+  {
+    "at_s": 303.73,
+    "event": "api_write",
+    "path": "/ask",
+    "status": 200,
+    "requestTraceId": "bdd3f350-184b-4712-991e-35270f9aca9a"
+  },
+  {
+    "at_s": 303.735,
+    "event": "quantity_answer",
+    "status": "ok",
+    "version": 1,
+    "latestVersion": 1,
+    "reason": null,
+    "requestTraceId": "bdd3f350-184b-4712-991e-35270f9aca9a",
+    "agentCalled": true,
+    "agentOK": true,
+    "toolCalls": 0,
+    "agentMs": 17751,
+    "hits": 1,
+    "qwenCalled": true,
+    "model": "qwen3.7-plus",
+    "qwenMs": 3794,
+    "elapsed_s": 21.731,
+    "evidenceKinds": [
+      "file"
+    ]
+  },
+  {
+    "at_s": 334.713,
+    "event": "api_write",
+    "path": "/ask",
+    "status": 200,
+    "requestTraceId": "95b1b34d-c0d8-480a-9a99-b92f47ad26b4"
+  },
+  {
+    "at_s": 334.715,
+    "event": "maintenance_unknown",
+    "status": "unknown",
+    "version": 1,
+    "latestVersion": 1,
+    "reason": null,
+    "requestTraceId": "95b1b34d-c0d8-480a-9a99-b92f47ad26b4",
+    "agentCalled": true,
+    "agentOK": true,
+    "toolCalls": 3,
+    "agentMs": 25660,
+    "hits": 2,
+    "qwenCalled": true,
+    "model": "qwen3.7-plus",
+    "qwenMs": 883,
+    "elapsed_s": 26.707,
+    "evidenceKinds": []
+  },
+  {
+    "at_s": 339.699,
+    "event": "api_write",
+    "path": "/inquiries",
+    "status": 200,
+    "requestTraceId": "6198a1f9-0c51-4438-8b61-282b47ef175b"
+  },
+  {
+    "at_s": 344.447,
+    "event": "api_write",
+    "path": "/inquiries/02cf44bc-64b1-44f3-8ea2-40e6abf5b4d8/answer",
+    "status": 200,
+    "requestTraceId": "92338b37-312a-4911-b498-8bd7b6d5a898"
+  },
+  {
+    "at_s": 378.194,
+    "event": "api_write",
+    "path": "/ask",
+    "status": 200,
+    "requestTraceId": "a07bdcc0-86ae-4e0b-8325-e8109839ed0e"
+  },
+  {
+    "at_s": 378.195,
+    "event": "v2_building_v1_answer",
+    "status": "unknown",
+    "version": 1,
+    "latestVersion": 2,
+    "reason": null,
+    "requestTraceId": "a07bdcc0-86ae-4e0b-8325-e8109839ed0e",
+    "agentCalled": true,
+    "agentOK": true,
+    "toolCalls": 0,
+    "agentMs": 31508,
+    "hits": 6,
+    "qwenCalled": true,
+    "model": "qwen3.7-plus",
+    "qwenMs": 1858,
+    "elapsed_s": 33.551,
+    "evidenceKinds": []
+  },
+  {
+    "at_s": 401.945,
+    "event": "api_write",
+    "path": "/ask",
+    "status": 200,
+    "requestTraceId": "7e69217f-9468-445f-9e37-df9610f6b05b"
+  },
+  {
+    "at_s": 401.947,
+    "event": "v2_answer",
+    "status": "ok",
+    "version": 2,
+    "latestVersion": 2,
+    "reason": null,
+    "requestTraceId": "7e69217f-9468-445f-9e37-df9610f6b05b",
+    "agentCalled": true,
+    "agentOK": true,
+    "toolCalls": 0,
+    "agentMs": 17920,
+    "hits": 1,
+    "qwenCalled": true,
+    "model": "qwen3.7-plus",
+    "qwenMs": 4298,
+    "elapsed_s": 22.399,
+    "evidenceKinds": [
+      "C"
+    ]
+  },
+  {
+    "at_s": 407.643,
+    "event": "package_verified",
+    "entries": [
+      "agent.md",
+      "role.md",
+      "reference.md",
+      "skill.md",
+      "인수인계서.md",
+      "install.sh",
+      "install.ps1"
+    ],
+    "version": 2
+  },
+  {
+    "at_s": 412.272,
+    "event": "complete",
+    "pageErrors": []
+  }
+]

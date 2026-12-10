@@ -1,0 +1,12 @@
+[
+  {
+    "traceId": "498f0551-253e-4614-9c06-74d5327bddf3",
+    "node": "alpha.search_materials",
+    "questions": 4,
+    "ms": 88587,
+    "parallelism": 3,
+    "handoffToA": [
+      "open_issues"
+    ]
+  }
+]

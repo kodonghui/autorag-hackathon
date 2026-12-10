@@ -1,0 +1,1318 @@
+{
+  "API-01#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L111; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-02#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L112; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-02#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L113; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-03#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L114; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-03#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L115; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-03#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L116; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-04#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L117; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-04#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L118; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-04#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L119; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-05#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L120; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-05#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L121; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-05#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L122; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-06#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L123; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-06#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L124; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-07#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L125; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-07#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L126; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-07#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L127; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-08#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L128; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-08#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L129; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-08#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L130; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-09#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L131; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-09#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L132; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-09#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L133; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-10#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L134; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-10#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L135; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-10#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L136; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-11#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L137; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-11#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L138; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-11#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L139; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-12#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L140; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-12#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L141; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-12#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L142; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-13#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L143; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-13#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L144; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-13#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L145; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-14#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L146; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-14#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L147; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-15#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L148; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-15#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L149; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-16#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L150; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-16#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L151; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-16#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L152; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-17#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L153; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-17#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L154; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-17#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L155; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-18#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L156; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-18#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L157; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-18#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L158; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-19#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L159; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-19#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L160; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-19#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L161; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-20#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L162; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-20#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L163; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-20#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L164; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-21#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L165; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-21#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L166; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-21#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L167; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-22#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L168; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-22#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L169; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-22#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L170; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-23#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L171; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-23#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L172; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-23#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L173; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-24#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L174; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-24#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L175; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-24#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L176; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-25#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L177; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-25#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L178; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-25#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L179; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-26#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L180; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-26#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L181; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-26#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L182; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-27#400": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L183; http://127.0.0.1:18101; HTTP 400 BAD_REQUEST; schema 일치, DB fingerprint 불변."
+  ],
+  "API-27#404": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L184; http://127.0.0.1:18101; HTTP 404 NOT_FOUND; schema 일치, DB fingerprint 불변."
+  ],
+  "API-27#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L185; http://127.0.0.1:18101; HTTP 403 FORBIDDEN_ROLE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-06#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L186; http://127.0.0.1:18101; HTTP 403 NOT_APPROVED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-14#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L187; http://127.0.0.1:18101; HTTP 403 NOT_APPROVED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-15#403": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L188; http://127.0.0.1:18101; HTTP 403 NOT_APPROVED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-01#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L84; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-02#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L85; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-04#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L86; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-06#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L87; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-15#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L88; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-18#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L89; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-24#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L90; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-12#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L201; http://127.0.0.1:18101; HTTP 409 INVALID_STATE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-13#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L202; http://127.0.0.1:18101; HTTP 409 INVALID_STATE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-03#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L3; http://127.0.0.1:18104; HTTP 200 ; schema 일치."
+  ],
+  "API-09#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L220; http://127.0.0.1:18100; HTTP 409 LOCKED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-07#503": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L97; http://127.0.0.1:18102; HTTP 503 AI_UNAVAILABLE; schema 일치."
+  ],
+  "API-09#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L98; http://127.0.0.1:18102; HTTP 200 ; schema 일치."
+  ],
+  "API-10#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L99; http://127.0.0.1:18102; HTTP 200 ; schema 일치."
+  ],
+  "API-13#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L1; http://127.0.0.1:18102; HTTP 200 ; schema 일치."
+  ],
+  "API-07#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L102; http://127.0.0.1:18103; HTTP 200 ; schema 일치."
+  ],
+  "API-05#503": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L103; http://127.0.0.1:18101; HTTP 503 AI_UNAVAILABLE; schema 일치."
+  ],
+  "API-26#503": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L104; http://127.0.0.1:18104; HTTP 503 AI_UNAVAILABLE; schema 일치."
+  ],
+  "API-16#503": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L105; http://127.0.0.1:18105; HTTP 503 AI_UNAVAILABLE; schema 일치."
+  ],
+  "API-17#503": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L106; http://127.0.0.1:18105; HTTP 503 AI_UNAVAILABLE; schema 일치."
+  ],
+  "API-20#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L107; http://127.0.0.1:18105; HTTP 409 PACKAGE_NOT_READY; schema 일치."
+  ],
+  "API-25#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L7; http://127.0.0.1:18105; HTTP 200 ; schema 일치."
+  ],
+  "API-27#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L8; http://127.0.0.1:18105; HTTP 200 ; schema 일치."
+  ],
+  "API-11#422": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L239; http://127.0.0.1:18103; HTTP 422 MISSING_ITEMS; schema 일치, DB fingerprint 불변."
+  ],
+  "API-08#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L209; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-14#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L210; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-20#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L213; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-21#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L214; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-23#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L215; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-03#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L217; http://127.0.0.1:18100; HTTP 409 COLLECTION_CLOSED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-10#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L221; http://127.0.0.1:18100; HTTP 409 LOCKED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-11#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L222; http://127.0.0.1:18100; HTTP 409 LOCKED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-25#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L225; http://127.0.0.1:18100; HTTP 409 INVALID_STATE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-27#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L226; http://127.0.0.1:18100; HTTP 409 INVALID_STATE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-05#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L227; http://127.0.0.1:18100; HTTP 409 COLLECTION_CLOSED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-07#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L228; http://127.0.0.1:18100; HTTP 409 LOCKED; schema 일치, DB fingerprint 불변."
+  ],
+  "API-12#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L4; http://127.0.0.1:18102; HTTP 200 ; schema 일치."
+  ],
+  "API-17#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L230; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-19#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L231; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-22#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L232; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-26#409": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L234; http://127.0.0.1:18100; HTTP 409 INVALID_STATE; schema 일치, DB fingerprint 불변."
+  ],
+  "API-16#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-responses.jsonl L236; http://127.0.0.1:18100; HTTP 200 ; schema 일치."
+  ],
+  "API-11#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L2; http://127.0.0.1:18102; HTTP 200 ; schema 일치."
+  ],
+  "API-05#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L5; http://127.0.0.1:18104; HTTP 200 ; schema 일치."
+  ],
+  "API-26#200": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-api-ui-responses.jsonl L6; http://127.0.0.1:18104; HTTP 200 ; schema 일치."
+  ],
+  "API-02#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L2; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-03#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L3; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-05#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L5; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-14#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L14; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-16#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L16; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-17#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L17; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-20#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L20; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-21#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L21; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-22#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L22; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-23#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-responses.jsonl L23; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-04#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L1; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-26#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L2; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-06#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L3; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-07#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L4; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-08#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L5; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-09#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L6; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-11#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L7; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-12#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L8; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-13#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L9; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-15#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L11; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-25#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L12; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-27#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L13; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-18#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L14; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-19#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L15; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-24#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L16; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-10#default": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-default-followup.jsonl L17; http://127.0.0.1:18101; HTTP 500 INTERNAL_ERROR; schema 일치."
+  ],
+  "API-01#403": [
+    "blocked",
+    "db64e3d2d3e8: health는 A/B/C 모두 허용. 누락/잘못된 역할은 400; 유효 요청에서 403 경로 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-01#404": [
+    "blocked",
+    "db64e3d2d3e8: health 고정 경로에는 조회 대상 ID가 없고 다른 경로 404는 이 작업 응답으로 세지 않음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-01#default": [
+    "blocked",
+    "db64e3d2d3e8: 18101 DB 의존 장애 주입에서도 health 200; 안전한 이 작업 내부 오류 주입 조건 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-02#403": [
+    "blocked",
+    "db64e3d2d3e8: Case GET은 A/B/C 모두 허용; 유효 역할 403 경로 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-16#409": [
+    "blocked",
+    "db64e3d2d3e8: api.md에는 상태 충돌 조건 없음. 승인 전 403, 최초 색인 미준비 및 시작 후 실패 200; 확인한 분기에서 409 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-17#409": [
+    "blocked",
+    "db64e3d2d3e8: 중복 answerId 기존 문의 200, 유효하지 않은 답 400, ID 없음 404; api.md에 409 조건 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-19#409": [
+    "blocked",
+    "db64e3d2d3e8: 이미 답변한 문의 멱등 200, 빈 답 400, ID 없음 404; api.md에 409 조건 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-22#409": [
+    "blocked",
+    "db64e3d2d3e8: 읽음 재요청 200, 없는 ID 404; api.md에 409 조건 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-23#409": [
+    "blocked",
+    "db64e3d2d3e8: MD는 색인/ZIP 상태와 독립; 승인 전 403, 없는 버전 404; api.md에 409 조건 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-25#503": [
+    "blocked",
+    "db64e3d2d3e8: 실패 패키지의 키 없는 실제 retry가 200; 로컬 ZIP 작업은 AI 설정을 요구하지 않아 503 주입 조건 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "API-27#503": [
+    "blocked",
+    "db64e3d2d3e8: 실패 색인의 키 없는 실제 retry가 200; 로컬 색인 작업은 AI 설정을 요구하지 않아 503 주입 조건 없음. BUG-002; 실제 적격 응답 미확인."
+  ],
+  "SCR-01#normal": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-collection.json [collection-normal] / latest-collection-normal.png; runs/independent-walk/latest-upload.json [upload-after-reject] / latest-upload-upload-after-reject.png"
+  ],
+  "SCR-01#empty": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [a-empty] / latest-empty-a-empty.png"
+  ],
+  "SCR-01#loading": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/01-processing.png, events.json file_progress 실제 processing 19→done 19."
+  ],
+  "SCR-01#error": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [upload-format] / latest-empty-upload-format.png; runs/independent-walk/latest-file-failure.json [file-parse-failed] / latest-file-failure-file-parse-failed.png; runs/independent-walk/latest-file-failure.json [file-retry] / latest-file-failure-file-retry.png; runs/independent-walk/latest-empty.json [collection-no-key] / latest-empty-collection-no-key.png"
+  ],
+  "SCR-01#permission": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-collection.json [collection-lock] / latest-collection-lock.png"
+  ],
+  "SCR-01#stale": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [a-refresh] / latest-approved-a-refresh.png"
+  ],
+  "SCR-02#normal": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-draft-edit.json [a-direct-conflict] / latest-draft-edit-a-direct-conflict.png; runs/independent-walk/latest-draft-edit.json [candidate-expanded] / latest-draft-edit-candidate-expanded.png; runs/independent-walk/latest-alpha-fault.json [alpha-recovered] / latest-alpha-fault-alpha-recovered.png"
+  ],
+  "SCR-02#empty": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [a-no-draft] / latest-empty-a-no-draft.png"
+  ],
+  "SCR-02#loading": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-loading.json [alpha] / latest-loading-alpha.png"
+  ],
+  "SCR-02#error": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-alpha-fault.json [alpha-failed] / latest-alpha-fault-alpha-failed.png; runs/independent-walk/latest-network.json [SCR-02-network-error] / latest-network-SCR-02-network-error.png"
+  ],
+  "SCR-02#permission": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json [a-pending-lock] / latest-review-a-pending-lock.png; runs/independent-walk/latest-approved.json [a-approved-lock] / latest-approved-a-approved-lock.png"
+  ],
+  "SCR-02#stale": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json [a-reject-visible] / latest-review-a-reject-visible.png"
+  ],
+  "SCR-03#normal": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json [c-reject-modal] / latest-review-c-reject-modal.png; runs/independent-walk/latest-review.json [c-rejected] / latest-review-c-rejected.png; runs/independent-walk/latest-review.json [c-approved-after-reject] / latest-review-c-approved-after-reject.png"
+  ],
+  "SCR-03#empty": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [c-no-review] / latest-empty-c-no-review.png"
+  ],
+  "SCR-03#loading": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-loading.json [SCR-03] / latest-loading-SCR-03.png"
+  ],
+  "SCR-03#error": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review-stale.json [blank-reject] / latest-review-stale-blank-reject.png; runs/independent-walk/latest-network.json [SCR-03-network-error] / latest-network-SCR-03-network-error.png"
+  ],
+  "SCR-03#permission": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [c-approved] / latest-approved-c-approved.png"
+  ],
+  "SCR-03#stale": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review-stale.json [old-review-stale] / latest-review-stale-old-review-stale.png"
+  ],
+  "SCR-04#normal": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-inquiry2.json [new-row] / latest-inquiry2-new-row.png"
+  ],
+  "SCR-04#empty": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [c-no-inquiry] / latest-empty-c-no-inquiry.png"
+  ],
+  "SCR-04#loading": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-loading.json [SCR-04] / latest-loading-SCR-04.png"
+  ],
+  "SCR-04#error": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-inquiry2.json [blank-answer] / latest-inquiry2-blank-answer.png; runs/independent-walk/latest-network.json [SCR-04-network-error] / latest-network-SCR-04-network-error.png"
+  ],
+  "SCR-04#permission": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [c-completed] / latest-approved-c-completed.png"
+  ],
+  "SCR-04#stale": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-inquiry2.json [answered-stale] / latest-inquiry2-answered-stale.png"
+  ],
+  "SCR-05#normal": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [b-download-v1] / latest-approved-b-download-v1.png; runs/independent-walk/latest-approved.json [b-download-v2] / latest-approved-b-download-v2.png"
+  ],
+  "SCR-05#empty": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [b-no-handover] / latest-empty-b-no-handover.png"
+  ],
+  "SCR-05#loading": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-loading.json [SCR-05] / latest-loading-SCR-05.png"
+  ],
+  "SCR-05#error": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-network.json [SCR-05-network-error] / latest-network-SCR-05-network-error.png"
+  ],
+  "SCR-05#permission": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-retry.json [b-package-unready] / latest-retry-b-package-unready.png; runs/independent-walk/latest-empty.json [b-no-handover] / latest-empty-b-no-handover.png"
+  ],
+  "SCR-05#stale": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [b-update-read] / latest-approved-b-update-read.png"
+  ],
+  "SCR-06#normal": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-provider.json [retry-ok] / latest-provider-retry-ok.png; runs/independent-walk/latest-retry.json [b-v1-a-source] / latest-retry-b-v1-a-source.png; runs/independent-walk/latest-retry.json [b-decline-inquiry] / latest-retry-b-decline-inquiry.png; runs/independent-walk/latest-approved.json [b-out-of-scope] / latest-approved-b-out-of-scope.png"
+  ],
+  "SCR-06#empty": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [b-chat-empty] / latest-approved-b-chat-empty.png"
+  ],
+  "SCR-06#loading": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-provider.json [loading] / latest-provider-loading.png"
+  ],
+  "SCR-06#error": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-agent-timeout.json [agent-timeout] / latest-agent-timeout.png; runs/independent-walk/latest-provider.json [failed] / latest-provider-failed.png; runs/independent-walk/latest-approved.json [b-live-provider-failure] / latest-approved-b-live-provider-failure.png"
+  ],
+  "SCR-06#permission": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [b-no-chat] / latest-empty-b-no-chat.png; runs/independent-walk/latest-review.json [b-initial-index-failed] / latest-review-b-initial-index-failed.png"
+  ],
+  "SCR-06#stale": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-retry.json [b-fallback-v1] / latest-retry-b-fallback-v1.png; runs/independent-walk/latest-retry.json [b-failed-index-fallback-answer] / latest-retry-b-failed-index-fallback-answer.png; runs/independent-walk/latest-retry.json [b-ready-v2] / latest-retry-b-ready-v2.png; runs/independent-walk/latest-approved.json [b-update] / latest-approved-b-update.png"
+  ],
+  "SCR-07#normal": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [c-versions] / latest-approved-c-versions.png"
+  ],
+  "SCR-07#empty": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [c-no-version] / latest-empty-c-no-version.png"
+  ],
+  "SCR-07#loading": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-retry.json [c-package-retry] / latest-retry-c-package-retry.png; runs/independent-walk/latest-retry.json [c-index-retry] / latest-retry-c-index-retry.png"
+  ],
+  "SCR-07#error": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-package.json [actual-build-failed] / latest-package-actual-build-failed.png; runs/independent-walk/latest-retry.json [c-v2-failed] / latest-retry-c-v2-failed.png"
+  ],
+  "SCR-07#permission": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [b-no-admin-menu] / latest-approved-b-no-admin-menu.png"
+  ],
+  "SCR-07#stale": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-retry.json [c-retry-ready] / latest-retry-c-retry-ready.png; runs/independent-walk/latest-package.json [actual-build-recovered] / latest-package-actual-build-recovered.png"
+  ],
+  "FL-01#e1": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-01#e2": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-01#e3": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-01#e4": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-01#e5": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-01#e6": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-01#e7": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-01#e8": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107)."
+  ],
+  "FL-01#e17": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107)."
+  ],
+  "FL-01#e18": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107)."
+  ],
+  "FL-01#e9": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json."
+  ],
+  "FL-01#e16": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json."
+  ],
+  "FL-01#e19": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json."
+  ],
+  "FL-01#e20": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json."
+  ],
+  "FL-01#e10": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace."
+  ],
+  "FL-01#e11": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace."
+  ],
+  "FL-01#e12": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace."
+  ],
+  "FL-01#e13": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace."
+  ],
+  "FL-01#e14": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace."
+  ],
+  "FL-01#e15": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-retry.json [b-decline-inquiry]; unknown then “안 함”, no new inquiry."
+  ],
+  "FL-02#f1": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f2": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f3": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f5": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f6": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f7": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f10": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f11": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f12": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f13": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f14": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f15": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f16": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f17": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f20": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-02#f4": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-upload.json [upload-after-reject]"
+  ],
+  "FL-02#f8": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-file-failure.json: actual parse failed then retry begins uploaded; raw retained."
+  ],
+  "FL-02#f9": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-file-failure.json: actual parse failed then retry begins uploaded; raw retained."
+  ],
+  "FL-02#f18": [
+    "pass",
+    "db64e3d2d3e8: API-11#422 current live while missing open_issues, next A answer writes in latest-live/events.json; 02-draft.png, 02-answered.png."
+  ],
+  "FL-02#f19": [
+    "pass",
+    "db64e3d2d3e8: API-11#422 current live while missing open_issues, next A answer writes in latest-live/events.json; 02-draft.png, 02-answered.png."
+  ],
+  "FL-03#g1": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107). runs/independent-walk/latest-approved.json (v1/v2 ready downloads)."
+  ],
+  "FL-03#g2": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107). runs/independent-walk/latest-approved.json (v1/v2 ready downloads)."
+  ],
+  "FL-03#g7": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107). runs/independent-walk/latest-approved.json (v1/v2 ready downloads)."
+  ],
+  "FL-03#g8": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107). runs/independent-walk/latest-approved.json (v1/v2 ready downloads)."
+  ],
+  "FL-03#g9": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107). runs/independent-walk/latest-approved.json (v1/v2 ready downloads)."
+  ],
+  "FL-03#g10": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (submit/approve v1), 03-review.png, 03-approved.png; latest review and stale walk (18102,18107). runs/independent-walk/latest-approved.json (v1/v2 ready downloads)."
+  ],
+  "FL-03#g3": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-03#g4": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-03#g5": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-03#g6": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-03#g11": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry)."
+  ],
+  "FL-03#g12": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry)."
+  ],
+  "FL-03#g13": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry)."
+  ],
+  "FL-04#h1": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [b-no-handover,b-no-chat]."
+  ],
+  "FL-04#h2": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-empty.json [b-no-handover,b-no-chat]."
+  ],
+  "FL-04#h3": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h4": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h5": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h6": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h7": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h11": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h13": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h14": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-approved.json (v1/v2 selected downloads)."
+  ],
+  "FL-04#h8": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [b-out-of-scope], Agent called false."
+  ],
+  "FL-04#h9": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-provider.json, latest-agent-timeout.json, latest-alpha-fault.json; actual failed/timeout, retry and normal without inquiry."
+  ],
+  "FL-04#h10": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-provider.json, latest-agent-timeout.json, latest-alpha-fault.json; actual failed/timeout, retry and normal without inquiry."
+  ],
+  "FL-04#h12": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-retry.json [b-decline-inquiry]; unknown then “안 함”, no new inquiry."
+  ],
+  "FL-05#k1": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k2": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k3": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k5": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k7": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k8": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k9": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k10": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k11": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-approved.json [b-update,b-update-read]."
+  ],
+  "FL-05#k4": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-inquiry2.json [new-row, answered-stale]; new item and duplicate completion, v2 one."
+  ],
+  "FL-05#k6": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-inquiry2.json [new-row, answered-stale]; new item and duplicate completion, v2 one."
+  ],
+  "FL-01-E1": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json."
+  ],
+  "FL-01-E2": [
+    "pass",
+    "db64e3d2d3e8: API-11#422 actual before filling required item (latest-api-responses.jsonl)."
+  ],
+  "FL-01-E3": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-01-E4": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-provider.json, latest-agent-timeout.json, latest-alpha-fault.json; actual failed/timeout, retry and normal without inquiry. runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry)."
+  ],
+  "FL-01-E5": [
+    "pass",
+    "db64e3d2d3e8: latest-api-responses.jsonl 403 role checks plus latest-schemathesis-explicit.json."
+  ],
+  "FL-01-E6": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-01-E7": [
+    "pass",
+    "db64e3d2d3e8: latest-approved.json [b-out-of-scope]."
+  ],
+  "FL-01-E8": [
+    "pass",
+    "db64e3d2d3e8: latest-live/events.json preapproval_403=7, latest-empty.json."
+  ],
+  "FL-01-E9": [
+    "pass",
+    "db64e3d2d3e8: API-03#409 COLLECTION_CLOSED and latest-collection.json [collection-lock]."
+  ],
+  "FL-01-E10": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry)."
+  ],
+  "FL-01-E11": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl."
+  ],
+  "FL-01-E12": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-inquiry2.json [new-row, answered-stale]; new item and duplicate completion, v2 one. actual same inquiry duplicate API-19/200 and version count 2."
+  ],
+  "FL-01-E13": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json."
+  ],
+  "SPEC-01": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json. raw_files=0, masked=19; latest-file-failure.json retry stage uploaded, failed raw=1."
+  ],
+  "SPEC-02": [
+    "blocked",
+    "db64e3d2d3e8: latest-data-checks.json: phone/email/account mask, 미가린 패턴 0; 주민번호 실제 자료 표본 없음, 공급자 전송 본문 및 모든 로그의 원문 비교 미실행. 4종 단위 테스트 별도 통과."
+  ],
+  "SPEC-03": [
+    "blocked",
+    "db64e3d2d3e8: 실제 후보 5→6, 날짜/이전 값·출처 표시 확인. 같은 날짜/미정 날짜 충돌의 실서버 재현 미실행; server-unit-summary.txt 결정적 단위 시험 통과."
+  ],
+  "SPEC-04": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json. latest-data-checks.json filled_without_source=0."
+  ],
+  "SPEC-05": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json. runs/latest-alpha-targeted-timeout.json: 한 빈칸만 10ms 예산 강제 timeout, 유지보수 질문 open, 다른 값 보존, botStatus ok; latest-alpha-search-node.json: 실제 4개 병렬 상한3."
+  ],
+  "SPEC-06": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-draft-edit.json: quantity 7/A, fileValue6, candidate18 유지, audit+1; 원래 값 복원."
+  ],
+  "SPEC-07": [
+    "pass",
+    "db64e3d2d3e8: API-11#422 and #200, API-09#409, latest-review.json pending lock, latest-unfilled-variants.json."
+  ],
+  "SPEC-08": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl. actual live approval v1 + idempotent API-12 200; v1/v2 count verified."
+  ],
+  "SPEC-09": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. latest-retry.json failed v2 real v1 answer, API-06#403 B work after approval; no other case IDs."
+  ],
+  "SPEC-10": [
+    "fail",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. 정상 수량 답변 실제 성공이나 usage proxy requestTraceId 조인 0: BUG-001, latest-trace-summary.json."
+  ],
+  "SPEC-11": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-retry.json [b-decline-inquiry]; unknown then “안 함”, no new inquiry. latest-inquiry-failure-union.json failed and inquiry count unchanged; API-17 idempotent."
+  ],
+  "SPEC-12": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. runs/independent-walk/latest-inquiry2.json [new-row, answered-stale]; new item and duplicate completion, v2 one. live same inquiry API-19 200 duplicate returns same v2, count unchanged."
+  ],
+  "SPEC-13": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry). latest-approved.json zip/md v1/v2 CRC·일치, latest-data-checks.json 7개/설치 shell/사전 파일 보호. PowerShell 실행 별도 미실행."
+  ],
+  "SPEC-14": [
+    "fail",
+    "db64e3d2d3e8: runs/independent-walk/latest-provider.json, latest-agent-timeout.json, latest-alpha-fault.json; actual failed/timeout, retry and normal without inquiry. runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry). actual Agent timeout/repair pass, but usage trace linkage missing BUG-001."
+  ],
+  "SPEC-15": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-approved.json [b-update,b-update-read]; latest-data-checks.json notification one read=true."
+  ],
+  "SPEC-16": [
+    "pass",
+    "db64e3d2d3e8: 본 실행 보고 및 TC-001~006; 각 실제 판정·미통과 근거 명시."
+  ],
+  "SPEC-17": [
+    "pass",
+    "db64e3d2d3e8: latest-approved.json [b-download-v1,b-download-v2] 선택 MD 바이트 일치."
+  ],
+  "SPEC-18": [
+    "pass",
+    "db64e3d2d3e8: latest-data-checks.json audit 5종 across live/review; fields_only=true; duplicate approve 및 answer audit 각1."
+  ],
+  "SPEC-19": [
+    "pass",
+    "db64e3d2d3e8: latest-evidence-integrity.json PO resolved 1 evidence; latest-alpha-search-node.json 4 questions/88587ms/parallelism3; latest-trace-summary.json overlap estimate3; runs/latest-alpha-targeted-timeout.json: 한 빈칸만 10ms 예산 강제 timeout, 유지보수 질문 open, 다른 값 보존, botStatus ok; latest-alpha-search-node.json: 실제 4개 병렬 상한3."
+  ],
+  "SPEC-20": [
+    "blocked",
+    "db64e3d2d3e8: work v0 vs approved v1 분리 API 확인, 그러나 실제 v0/v1 상이한 값에서 alpha.read_knowledge 단독 경로 미실행; mock/API-06 단위 시험 별도."
+  ],
+  "SPEC-21": [
+    "blocked",
+    "db64e3d2d3e8: 수량 5→6 실제, 동률/미정 날짜 conflict 단위 시험 통과; 실서버 동률 fixture 미실행."
+  ],
+  "SPEC-22": [
+    "pass",
+    "db64e3d2d3e8: latest-regen-result.json existing question states retained, latest-alpha-targeted-timeout.json other_filled_preserved, latest-data-checks.json filled_without_source=0; DB Qwen metrics."
+  ],
+  "SPEC-23": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json. runs/latest-alpha-targeted-timeout.json: 한 빈칸만 10ms 예산 강제 timeout, 유지보수 질문 open, 다른 값 보존, botStatus ok; latest-alpha-search-node.json: 실제 4개 병렬 상한3. unique question keys 4."
+  ],
+  "SPEC-24": [
+    "pass",
+    "db64e3d2d3e8: latest-data-checks.json open_issues=없음/source A, latest-unfilled-variants.json unknown/restore, 실제 write 200."
+  ],
+  "SPEC-25": [
+    "pass",
+    "db64e3d2d3e8: latest-approved.json [b-out-of-scope], called=false; latest-ai-call-db-metrics.json scope model/token/time."
+  ],
+  "SPEC-26": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. latest-retry.json actual v1 fallback while v2 failed, v2 ready; actual toolCalls 3 unknown, no fallback."
+  ],
+  "SPEC-27": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. latest-data-checks.json C source, API06 B work 403, latest-evidence-integrity.json evidence IDs actual."
+  ],
+  "SPEC-28": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. latest-retry.json [b-v1-a-source], v1 A 작성/date; latest-evidence-integrity.json IDs subset actual Agent trace."
+  ],
+  "SPEC-29": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. runs/independent-walk/latest-retry.json [b-decline-inquiry]; unknown then “안 함”, no new inquiry. actual maintenance unknown v1, toolCalls3; timeout is failed not unknown."
+  ],
+  "SPEC-30": [
+    "pass",
+    "db64e3d2d3e8: latest-live inquiry write and C completion, latest-inquiry-failure-union.json real 200 failed/no insertion, latest-retry.json decline/no insertion and duplicate same actual."
+  ],
+  "CORE-1": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (upload 19+1, processing/all_files_done, alpha_result/quantity_candidate/draft_ready_check, actual writes); 01-uploaded.png, 01-processing.png, 02-draft.png, 02-answered.png; latest-data-checks.json. runs/latest-alpha-targeted-timeout.json: 한 빈칸만 10ms 예산 강제 timeout, 유지보수 질문 open, 다른 값 보존, botStatus ok; latest-alpha-search-node.json: 실제 4개 병렬 상한3. raw/masked checks."
+  ],
+  "CORE-2": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-review.json and latest-review-stale.json (pending lock, blank reason 400, reject/resubmit, stale 409, v1); latest-api-ui-responses.jsonl. 422, preapproval permissions, idempotence and state count."
+  ],
+  "CORE-3": [
+    "fail",
+    "db64e3d2d3e8: runs/latest-live/events.json (quantity_answer, maintenance_unknown, inquiries); 04-answer.png, 05-unknown.png, 05-inquired.png; actual Agent/Qwen trace. BUG-001: proxy usage trace correlation missing despite actual normal reply."
+  ],
+  "CORE-4": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-provider.json, latest-agent-timeout.json, latest-alpha-fault.json; actual failed/timeout, retry and normal without inquiry. runs/independent-walk/latest-retry.json [b-decline-inquiry]; unknown then “안 함”, no new inquiry. actual unknown/outscope/Agent cap."
+  ],
+  "CORE-5": [
+    "pass",
+    "db64e3d2d3e8: runs/latest-live/events.json (C inquiry answer, v2_building_v1_answer, v2_answer, package_verified); 05-c-answer.png, 05-stale.png, 05-v2.png; latest-data-checks.json. duplicate actual inquiry/version and notification; v1 retained A inspection, v2 C source."
+  ],
+  "CORE-6": [
+    "pass",
+    "db64e3d2d3e8: runs/independent-walk/latest-package.json (actual v1 package dependency failure→retry→ready, same approval); latest-retry.json (v2 retry). MD/ZIP both versions, actual shell install, PowerShell runtime not available."
+  ]
+}

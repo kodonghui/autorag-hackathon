@@ -1,0 +1,28 @@
+[
+  {
+    "label": "blank-reject",
+    "screen": "SCR-03#error",
+    "expected": "빈 반려 사유 거절, pending 유지",
+    "observed": {
+      "API": 400,
+      "code": "BAD_REQUEST",
+      "pending": "pending",
+      "modal": 1
+    },
+    "status": "pass",
+    "screenshot": "latest-review-stale-blank-reject.png"
+  },
+  {
+    "label": "old-review-stale",
+    "screen": "SCR-03#stale",
+    "expected": "오래된 reviewId 승인 409 및 새 검토 재조회",
+    "observed": {
+      "status": 409,
+      "code": "INVALID_STATE",
+      "newPending": true,
+      "reviewIdChanged": true
+    },
+    "status": "pass",
+    "screenshot": "latest-review-stale-old-review-stale.png"
+  }
+]

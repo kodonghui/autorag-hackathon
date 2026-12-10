@@ -1,0 +1,139 @@
+[
+  {
+    "label": "c-v2-failed",
+    "expected": "실패 v2·ready v1, 승인 유지",
+    "observed": [
+      [
+        2,
+        "failed",
+        "failed"
+      ],
+      [
+        1,
+        "ready",
+        "ready"
+      ]
+    ],
+    "status": "pass",
+    "screen": "SCR-07#error",
+    "screenshot": "latest-retry-c-v2-failed.png"
+  },
+  {
+    "label": "b-package-unready",
+    "expected": "실패 v2 ZIP 잠금, MD 가능",
+    "observed": {
+      "zip_disabled": true,
+      "md_enabled": true
+    },
+    "status": "pass",
+    "screen": "SCR-05#permission",
+    "screenshot": "latest-retry-b-package-unready.png"
+  },
+  {
+    "label": "b-fallback-v1",
+    "expected": "최신 v2, 검색 v1, v2 색인 실패 알림",
+    "observed": {
+      "latest": 2,
+      "searchable": 1
+    },
+    "status": "pass",
+    "screen": "SCR-06#stale",
+    "screenshot": "latest-retry-b-fallback-v1.png"
+  },
+  {
+    "label": "b-failed-index-fallback-answer",
+    "expected": "v2 실패 시 실제 v1 검색 및 값(6) 또는 모름",
+    "observed": {
+      "status": "ok",
+      "version": 1,
+      "latestVersion": 2,
+      "agentCalled": true,
+      "traceId": "75fd0431-4e8a-4de7-84c8-763ef101431b"
+    },
+    "status": "pass",
+    "screen": "SCR-06#stale",
+    "screenshot": "latest-retry-b-failed-index-fallback-answer.png"
+  },
+  {
+    "label": "b-v1-a-source",
+    "expected": "v1 정기 점검 A 작성 근거·승인된 값",
+    "observed": {
+      "status": "ok",
+      "version": 1,
+      "kinds": [
+        "A"
+      ],
+      "traceId": "c2172d14-8d9b-42b6-bce4-fe63e620a104",
+      "has_date": true
+    },
+    "status": "pass",
+    "screen": "SCR-06#normal",
+    "screenshot": "latest-retry-b-v1-a-source.png"
+  },
+  {
+    "label": "b-decline-inquiry",
+    "expected": "모름 답에서 안 함 클릭, 새로운 문의 0",
+    "observed": {
+      "status": "unknown",
+      "beforeOpen": 0,
+      "afterOpen": 0
+    },
+    "status": "pass",
+    "screen": "SCR-06#normal",
+    "screenshot": "latest-retry-b-decline-inquiry.png"
+  },
+  {
+    "label": "c-package-retry",
+    "expected": "v2 패키지 다시 만들기, 승인 유지",
+    "observed": {
+      "HTTP": 200,
+      "response_status": "building",
+      "latest": 2
+    },
+    "status": "pass",
+    "screen": "SCR-07#loading",
+    "screenshot": "latest-retry-c-package-retry.png"
+  },
+  {
+    "label": "c-index-retry",
+    "expected": "v2 색인 재시도 building, 승인 유지",
+    "observed": {
+      "HTTP": 200,
+      "response_status": "building",
+      "latest": 2
+    },
+    "status": "pass",
+    "screen": "SCR-07#loading",
+    "screenshot": "latest-retry-c-index-retry.png"
+  },
+  {
+    "label": "c-retry-ready",
+    "expected": "v2 두 작업 ready, v1/v2 총 두 승인본",
+    "observed": [
+      [
+        2,
+        "ready",
+        "ready"
+      ],
+      [
+        1,
+        "ready",
+        "ready"
+      ]
+    ],
+    "status": "pass",
+    "screen": "SCR-07#stale",
+    "screenshot": "latest-retry-c-retry-ready.png"
+  },
+  {
+    "label": "b-ready-v2",
+    "expected": "복구 후 검색 v2 갱신",
+    "observed": {
+      "latest": 2,
+      "searchable": 2
+    },
+    "status": "pass",
+    "screen": "SCR-06#stale",
+    "screenshot": "latest-retry-b-ready-v2.png"
+  }
+]

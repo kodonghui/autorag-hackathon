@@ -1,0 +1,79 @@
+{
+  "widths": [
+    1920,
+    390
+  ],
+  "scenes": [
+    {
+      "name": "SCR-01 / A",
+      "path": "/?mock=0",
+      "do": [],
+      "expect": [
+        {
+          "visible": "label[for=files]"
+        }
+      ],
+      "max_clicks": 0
+    },
+    {
+      "name": "SCR-02 / A",
+      "path": "/draft?mock=0",
+      "expect": [
+        {
+          "visible": "main"
+        }
+      ],
+      "max_clicks": 0
+    },
+    {
+      "name": "SCR-03 / C",
+      "path": "/review?mock=0",
+      "expect": [
+        {
+          "visible": "main"
+        }
+      ],
+      "max_clicks": 0
+    },
+    {
+      "name": "SCR-04 / C",
+      "path": "/inquiries?mock=0",
+      "expect": [
+        {
+          "visible": "main"
+        }
+      ],
+      "max_clicks": 0
+    },
+    {
+      "name": "SCR-05 / B",
+      "path": "/handover?mock=0",
+      "expect": [
+        {
+          "visible": "main"
+        }
+      ],
+      "max_clicks": 0
+    },
+    {
+      "name": "SCR-06 / B",
+      "path": "/chat?mock=0",
+      "expect": [
+        {
+          "visible": "main"
+        }
+      ],
+      "max_clicks": 0
+    },
+    {
+      "name": "SCR-07 / C",
+      "path": "/versions?mock=0",
+      "expect": [
+        {
+          "visible": "main"
+        }
+      ],
+      "max_clicks": 0
+    }
+  ]
+}

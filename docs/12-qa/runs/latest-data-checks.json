@@ -1,0 +1,112 @@
+{
+  "raw_files": 0,
+  "masked_files": 19,
+  "mask_tokens": {
+    "[이메일]": 11,
+    "[전화]": 10,
+    "[주민번호]": 0,
+    "[계좌]": 2
+  },
+  "potential_unmasked_pattern_counts": {
+    "email": 0,
+    "phone": 0,
+    "resident": 0,
+    "labeled_account": 0
+  },
+  "integrity_check": "ok",
+  "draft": {
+    "filled_without_source": 0,
+    "required_missing": [],
+    "unique_question_keys": 4,
+    "question_count": 4,
+    "po_resolved": true,
+    "po_value": "PJ-018-PO",
+    "quantity_value": "6",
+    "open_issues_value": "없음",
+    "open_issues_source": "A"
+  },
+  "versions": {
+    "count": 2,
+    "v1_maintenance_value": "모름",
+    "v2_maintenance_value": "유지보수 계약 체결됨",
+    "v2_maintenance_source": "C",
+    "A_inspection_preserved": true,
+    "A_inspection_source": "A",
+    "versions_ready": true,
+    "inquiry_answered_count": 1,
+    "notifications": [
+      {
+        "type": "knowledge_updated",
+        "version": 2,
+        "read": true
+      }
+    ]
+  },
+  "audit": {
+    "live": {
+      "actions": {
+        "edit_item": 4,
+        "submit": 1,
+        "approve": 1,
+        "answer_inquiry": 1
+      },
+      "fields_only": true
+    },
+    "review": {
+      "actions": {
+        "edit_item": 5,
+        "submit": 2,
+        "reject": 1,
+        "approve": 1
+      },
+      "fields_only": true
+    },
+    "retry": {
+      "actions": {
+        "edit_item": 4,
+        "submit": 1,
+        "approve": 1,
+        "answer_inquiry": 1
+      },
+      "fields_only": true
+    },
+    "new_inquiry": {
+      "actions": {
+        "edit_item": 4,
+        "submit": 1,
+        "approve": 1,
+        "answer_inquiry": 1
+      },
+      "fields_only": true
+    }
+  },
+  "package": {
+    "entries": [
+      "agent.md",
+      "install.ps1",
+      "install.sh",
+      "reference.md",
+      "role.md",
+      "skill.md",
+      "인수인계서.md"
+    ],
+    "crc_ok": true,
+    "v2_markdown_match": true,
+    "potential_unmasked_patterns": {
+      "email": 0,
+      "phone": 0,
+      "resident": 0,
+      "labeled_account": 0
+    },
+    "shell_install_files": [
+      "CLAUDE.md",
+      "reference.md",
+      "role.md",
+      "skill.md",
+      "인수인계서.md"
+    ],
+    "agent_renamed_exact": true,
+    "repeat_install_exit": 1,
+    "powershell_runtime": "not run (pwsh absent)"
+  }
+}
