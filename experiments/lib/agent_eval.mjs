@@ -29,6 +29,8 @@ const MAX_CONCURRENCY = Number(process.env.AGENT_MAX_CONCURRENCY ?? INITIAL);
 const RETRIES = Number(process.env.AGENT_RETRIES ?? 0);
 const COST_GUARD = process.env.AGENT_BUDGET_STOP_FILE ?? join(EXP, 'agent-budget-stop.json');
 const budgetStopped = () => existsSync(COST_GUARD);
+const STOP_AT = Number(process.env.AGENT_STOP_AT_EPOCH_MS ?? Infinity);
+const stopNewQuestion = () => budgetStopped() || Date.now() >= STOP_AT;
 const QUESTION_TIMEOUT = 120_000;
 const key = process.env.QWEN_API_KEY;
 const args = Object.fromEntries(Array.from({ length: (process.argv.length - 2) / 2 }, (_, i) => process.argv.slice(2 + 2 * i, 4 + 2 * i)));
@@ -385,13 +387,13 @@ async function main() {
     let concurrency = INITIAL;
     const adaptive = MAX_CONCURRENCY > INITIAL;
     while (!stop && queue.length) {
-      if (budgetStopped()) { stop = true; break; }
+      if (stopNewQuestion()) { stop = true; break; }
       const ids = queue.splice(0, concurrency);
       const before = concurrency;
       let overloaded = false;
       let failures = 0;
       await Promise.all(ids.map(async (id,i) => {
-        if (budgetStopped()) { queue.unshift(id); stop = true; return; }
+        if (stopNewQuestion()) { queue.unshift(id); stop = true; return; }
         const ws = ensureRoot(i);
         let row = await runQuestion(id, ws);
         const retryable = row.err && row.err !== 'TOKEN_BUDGET_LIMIT';
