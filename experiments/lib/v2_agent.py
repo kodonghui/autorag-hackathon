@@ -13,6 +13,8 @@ OWN_STOP=ROOT/'AGENT-STOP'
 LEASE_RELEASE=READY/'agent-lease-release.done'
 LEASE_CONTROL=READY/'lease-control.json'
 LEASE_SLOTS=Path('/home/orca/work/qwen-exp/agent-demo-slots')
+WORKER_SLOTS=ROOT/'agent-worker-slots'
+ACTIVE_CELLS=READY/'agent-active-cells.json'
 NODE='/home/orca/.local/opt/node-v24.22.3-linux-x64/bin/node'
 CALLERS={'exp:v2-agent','exp:V2-AGENT-judge'}
 CELLS={7:('bm25',None),8:('kure',None),9:('embedding',None),
@@ -35,18 +37,33 @@ j.IN=ROOT
 j.OUT=ROOT/'agent-judge'
 j.OUT.mkdir(exist_ok=True)
 def lease_acquire():
-    while not OWN_STOP.exists() and not STOP.exists():
-        x=json.loads(LEASE_CONTROL.read_text())
-        for i in range(x.get('recording_reserved',2),x['total']):
-            p=LEASE_SLOTS/str(i)
-            try: fd=os.open(p,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
-            except FileExistsError:continue
-            with os.fdopen(fd,'w') as f:json.dump({'pid':os.getpid(),'caller':'v2-agent','at':kst(now())},f)
-            return p
-        time.sleep(.2)
+    own=None; WORKER_SLOTS.mkdir(exist_ok=True)
+    try:
+        while not OWN_STOP.exists() and not STOP.exists():
+            x=json.loads(LEASE_CONTROL.read_text())
+            if own is None:
+                for i in range(min(60,x.get('worker_max',60))):
+                    p=WORKER_SLOTS/str(i)
+                    try:fd=os.open(p,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+                    except FileExistsError:continue
+                    with os.fdopen(fd,'w') as f:json.dump({'pid':os.getpid(),'at':kst(now())},f)
+                    own=p;break
+            if own is not None:
+                for i in range(x.get('recording_reserved',2),x['total']):
+                    p=LEASE_SLOTS/str(i)
+                    try: fd=os.open(p,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+                    except FileExistsError:continue
+                    with os.fdopen(fd,'w') as f:json.dump({'pid':os.getpid(),'caller':'v2-agent','at':kst(now())},f)
+                    return (p,own)
+            time.sleep(.2)
+    except BaseException:
+        if own:own.unlink(missing_ok=True)
+        raise
+    if own:own.unlink(missing_ok=True)
     return None
-def lease_release(p):
-    if p:p.unlink()
+def lease_release(pair):
+    if pair:
+        for p in pair:p.unlink(missing_ok=True)
 @contextlib.contextmanager
 def agent_lease():
     p=lease_acquire()
@@ -143,8 +160,11 @@ def invoke_agent(cell,split,ws,configpath,qs):
         write_jsonl(qpath,[{**q,'question_k':' '.join(x.form for x in tok.tokenize(q['question']) if x.form.strip())} for q in qs])
         field='question_k'
     env={**os.environ,'AGENT_TOKEN_CAP':'0','AGENT_CONCURRENCY':'60','AGENT_MAX_CONCURRENCY':'60',
-         'AGENT_DEMO_TOTAL':'200','AGENT_RETRIES':'0','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
+         'AGENT_DEMO_TOTAL':'100','AGENT_RETRIES':'0','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
          'AGENT_BUDGET_STOP_FILE':str(OWN_STOP),'PYTHONDONTWRITEBYTECODE':'1'}
+    if cell==7 and split=='dev':
+        p=d/'parallel-workspaces-1943407'
+        if p.exists():env['AGENT_REUSE_CLONE_BASE']=str(p)
     guard()
     started=time.monotonic()
     with (d/f'{split}.agent.log').open('a') as log:
@@ -209,20 +229,27 @@ def fill(cell,split,qs,chunks,phase):
         if z.get('judge_err'): raise RuntimeError('JUDGE error: '+str(z['judge_err']))
         return {**z,'id':q['id'],'split':split,'type':q['type']}
     # At most two concurrent questions during recording; lease is acquired inside each API.
-    workers=60
+    try: workers=max(1,60//len(json.loads(ACTIVE_CELLS.read_text())))
+    except Exception:workers=60
     pending=[q for q in qs if q['id'] not in have]
     j.OUT=d/'judge-cache';j.OUT.mkdir(exist_ok=True)
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
         for attempt in range(4):
             failed=[]
-            for off in range(0,len(pending),workers):
-                futures={pool.submit(one,q):q for q in pending[off:off+workers]}
-                for future in cf.as_completed(futures):
-                    q=futures[future]
+            queue=iter(pending);futures={}
+            def submit():
+                q=next(queue,None)
+                if q is not None:futures[pool.submit(one,q)]=q
+            for _ in range(workers):submit()
+            while futures:
+                done,_=cf.wait(futures,return_when=cf.FIRST_COMPLETED)
+                for future in done:
+                    q=futures.pop(future)
                     try:emit(dest,future.result())
                     except Exception as e:
                         emit(d/f'{phase}.failures.jsonl',dict(id=q['id'],attempt=attempt+1,error=str(e)[:160]))
                         failed.append(q)
+                    submit()
             if not failed:break
             if STOP.exists() or OWN_STOP.exists() or j.HALT.is_set():raise RuntimeError('Agent quota/budget stop')
             pending=failed;time.sleep(2**(attempt+1))
@@ -260,7 +287,7 @@ def summary(cell):
     for z in x:
         if not z.get('judge_cache_hit'): costs+=add(JUDGE_MODEL,z.get('judge_usage') or {})
     proxy_cost=None
-    if (d/'cost-before.json').exists() and (d/'cost-after.json').exists():
+    if not (d/'parallel-cell-run').exists() and (d/'cost-before.json').exists() and (d/'cost-after.json').exists():
         proxy_cost=json.loads((d/'cost-after.json').read_text())['usd']-json.loads((d/'cost-before.json').read_text())['usd']
     elapsed=sum(json.loads(p.read_text())['seconds'] for p in d.glob('*.agent.elapsed.json'))
     wall=json.loads((d/'wall-elapsed.json').read_text())['seconds'] if (d/'wall-elapsed.json').exists() else None
@@ -316,26 +343,45 @@ def report():
               '이전 호출 사용량은 호출자 총비용에 포함하되 유효 칸별 성능 및 비용에서는 제외.'])
     (ROOT/'AGENT-REPORT.md').write_text('\n'.join(text)+'\n')
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--prep',action='store_true');p.add_argument('--cells',nargs='+',type=int,default=list(CELLS));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--prep',action='store_true');p.add_argument('--single',type=int);p.add_argument('--cells',nargs='+',type=int,default=list(CELLS));a=p.parse_args()
     if a.prep:
         for c in a.cells: config(c)
         report();return
-    left=set(a.cells)
+    if a.single is not None:
+        c=a.single; data=config(c)
+        if data is None:raise RuntimeError('index not ready')
+        (ROOT/str(c)/'parallel-cell-run').touch()
+        try:
+            if not run_cell(c,*data):raise RuntimeError('base Agent results not ready')
+            summary(c)
+        finally:summary(c)
+        return
+    left=set(a.cells); running={};failed=[]
     try:
-        while left:
-            guard();progress=False
+        while left or running:
+            guard()
+            for c,p0 in list(running.items()):
+                result=p0.poll()
+                if result is None:continue
+                running.pop(c)
+                if result:failed.append(c)
+                elif (ROOT/str(c)/'summary.json').exists():bot(f'V2 AGENT #{c}: 300/300 완료')
+            ready=[]
             for c in a.cells:
-                if c not in left: continue
-                data=config(c)
-                if data is None: continue
-                if run_cell(c,*data): 
-                    left.remove(c);progress=True;summary(c);report()
-                    bot(f'V2 AGENT #{c}: 300/300 완료')
-            if not progress:time.sleep(30)
-    except Exception as e:
-        reason=str(e)[:200]
-        if 'Qwen' in reason or 'cost cap' in reason or OWN_STOP.exists():
-            bot('V2 AGENT 중단: '+reason)
-        raise
-    finally:report()
+                if c not in left:continue
+                if not (READY/f'index-agent-{CELLS[c][0]}.done').exists():continue
+                if CELLS[c][1] and not (READY/f'kg-{CELLS[c][1]}.done').exists():continue
+                if c in BASE_CELL and any(len(get(ROOT/str(BASE_CELL[c])/f'{split}.agent.raw.jsonl'))!=len(qrows(split)) for split in ('dev','test')):continue
+                ready.append(c)
+            atomic_json(ACTIVE_CELLS,list(running)+ready)
+            for c in ready:
+                d=ROOT/str(c);d.mkdir(exist_ok=True)
+                f=(d/'cell-run.log').open('a')
+                running[c]=subprocess.Popen([sys.executable,'-B',str(__file__),'--single',str(c)],stdout=f,stderr=f,env=os.environ)
+                f.close();left.remove(c)
+            if not ready:time.sleep(3 if running else 30)
+        if failed:raise RuntimeError(f'failed cells {failed}')
+    finally:
+        atomic_json(ACTIVE_CELLS,list(running))
+        report()
 if __name__=='__main__':main()

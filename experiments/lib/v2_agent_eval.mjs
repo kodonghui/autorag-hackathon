@@ -39,12 +39,29 @@ const DEMO_END = Number(process.env.AGENT_DEMO_LIMIT_END_MS ?? Date.parse('2026-
 const DEMO_TOTAL = Number(process.env.AGENT_DEMO_TOTAL ?? 200);
 const leaseControl=join(V2,'_ready','lease-control.json');
 function leaseSettings(){
-  try {const x=JSON.parse(readFileSync(leaseControl,'utf8'));return {total:x.total,reserved:x.recording_reserved??2,workerMax:x.worker_max??60};}
+  try {const x=JSON.parse(readFileSync(leaseControl,'utf8'));return {total:x.total,reserved:x.recording_reserved??2,workerMax:Math.min(60,x.worker_max??60)};}
   catch {return {total:DEMO_TOTAL,reserved:2,workerMax:60};}
 }
 const demoWindow = () => existsSync(leaseControl) || (Date.now() >= DEMO_START && Date.now() < DEMO_END);
 const demoDir = join(EXP,'agent-demo-slots');
 const demoLog = join(V2,'agent-demo-slot-events.jsonl');
+const workerDir=join(V2,'agent-worker-slots');
+const activeCells=join(V2,'_ready','agent-active-cells.json');
+function cellLimit(){
+  let n=1;try{n=Math.max(1,JSON.parse(readFileSync(activeCells,'utf8')).length);}catch{}
+  return Math.max(1,Math.floor(leaseSettings().workerMax/n));
+}
+async function workerSlot(){
+  mkdirSync(workerDir,{recursive:true,mode:0o700});
+  while(!stopNewQuestion()){
+    for(let i=0;i<leaseSettings().workerMax;i++){
+      const p=join(workerDir,String(i));
+      try{const fd=openSync(p,'wx',0o600);writeFileSync(fd,JSON.stringify({pid:process.pid,at:new Date().toISOString()}));closeSync(fd);return p;}catch(e){if(e.code!=='EEXIST')throw e;}
+    }
+    await wait(150);
+  }
+  return null;
+}
 async function acquireDemoSlot() {
   if (!demoWindow()) return null;
   mkdirSync(demoDir,{recursive:true,mode:0o700});
@@ -417,8 +434,10 @@ async function main() {
     let stop = false;
     let finished = prior.length;
     async function runQuestion(id, ws) {
+      const own=await workerSlot();
+      if(!own)return null;
       const slot=await acquireDemoSlot();
-      if(stopNewQuestion()){releaseDemoSlot(slot);return null;}
+      if(stopNewQuestion()){releaseDemoSlot(slot);rmSync(own,{force:true});return null;}
       try { return await new Promise(done => {
         const start = Date.now();
         const childArgs = [...process.argv.slice(2), '--ws', ws, '--child', id];
@@ -434,16 +453,16 @@ async function main() {
           clearTimeout(timer);
           done(errorRow(questionById.get(id), 'CHILD_SPAWN_FAILED', Date.now() - start));
         });
-      }); } finally { releaseDemoSlot(slot); }
+      }); } finally { releaseDemoSlot(slot); rmSync(own,{force:true}); }
     }
     // Use independent index copies; never share a mutable Agent workspace
     // between simultaneous questions. Each copied index preserves its config.
-    const cloneBase = join(resultDir, 'parallel-workspaces-' + process.pid);
+    const cloneBase = process.env.AGENT_REUSE_CLONE_BASE || join(resultDir, 'parallel-workspaces-' + process.pid);
     function ensureRoot(i) {
       if (!roots[i]) {
         const target = join(cloneBase, String(i));
         mkdirSync(target, { recursive: true, mode: 0o700 });
-        cpSync(join(sourceRoot, '.autorag'), join(target, '.autorag'), { recursive: true });
+        if(!existsSync(join(target,'.autorag'))) cpSync(join(sourceRoot, '.autorag'), join(target, '.autorag'), { recursive: true });
         const staging = join(target,'.autorag/.minsync-autorag-staging.json');
         if(existsSync(staging)) writeFileSync(staging,readFileSync(staging,'utf8').replaceAll(sourceRoot,target));
         // Embeddings must be attributed to the V2 Agent caller, not the preparation caller.
@@ -459,43 +478,43 @@ async function main() {
     if (![INITIAL, MAX_CONCURRENCY, RETRIES].every(Number.isSafeInteger) || INITIAL < 1 || MAX_CONCURRENCY < INITIAL || MAX_CONCURRENCY > 100 || RETRIES < 0 || RETRIES > 1)
       throw new Error('Invalid concurrency/retry environment');
     const concurrencyLog = join(resultDir, basename(out) + '.concurrency.jsonl');
-    let concurrency = INITIAL;
-    let overloadedWaves = 0;
-    const adaptive = true;
-    while (!stop && (queue.length || retryQueue.length)) {
-      if(!queue.length){round++; if(round>3)break; queue=retryQueue;retryQueue=[];await wait(Math.min(30000,1000*2**round));}
-      if (stopNewQuestion()) { stop = true; break; }
-      const inDemo=demoWindow();
-      const before = Math.min(concurrency,leaseSettings().workerMax);
-      const ids = queue.splice(0, before);
-      let overloaded = false;
-      let failures = 0;
-      await Promise.all(ids.map(async (id,i) => {
-        if (stopNewQuestion()) { queue.unshift(id); stop = true; return; }
-        const ws = ensureRoot(i);
-        let row = await runQuestion(id, ws);
-        if(!row){queue.unshift(id);stop=true;return;}
-        overloaded ||= Boolean(row.rate_limited || /TIMEOUT|CHILD_EXIT/i.test(row.err ?? ''));
-        row.attempts = round+1;
-        if(row.err){
-          failures++;
-          appendFileSync(join(resultDir,basename(out)+'.attempts.jsonl'),safeJson({...row,attempt:round+1})+'\n',{mode:0o600});
-          if (row.err === 'TOKEN_BUDGET_LIMIT') {stop=true;return;}
-          if(round<3){retryQueue.push(id);return;}
-        }
-        appendFileSync(out,safeJson(row)+'\n',{mode:0o600});
-        finished++;
-        console.log(arm+' n='+wanted.length+' '+finished+'/'+wanted.length+' '+id+' ms='+row.ms+' error='+Boolean(row.err));
-      }));
-      if (adaptive && overloaded) {
-        concurrency = Math.max(1, Math.floor(before / 2));
-        overloadedWaves++;
-        await wait(Math.min(30000,1000 * (2 ** overloadedWaves)));
-      } else if (adaptive && !failures) {
-        overloadedWaves = 0;
-        concurrency = Math.min(MAX_CONCURRENCY, concurrency * 2);
+    let concurrency=MAX_CONCURRENCY, active=0, throttleTimes=[];
+    let cooledUntil=0, streak=0;
+    while(!stop && (queue.length || retryQueue.length)){
+      if(!queue.length){
+        round++;if(round>3)break;
+        queue=retryQueue;retryQueue=[];
+        await wait(Math.min(30000,1000*2**round));
       }
-      appendFileSync(concurrencyLog, safeJson({time:new Date().toISOString(), attempted:ids.length, concurrency:before, next:concurrency, failures, overloaded, demo_limit:inDemo})+'\n');
+      // Work-conserving sliding pool; no wave barrier.
+      async function lane(i){
+        while(!stop && queue.length){
+          if(stopNewQuestion()){stop=true;break;}
+          const limit=Math.min(concurrency,cellLimit());
+          if(active>=limit || Date.now()<cooledUntil){await wait(120);continue;}
+          const id=queue.shift();if(!id)break;
+          active++;
+          appendFileSync(concurrencyLog,safeJson({time:new Date().toISOString(),event:'start',active,limit,round,id})+'\n');
+          let row;
+          try{row=await runQuestion(id,ensureRoot(i));}
+          finally{active--;}
+          if(!row){queue.unshift(id);stop=true;break;}
+          row.attempts=round+1;
+          if(row.rate_limited){
+            const t=Date.now();throttleTimes=throttleTimes.filter(x=>t-x<60000);throttleTimes.push(t);
+            if(throttleTimes.length>10){concurrency=Math.max(1,Math.floor(concurrency/2));cooledUntil=t+Math.min(30000,1000*2**round);throttleTimes=[];streak=0;}
+          } else if(!row.err && ++streak>=20){concurrency=Math.min(MAX_CONCURRENCY,concurrency*2);streak=0;}
+          if(row.err){
+            appendFileSync(join(resultDir,basename(out)+'.attempts.jsonl'),safeJson({...row,attempt:round+1})+'\n',{mode:0o600});
+            if(row.err==='TOKEN_BUDGET_LIMIT'){stop=true;break;}
+            if(round<3){retryQueue.push(id);continue;}
+          }
+          appendFileSync(out,safeJson(row)+'\n',{mode:0o600});
+          finished++;
+          console.log(arm+' n='+wanted.length+' '+finished+'/'+wanted.length+' '+id+' ms='+row.ms+' error='+Boolean(row.err));
+        }
+      }
+      await Promise.all(Array.from({length:Math.min(MAX_CONCURRENCY,queue.length)},(_,i)=>lane(i)));
     }
     const rows = readRows(out);
     const byId = new Map(rows.map(r => [r.id, r]));
