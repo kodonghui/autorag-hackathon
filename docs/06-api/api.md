@@ -66,9 +66,9 @@ type Answer = {
   evidence: Evidence[];
   version: number;
   reason?: "timeout" | "error";
-  trace: { autorag: { called: true; ms: number; hits: number }; qwen: { called: boolean; model: string; ms: number } };
+  trace: { autorag: { called: true; query: string; ms: number; hits: number }; qwen: { called: boolean; model: string; ms: number } };
 };
 type Inquiry = { id: string; question: string; answerId: string; status: "open" | "answered"; answer?: string; answeredAt?: string; version?: number };
 ```
 
-- `Answer.trace`는 시연 화면에서 AutoRAG Agent 호출과 Qwen 호출을 보여 주는 데 씀. 키·프롬프트 원문은 넣지 않음.
+- `Answer.trace`는 시연 화면에서 AutoRAG Agent 호출과 Qwen 호출을 보여 주는 데 씀. `autorag.query`에는 실제 AutoRAG Agent에 전달한 검색어를 넣고, `evidence`에는 답변에 연결한 실제 근거를 넣음(화면에서 질문을 검색어로 추정하지 않음). 키·프롬프트 원문은 넣지 않음.
