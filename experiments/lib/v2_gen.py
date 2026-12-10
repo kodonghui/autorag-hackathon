@@ -97,7 +97,7 @@ def maybe_reduce_shared(rate_errors):
         fcntl.flock(f,fcntl.LOCK_EX)
         d=lease_control()
         if rate_errors<=d.get('limit429_per_minute',10):return
-        last=d.get('last_reduced_kst') or d.get('updated_kst')
+        last=d.get('last_reduced_kst') or (d.get('updated_kst') if '429' in str(d.get('reason','')) else None)
         if last and (now()-dt.datetime.fromisoformat(last)).total_seconds()<60:return
         old=int(d['total']); new=max(int(d['recording_reserved'])+1,old//2)
         if new>=old:return
