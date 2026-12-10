@@ -88,8 +88,17 @@ def lease():
     directory=Path('/home/orca/work/qwen-exp/agent-demo-slots')
     end=datetime(2026,12,10,17,10,tzinfo=timezone(timedelta(hours=9))).timestamp()
     path=None
+    log=ROOT/'agent-demo-slot-events.jsonl'
+    def event(kind,path):
+        data=json.dumps(dict(event=kind,slot=int(path.name),pid=os.getpid(),caller='v2-prep',at=kst(now())))+'\n'
+        fd=os.open(log,os.O_CREAT|os.O_APPEND|os.O_WRONLY,0o600)
+        try:os.write(fd,data.encode())
+        finally:os.close(fd)
     while time.time()<end:
-        for i in range(8):
+        ctrl=READY/'lease-control.json'
+        config=json.loads(ctrl.read_text()) if ctrl.exists() else {'total':100,'recording_reserved':2,'worker_max':60}
+        limit=max(1,int(config['total'])-int(config.get('recording_reserved',2)))
+        for i in range(limit):
             candidate=directory/str(i)
             try:
                 fd=os.open(candidate,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
@@ -98,13 +107,16 @@ def lease():
             with os.fdopen(fd,'w') as f:
                 json.dump(dict(pid=os.getpid(),caller='v2-prep',at=kst(now())),f)
             path=candidate
+            event('acquire',path)
             break
         if path: break
         time.sleep(.5)
     try:
         yield
     finally:
-        if path: path.unlink()
+        if path:
+            event('release',path)
+            path.unlink()
 
 def report_cost():
     result=json.loads(subprocess.check_output(['python3','/home/orca/work/qwen-usage/report.py','--live-only','--json']))
