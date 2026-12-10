@@ -1,0 +1,36 @@
+{
+  "arm": "R4-X",
+  "interrupted_calls": 3,
+  "calls": [
+    {
+      "call_id": "5b7a8e73-bbae-4947-8318-0a82e9d6ddc7",
+      "question_id": "DEV-022",
+      "model": "qwen3.7-plus",
+      "cache_key": "b285f9e9bb6bbf4e039a82f199bca3713df445677e07b1abb7be637a11577fbd",
+      "http": 200,
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError",
+      "usage": null,
+      "replayable": false
+    },
+    {
+      "call_id": "f9637eda-aa38-4a30-bcdf-5dde4e9bb299",
+      "question_id": "DEV-027",
+      "model": "qwen3.7-plus",
+      "cache_key": "c28433c46d9f9df819bb4a3b6b3c49012940320420e4698d1834fe4e30c25239",
+      "http": 200,
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError",
+      "usage": null,
+      "replayable": false
+    },
+    {
+      "call_id": "50573477-dc57-4c3c-bf9a-95e9bd1659d5",
+      "question_id": "DEV-081",
+      "model": "qwen3.7-plus",
+      "cache_key": "0d521d4d14f240973cf71361e74a3428d826b5140e3315edb5f7e4bc729bd208",
+      "http": 200,
+      "error": "RESPONSE_CAPTURE_FAILED:TimeoutError",
+      "usage": null,
+      "replayable": false
+    }
+  ]
+}

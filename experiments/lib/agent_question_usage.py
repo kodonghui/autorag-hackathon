@@ -34,6 +34,7 @@ def main():
             'n': 30, 'id': r['id'], 'type': r['type'],
             'agent_calls': gen.get('calls', 0),
             'agent_cache_hits': gen.get('cached_hits', 0),
+            'agent_missing_usage_calls': gen.get('missing_usage', 0),
             'agent_prompt_tokens': gen.get('prompt_tokens', 0),
             'agent_completion_tokens': gen.get('completion_tokens', 0),
             'agent_total_tokens': gen.get('total_tokens', 0),
@@ -49,6 +50,7 @@ def main():
         writer.writerows(report)
     totals = json.loads((out / 'usage.json').read_text())
     summary = {'n': 30, 'sample': 'S30', 'agent_model': AGENT, 'judge_model': JUDGE,
+               'agent_calls_missing_usage': sum(r['agent_missing_usage_calls'] for r in report),
                'source': [str(out / 's30.judged.jsonl'), str(out / 'qwen.calls.jsonl')]}
     for field, model in [('agent_total_tokens', AGENT), ('judge_actual_tokens', JUDGE),
                          ('total_actual_tokens', None)]:

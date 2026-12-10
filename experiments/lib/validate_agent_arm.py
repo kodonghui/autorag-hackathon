@@ -84,8 +84,12 @@ def main():
     cached = [c for c in calls if c.get('cache_hit')]
     cache_dir = EXP / 'cache' / arm
     missing_cache = []
+    interrupted = []
     for c in actual + cached:
         f = cache_dir / (c['cache_key'] + '.json')
+        if c.get('api_called') and not c.get('cached_written') and c.get('error'):
+            interrupted.append(c['call_id'])
+            continue
         if not f.exists() or obj(f).get('usage') != c.get('usage'):
             missing_cache.append(c['call_id'])
     missing_judge_cache = [
@@ -104,13 +108,13 @@ def main():
         'agent_usage_matches_ledger': same_usage(agent_usage, aggregated),
         'all_provider_call_usage_observed': all(c.get('usage') is not None for c in actual),
         'all_completed_responses_cached': not missing_cache,
-        'budget_matches_usage_and_below_limit': budget['spent'] == sum(u['total_tokens'] for u in aggregated.values()) and budget['spent'] < 3_000_000 and not budget['inflight'],
+        'budget_matches_usage_and_below_limit': budget['spent'] == sum(u['total_tokens'] for u in aggregated.values()) and budget['spent'] + budget['unknown_reserved'] <= 3_000_000 and not budget['inflight'],
         'judge_exact_frozen_S30': [r['id'] for r in judged] == ids and judge_summary['n'] == 30,
         'judge_verdict_counts_match': all(judge_summary[v] == sum(r.get('verdict') == v for r in judged) for v in ('correct', 'partial', 'wrong')) and judge_summary['errors'] == sum(bool(r.get('judge_err')) for r in judged),
         'judge_completed_responses_cached': not missing_judge_cache,
         'agent_tokens_preserved_in_combined_usage': all(combined[m][k] >= agent_usage[m][k] for m in agent_usage for k in FIELDS),
         'judge_tokens_in_combined_usage': all(combined.get(m, {}).get(k, 0) == agent_usage.get(m, {}).get(k, 0) + judge_timing['usage'].get(m, {}).get(k, 0) for m in agent_usage.keys() | judge_timing['usage'].keys() for k in FIELDS),
-        'combined_tokens_below_limit': sum(u['total_tokens'] for u in combined.values()) < 3_000_000,
+        'combined_tokens_below_limit': sum(u['total_tokens'] for u in combined.values()) + budget['unknown_reserved'] < 3_000_000,
     }
     secret_paths = list(out.rglob('*')) + list(cache_dir.rglob('*'))
     workspace = {'R4-X':'KX-B','R4-K':'KK-B'}.get(arm,arm)
@@ -118,11 +122,15 @@ def main():
         secret_paths.extend((w / 'experiment-sessions').rglob('*'))
     scan = secret_scan(secret_paths)
     checks['no_keys_in_owned_outputs_and_session_files'] = scan.get('checked') and scan.get('files_with_key') == 0
+    # An interrupted provider stream is not a completed replayable response.
+    # Keep missing usage visible rather than fabricating measured tokens.
+    structure_checks = {k:v for k,v in checks.items() if k != 'all_provider_call_usage_observed'}
     result = {
         'arm': arm, 'sample': 'S30', 'n': len(agent),
         'types': dict(Counter(r['type'] for r in agent)),
         'document_count': sum(f.is_file() for f in (SOURCE / 'documents').rglob('*')),
         'checks': checks, 'all_checks_passed': all(checks.values()),
+        'structure_checks_passed': all(structure_checks.values()),
         'errors': {'agent': sum(bool(r.get('err')) for r in agent), 'judge': judge_summary['errors']},
         'distinct_sessions': len(set(sessions)),
         'returned_document_counts': dict(sorted(Counter(map(len, [r['docs'] for r in agent])).items())),
@@ -130,6 +138,8 @@ def main():
         'agent_qwen_usage': aggregated,
         'agent_call_errors': dict(Counter(c.get('error') for c in calls if c.get('error'))),
         'cache_missing_or_usage_mismatch': len(missing_cache),
+        'interrupted_unreplayable_calls': len(interrupted),
+        'unknown_usage_reserved_token_upper_bound': budget['unknown_reserved'],
         'judge_cache_missing': len(missing_judge_cache),
         'judge_provider_call_errors': sum(not c.get('cache_hit') and bool(c.get('err')) for c in judge_calls),
         'tracing': {

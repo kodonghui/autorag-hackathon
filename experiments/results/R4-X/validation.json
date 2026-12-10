@@ -1,0 +1,94 @@
+{
+  "arm": "R4-X",
+  "sample": "S30",
+  "n": 30,
+  "types": {
+    "unanswerable": 4,
+    "fact": 12,
+    "summary": 3,
+    "relation": 6,
+    "trap": 3,
+    "confidential": 2
+  },
+  "document_count": 1062,
+  "checks": {
+    "exact_frozen_S30_ids_in_order": true,
+    "gold_and_type_match": true,
+    "top5_and_document_paths": true,
+    "hit_and_need_recomputed": true,
+    "valid_latency_and_answer": true,
+    "distinct_sessions": true,
+    "per_question_usage_matches_ledger": true,
+    "agent_usage_matches_ledger": true,
+    "all_provider_call_usage_observed": false,
+    "all_completed_responses_cached": true,
+    "budget_matches_usage_and_below_limit": true,
+    "judge_exact_frozen_S30": true,
+    "judge_verdict_counts_match": true,
+    "judge_completed_responses_cached": true,
+    "agent_tokens_preserved_in_combined_usage": true,
+    "judge_tokens_in_combined_usage": true,
+    "combined_tokens_below_limit": true,
+    "no_keys_in_owned_outputs_and_session_files": true
+  },
+  "all_checks_passed": false,
+  "structure_checks_passed": true,
+  "errors": {
+    "agent": 0,
+    "judge": 0
+  },
+  "distinct_sessions": 30,
+  "returned_document_counts": {
+    "0": 3,
+    "1": 4,
+    "2": 8,
+    "3": 7,
+    "5": 8
+  },
+  "agent_http_status": {
+    "200": 207
+  },
+  "agent_qwen_usage": {
+    "qwen3.7-plus": {
+      "calls": 207,
+      "cached_hits": 29,
+      "prompt_tokens": 1384057,
+      "completion_tokens": 23695,
+      "total_tokens": 1407752
+    }
+  },
+  "agent_call_errors": {
+    "RESPONSE_CAPTURE_FAILED:TimeoutError": 3
+  },
+  "cache_missing_or_usage_mismatch": 0,
+  "interrupted_unreplayable_calls": 3,
+  "unknown_usage_reserved_token_upper_bound": 82727,
+  "judge_cache_missing": 0,
+  "judge_provider_call_errors": 0,
+  "tracing": {
+    "agent_actual_calls": 207,
+    "agent_actual_succeeded": 207,
+    "agent_actual_failed": 0,
+    "agent_extra_cache_replay_traces": 0,
+    "judge": {
+      "succeeded": 30,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "secret_scan": {
+    "checked": true,
+    "files_checked": 403,
+    "files_with_key": 0
+  },
+  "input_sha256": {
+    "/home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+    "experiments/lib/sample30.txt": "eb32304f73e06f506db721df9e8d7661b5144301aee002c18235c697c0a68082",
+    "experiments/configs/R4-X.json": "49ce0653f0ef6345f59904650c68609ca0b1bc87b302ba932061a654b1f18bbb"
+  },
+  "raw_sha256": {
+    "s30.jsonl": "996c60ebb5f49b9f7de4f85bad84f0eaaebb08d5f58a444efb06326139eb02ba",
+    "s30.judged.jsonl": "be0c15126801010e0eb1ca1684ae17a86ab4cddfc87171abbee600d47bdcac26",
+    "agent-calls.jsonl": "2b368c0c9fb9a68f6762f794a02cf70d1aa8112b30d715eba936564d2b0db8bf"
+  }
+}

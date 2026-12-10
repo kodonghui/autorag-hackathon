@@ -1,0 +1,41 @@
+{
+  "n": 30,
+  "sample": "S30",
+  "agent_model": "qwen3.7-plus",
+  "judge_model": "qwen3.8-max",
+  "agent_calls_missing_usage": 3,
+  "source": [
+    "/home/orca/work/qwen-exp/results/R4-X/s30.judged.jsonl",
+    "/home/orca/work/qwen-exp/results/R4-X/qwen.calls.jsonl"
+  ],
+  "agent_total_tokens": {
+    "sum": 1407752,
+    "mean": 46925.066666666666,
+    "median": 19922.5,
+    "min": 15911,
+    "max": 405887,
+    "max_id": "DEV-005",
+    "matches_arm_usage": true,
+    "unattributed_tokens": 0
+  },
+  "judge_actual_tokens": {
+    "sum": 10494,
+    "mean": 349.8,
+    "median": 328.5,
+    "min": 245,
+    "max": 530,
+    "max_id": "DEV-005",
+    "matches_arm_usage": true,
+    "unattributed_tokens": 0
+  },
+  "total_actual_tokens": {
+    "sum": 1418246,
+    "mean": 47274.86666666667,
+    "median": 20290.5,
+    "min": 16209,
+    "max": 406417,
+    "max_id": "DEV-005",
+    "matches_arm_usage": true,
+    "unattributed_tokens": 0
+  }
+}

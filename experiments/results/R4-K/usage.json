@@ -1,0 +1,18 @@
+{
+  "qwen3.7-plus": {
+    "calls": 222,
+    "cached_hits": 29,
+    "prompt_tokens": 1689030,
+    "completion_tokens": 33000,
+    "total_tokens": 1722030,
+    "missing_usage": 0,
+    "cached_tokens": 27956
+  },
+  "qwen3.8-max": {
+    "calls": 30,
+    "cached_hits": 0,
+    "prompt_tokens": 9375,
+    "completion_tokens": 1399,
+    "total_tokens": 10774
+  }
+}

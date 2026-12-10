@@ -1,0 +1,20 @@
+{
+  "phase": "s30.judge",
+  "start_kst": "2026-12-10T15:05:07.255+09:00",
+  "end_kst": "2026-12-10T15:05:23.650+09:00",
+  "wall_seconds": 16.39466,
+  "usage": {
+    "qwen3.8-max": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 9375,
+      "completion_tokens": 1399,
+      "total_tokens": 10774
+    }
+  },
+  "tracing": {
+    "succeeded": 30,
+    "failed": 0,
+    "skipped": 0
+  }
+}

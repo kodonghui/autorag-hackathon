@@ -1,0 +1,35 @@
+{
+  "source": "/home/orca/work/qwen-usage/usage.jsonl",
+  "caller": "exp:R4-K",
+  "models": {
+    "qwen3.7-plus": {
+      "calls": 222,
+      "prompt_tokens": 1689030,
+      "completion_tokens": 33000,
+      "missing_usage": 0,
+      "http_status": {
+        "200": 222
+      },
+      "outcomes": {
+        "success": 222
+      },
+      "total_tokens": 1722030,
+      "matches_observed_usage": true
+    },
+    "qwen3.8-max": {
+      "calls": 30,
+      "prompt_tokens": 9375,
+      "completion_tokens": 1399,
+      "missing_usage": 0,
+      "http_status": {
+        "200": 30
+      },
+      "outcomes": {
+        "success": 30
+      },
+      "total_tokens": 10774,
+      "matches_observed_usage": true
+    }
+  },
+  "all_observed_usage_matches": true
+}
