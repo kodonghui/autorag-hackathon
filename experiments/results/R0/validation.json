@@ -1,0 +1,90 @@
+{
+  "arm": "R0",
+  "sample": "S30",
+  "n": 30,
+  "types": {
+    "unanswerable": 4,
+    "fact": 12,
+    "summary": 3,
+    "relation": 6,
+    "trap": 3,
+    "confidential": 2
+  },
+  "document_count": 1062,
+  "checks": {
+    "exact_frozen_S30_ids_in_order": true,
+    "gold_and_type_match": true,
+    "top5_and_document_paths": true,
+    "hit_and_need_recomputed": true,
+    "valid_latency_and_answer": true,
+    "distinct_sessions": true,
+    "per_question_usage_matches_ledger": true,
+    "agent_usage_matches_ledger": true,
+    "all_provider_call_usage_observed": true,
+    "all_completed_responses_cached": true,
+    "budget_matches_usage_and_below_limit": true,
+    "judge_exact_frozen_S30": true,
+    "judge_verdict_counts_match": true,
+    "judge_completed_responses_cached": true,
+    "agent_tokens_preserved_in_combined_usage": true,
+    "judge_tokens_in_combined_usage": true,
+    "combined_tokens_below_limit": true,
+    "no_keys_in_owned_outputs_and_session_files": true
+  },
+  "all_checks_passed": true,
+  "errors": {
+    "agent": 1,
+    "judge": 0
+  },
+  "distinct_sessions": 30,
+  "returned_document_counts": {
+    "0": 3,
+    "1": 10,
+    "2": 7,
+    "3": 6,
+    "4": 1,
+    "5": 3
+  },
+  "agent_http_status": {
+    "200": 195
+  },
+  "agent_qwen_usage": {
+    "qwen3.7-plus": {
+      "calls": 195,
+      "cached_hits": 29,
+      "prompt_tokens": 1307790,
+      "completion_tokens": 23735,
+      "total_tokens": 1331525
+    }
+  },
+  "agent_call_errors": {},
+  "cache_missing_or_usage_mismatch": 0,
+  "judge_cache_missing": 0,
+  "judge_provider_call_errors": 0,
+  "tracing": {
+    "agent_actual_calls": 195,
+    "agent_actual_succeeded": 195,
+    "agent_actual_failed": 0,
+    "agent_extra_cache_replay_traces": 2,
+    "judge": {
+      "succeeded": 30,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "secret_scan": {
+    "checked": true,
+    "files_checked": 370,
+    "files_with_key": 0
+  },
+  "input_sha256": {
+    "/home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d",
+    "experiments/lib/sample30.txt": "eb32304f73e06f506db721df9e8d7661b5144301aee002c18235c697c0a68082",
+    "experiments/configs/R0.json": "fdb77cbfc07b4556fbad5a3d57aefb72782acba95edc439e31592f4fec06ca14"
+  },
+  "raw_sha256": {
+    "s30.jsonl": "1bd5e33d24b87b6cb5d93ae0c7ab445532718faacb3f2adfadd2a6b3306f015b",
+    "s30.judged.jsonl": "af849db8e826eaaceca3ccd309faa0ff253053357f37078c58bba57fa8667125",
+    "agent-calls.jsonl": "9208b3c14ad9b996323639a81686b1be894f8953ed9eafffd7c6fcf5041a5463"
+  }
+}

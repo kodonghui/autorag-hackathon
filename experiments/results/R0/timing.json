@@ -1,0 +1,13 @@
+{
+  "n": 30,
+  "sample": "S30",
+  "start_kst": "2026-12-10T14:19:05+09:00",
+  "agent_end_kst": "2026-12-10T14:26:47+09:00",
+  "judge_start_kst": "2026-12-10T14:26:57+09:00",
+  "end_kst": "2026-12-10T14:27:12+09:00",
+  "agent_wall_seconds": 461.98,
+  "judge_wall_seconds": 14.62,
+  "elapsed_seconds": 486.812768551,
+  "timing_source": "GNU /usr/bin/time %e; date -u +%s%N and KST timestamps",
+  "elapsed_minutes": 8.113546142516666
+}

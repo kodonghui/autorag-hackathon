@@ -133,6 +133,8 @@ async function main() {
       writeJSON(budgetPath, b);
     });
     function traceCall(call, start, end) {
+      // LangSmith counts provider calls, not local cache replays.
+      if (!call.api_called) return;
       // Do not send document, question, prompt, tool arguments or generated text
       // to LangSmith. Mask the entire text, not just known PII patterns.
       traces.push(traceLLM({
@@ -140,9 +142,9 @@ async function main() {
         inputs: { question_id: q.id, text: '[본문 전체 마스킹]' },
         outputs: { text: '[본문 전체 마스킹]', http: call.http, cache_hit: !!call.cache_hit },
         usage: call.usage, start, end,
-        error: call.error ?? (call.http >= 400 ? 'HTTP ' + call.http : null),
+        error: call.error ? 'QWEN_CALL_FAILED' : (call.http >= 400 ? 'HTTP ' + call.http : null),
         metadata: { question_id: q.id, sample_n: wanted.length, cache_hit: !!call.cache_hit, call_id: call.call_id }
-      }).then(id => { call.trace_ok = !!id; }).catch(() => { call.trace_ok = false; }));
+      }).then(id => { call.trace_ok = !!id; call.trace_run_id = id; }).catch(() => { call.trace_ok = false; }));
     }
     function finishCall(call, start) {
       call.ms = Date.now() - start.getTime();
@@ -310,7 +312,7 @@ async function main() {
     await Promise.allSettled(pending);
     await Promise.allSettled(traces);
     for (const c of calls) appendFileSync(callLog, safeJson(c) + '\n', { mode: 0o600 });
-    row.trace = { attempted: calls.length, succeeded: calls.filter(c => c.trace_ok).length };
+    row.trace = { attempted: calls.filter(c => c.api_called).length, succeeded: calls.filter(c => c.trace_ok).length };
     row.usage = qwenUsage;
     if (calls.some(c => c.error === 'TOKEN_BUDGET_LIMIT')) row.err = 'TOKEN_BUDGET_LIMIT';
     if (process.send) {
