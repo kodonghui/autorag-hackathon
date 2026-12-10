@@ -128,6 +128,7 @@ stop = threading.Event()
 guard_lock = threading.Lock()
 spent = 0.0
 inflight = 0
+peak_inflight = 0
 rate_limited = 0
 reserve = .010  # 2500 input + 5000 output at public prices, rounded up
 LIMIT = 6
@@ -171,7 +172,7 @@ def lease():
             path.unlink()
 
 def extract_one(mode, chunk):
-    global spent, inflight, rate_limited
+    global spent, inflight, peak_inflight, rate_limited
     version, prompt = PROMPTS[mode]
     # Exact table prompt and user-message framing, with only the input changed
     # from canonical parsed full document to the shared chunk.
@@ -194,6 +195,7 @@ def extract_one(mode, chunk):
                     stop.set()
                     raise Stop('estimated USD cap (including in-flight reserve)')
                 inflight += 1
+                peak_inflight=max(peak_inflight,inflight)
             try:
                 req = urllib.request.Request(BASE+'/chat/completions',
                         data=json.dumps(body).encode(),
@@ -261,7 +263,7 @@ def extract_one(mode, chunk):
     raise RuntimeError('retry exhausted')
 
 def extract(mode, records):
-    global spent
+    global spent, peak_inflight
     start=time.monotonic()
     folder = OUT / mode
     (folder/'cache').mkdir(parents=True,exist_ok=True)
@@ -300,6 +302,7 @@ def extract(mode, records):
             active=max(workers,1)
             batch=pending[i:i+active]
             before=rate_limited
+            peak_inflight=0
             with concurrent.futures.ThreadPoolExecutor(active) as ex:
                 consume(ex,batch)
             i+=len(batch)
@@ -308,6 +311,7 @@ def extract(mode, records):
                 workers=max(1,active//2)
             with (folder/'concurrency.jsonl').open('a') as f:
                 f.write(json.dumps({'at':datetime.now(KST).isoformat(),'active':active,
+                        'peak_actual_inflight':peak_inflight,
                         'next':workers,'protected':protected,'429':limited,'completed':len(by_id),
                         'round':round_number})+'\n')
             # Reconcile with proxy tally periodically, never increase budget.
