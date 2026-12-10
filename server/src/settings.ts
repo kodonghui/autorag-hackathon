@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const QWEN_MODEL = 'qwen3.7-plus';
-export const QWEN_BASE_URL = 'https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1';
+export const QWEN_BASE_URL = 'http://127.0.0.1:18765/service/compatible-mode/v1';
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 export function settings(env: NodeJS.ProcessEnv = process.env) {
@@ -16,7 +16,17 @@ export function settings(env: NodeJS.ProcessEnv = process.env) {
     minsync: env.MINSYNC_BINARY || '/home/orca/work/qwen-prep/tools/bin/minsync',
     liveSmoke: env.ENABLE_LIVE_SMOKE === '1',
     qwenKey: env.QWEN_API_KEY ?? '',
-    timeoutMs: 60_000,
+    qwenBaseUrl: (env.QWEN_BASE_URL || QWEN_BASE_URL).replace(/\/$/, ''),
+    langsmithKey: env.LANGSMITH_API_KEY ?? '',
+    timeoutMs: Number(env.QWEN_TIMEOUT_MS ?? 30_000),
+    agentTimeoutMs: Number(env.RAG_AGENT_TIMEOUT_MS ?? 45_000),
+    indexTimeoutMs: Number(env.INDEX_TIMEOUT_MS ?? 120_000),
+    maxToolCalls: Math.max(1,Number(env.RAG_MAX_TOOL_CALLS ?? 3)),
+    retrievalMethod: env.RAG_RETRIEVAL_METHOD === 'bm25_only' ? 'bm25_only' : 'sparse_bm25',
+    sparseModel: env.RAG_SPARSE_MODEL || 'native:nlpai-lab/KURE-Sparse-nano',
+    reranker: env.RAG_RERANKER_ENABLED === 'true',
+    retries: Math.min(1,Math.max(0,Number(env.AI_MAX_RETRIES ?? 1))),
+    earlyUnknown: env.RAG_EARLY_UNKNOWN !== 'false',
   };
 }
 export type Settings = ReturnType<typeof settings>;

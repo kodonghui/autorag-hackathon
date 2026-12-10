@@ -5,13 +5,13 @@ import { AutoRAGAgent, type AutoRAGAgentOptions, type SearchDocumentsResponse } 
 import { ModelError } from './errors.ts';
 import { redact } from './privacy.ts';
 import { sha256 } from './qwen.ts';
-import { QWEN_BASE_URL, QWEN_MODEL, type Settings } from './settings.ts';
+import { QWEN_MODEL, type Settings } from './settings.ts';
 
 export type CorpusDocument = { id: string; file: string; text: string; itemKey?: string; locator?: string };
 export type SearchHit = { id: string; file: string; snippet: string; locator?: string; itemKey?: string };
 export type Scope = { root: string; documents: CorpusDocument[]; files: Record<string, CorpusDocument> };
-export type AgentReply = { hits: SearchHit[]; answer: string; ms: number; query: string; sessionId: string; diagnosticCodes: string[] };
-const INDEX_VERSION = 'masked-bm25-v1';
+export type AgentReply = { hits: SearchHit[]; answer: string; ms: number; query: string; sessionId: string; diagnosticCodes: string[]; toolCalls:number; stopReason?:string };
+const INDEX_VERSION = 'masked-rag-v2';
 const SAFE_FILE = /[^\p{L}\p{N}_.()-]+/gu;
 const nameOf = (d: CorpusDocument) => `${d.id.replace(SAFE_FILE, '_')}__${d.file.replace(SAFE_FILE, '_').slice(0, 140)}.md`;
 export const SUPPORTED_EXTENSIONS = new Set(['.xlsx', '.docx', '.pdf', '.eml', '.hwpx', '.pptx']);
@@ -22,12 +22,13 @@ const exists = async (path: string) => { try { await access(path); return true; 
 export class Librarian {
   readonly config: Settings;
   readonly builds = new Map<string, Promise<Scope>>();
+  readonly searches = new Map<string, Promise<unknown>>();
   constructor(config: Settings) { this.config = config; }
 
   options(root: string, withModel: boolean): AutoRAGAgentOptions {
     const cfg = this.config;
     const model: NonNullable<AutoRAGAgentOptions['model']> = {
-      id: QWEN_MODEL, name: QWEN_MODEL, api: 'openai-completions', provider: 'qwen-hackathon', baseUrl: QWEN_BASE_URL,
+      id: QWEN_MODEL, name: QWEN_MODEL, api: 'openai-completions', provider: 'qwen-hackathon', baseUrl: cfg.qwenBaseUrl,
       reasoning: false, input: ['text'], contextWindow: 114_688, maxTokens: 8192,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       compat: { supportsDeveloperRole: false, supportsStore: false, supportsReasoningEffort: false,
@@ -40,19 +41,19 @@ export class Librarian {
       searchPaths: [join(root, 'corpus')], workspacePath: root, memoryPath: join(root, 'memory.json'),
       piAgentDir: join(root, 'pi-agent'), persistPiSessions: false, languages: ['ko', 'en'],
       minSync: { binaryPath: cfg.minsync, autoInstall: false, maxChunkSize: 4096,
-        embedder: { id: 'none' }, sparse: { id: 'none' }, bm25: { enabled: true, language: 'multilingual' } },
+        embedder: { id: 'none' }, sparse: { id: cfg.retrievalMethod==='bm25_only'?'none':cfg.sparseModel }, bm25: { enabled: true, language: 'multilingual' } },
       memoryEmbedder: false, jikji: false, everything: false, fsearch: false, webSearch: false,
       dupey: false, filee: false, rerank: false, rankingLog: false, excludeExactDuplicates: false,
       visualParse: false, permissionMode: 'readonly', routeMode: 'local', thinking: { fast: 'off', final: 'off' },
       parallelFastPhase: false, limits: { mergedEvidenceCeiling: 20, minSyncTopK: 12,
         prefetch: { minSyncTopK: 10, sectionLimit: 10 } },
-      toolCallBurstGuard: { maxCalls: 12, windowMs: 60_000 },
+      toolCallBurstGuard: false,
     };
   }
 
   async scope(label: string, original: CorpusDocument[]): Promise<Scope> {
     const documents = original.map(d => ({ ...d, file: redact(d.file), text: redact(d.text) }));
-    const digest = sha256(JSON.stringify([INDEX_VERSION, documents]));
+    const digest = sha256(JSON.stringify([INDEX_VERSION,this.config.retrievalMethod,this.config.sparseModel,this.config.reranker, documents]));
     const key = `${label.replace(SAFE_FILE, '_')}-${digest.slice(0, 18)}`;
     const pending = this.builds.get(key);
     if (pending) return pending;
@@ -72,7 +73,7 @@ export class Librarian {
       await copyFile(fileURLToPath(new URL('./agent-guard.js', import.meta.url)), join(extensions, 'scope-guard.js'));
       const agent = new AutoRAGAgent(this.options(root, false));
       // Index preparation is local and separate from the 60-second model deadline.
-      const result = await agent.refresh(false, { methods: ['parsed', 'minsync'], signal: AbortSignal.timeout(180_000), skipVisual: true });
+      const result = await agent.refresh(false, { methods: ['parsed', 'minsync'], signal: AbortSignal.timeout(this.config.indexTimeoutMs), skipVisual: true });
       if (!result.minsync?.ok) throw new ModelError('error', 'AutoRAG MinSync 색인 실패');
       await writeFile(ready, JSON.stringify({ version: INDEX_VERSION, documents: documents.length, scanned: result.scanned, synced: result.minsync.synced }));
       return scope;
@@ -83,35 +84,49 @@ export class Librarian {
 
   /** Real model-backed AutoRAG Agent, not Lite retrieval or CLI. */
   async search(scope: Scope, question: string): Promise<AgentReply> {
+    // Scope-local counter files are private to one sequential search.
+    const previous=this.searches.get(scope.root);
+    if(previous) throw new ModelError('error','동일 색인 검색 중입니다.');
+    const job=this.searchInner(scope,question);
+    this.searches.set(scope.root,job);
+    try {return await job;} finally{this.searches.delete(scope.root);}
+  }
+  private async searchInner(scope: Scope, question: string): Promise<AgentReply> {
     const start = Date.now();
     const query = redact(question.trim());
     if (!this.config.qwenKey) throw new ModelError('error', 'QWEN_API_KEY가 설정되지 않았습니다.', false);
-    const deadline = start + this.config.timeoutMs;
+    const deadline = start + this.config.agentTimeoutMs;
+    let toolCalls=0;
     let last: ModelError = new ModelError('error', 'AutoRAG Agent 검색 실패');
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt <= this.config.retries; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining < 200) throw new ModelError('timeout', 'AutoRAG Agent 시간 초과');
       const agent = new AutoRAGAgent(this.options(scope.root, true));
       const signal = AbortSignal.timeout(remaining);
+      await writeFile(join(scope.root,'.tool-budget'),String(Math.max(0,this.config.maxToolCalls-toolCalls)));
+      await writeFile(join(scope.root,'.tool-count'),'0');
+      await writeFile(join(scope.root,'.scope-guard-active'),'inactive');
       const abort = () => agent.abort();
       signal.addEventListener('abort', abort, { once: true });
-      let timer: ReturnType<typeof setTimeout> | undefined;
+      let timer: ReturnType<typeof setTimeout> | undefined; let counted=false;
       const work = agent.searchDocuments(query, { routeOverride: 'local', scope: join(scope.root, 'corpus'), topK: 12, signal });
       try {
         const response = await Promise.race([work, new Promise<never>((_, reject) => {
           timer = setTimeout(() => { abort(); reject(new ModelError('timeout', 'AutoRAG Agent 시간 초과')); }, remaining);
         })]);
         const codes = (response.diagnostics ?? []).map(d => d.code);
-        if (!(await exists(join(scope.root, '.scope-guard-active')))) throw new ModelError('error', 'AutoRAG 검색 범위 보호 확장 미적용', false);
+        toolCalls+=Number(await readFile(join(scope.root,'.tool-count'),'utf8')); counted=true;
+        if ((await readFile(join(scope.root, '.scope-guard-active'),'utf8'))!=='active') throw new ModelError('error', 'AutoRAG 검색 범위 보호 확장 미적용', false);
         if (!response.answer?.trim() || codes.some(c => ['model-request-failed', 'no-final-answer', 'tool-call-burst', 'minsync-sync-failed', 'retrieval-method-failed', 'embedder-unavailable'].includes(c))) {
           throw new ModelError('error', `AutoRAG Agent 응답 실패 (${codes.filter(c => ['model-request-failed', 'no-final-answer', 'tool-call-burst', 'minsync-sync-failed', 'retrieval-method-failed', 'embedder-unavailable'].includes(c)).join(',') || 'empty'})`);
         }
         return { answer: redact(response.answer), hits: this.hits(scope, response), ms: Date.now() - start,
-          query, sessionId: response.sessionId, diagnosticCodes: codes };
+          query, sessionId: response.sessionId, diagnosticCodes: codes,toolCalls,stopReason:toolCalls>=this.config.maxToolCalls?'limit':undefined };
       } catch (error) {
         // Never echo provider headers, raw diagnostics or model payloads.
+        if(!counted) toolCalls+=Number(await readFile(join(scope.root,'.tool-count'),'utf8').catch(()=>'0'));
         last = signal.aborted ? new ModelError('timeout', 'AutoRAG Agent 시간 초과') : error instanceof ModelError ? error : new ModelError('error', 'AutoRAG Agent 호출 오류');
-        if (!last.retryable || signal.aborted) throw last;
+        if (!last.retryable || signal.aborted || toolCalls>=this.config.maxToolCalls) throw last;
       } finally {
         if (timer) clearTimeout(timer);
         signal.removeEventListener('abort', abort);
@@ -146,13 +161,13 @@ export class Librarian {
     for (const [id, meta] of Object.entries(manifest)) {
       const file = meta.path;
       if (!SUPPORTED_EXTENSIONS.has(extname(file).toLowerCase())) { unsupported++; continue; }
-      if (!file.startsWith('documents/') || file.split('/').includes('..')) { unreadable++; continue; }
+      if (!file.startsWith('documents/PJ-018/') || file.split('/').includes('..')) { unreadable++; continue; }
       try {
         const text = await readFile(join(this.config.prepared, '.autorag', 'minsync', 'files', `${file}.md`), 'utf8');
         if (text.trim().length < 40) { unreadable++; continue; }
         docs.push({ id, file: basename(file), text: redact(text) });
       } catch { unreadable++; }
     }
-    return { scope: await this.scope('bootcamp1062', docs), total: Object.keys(manifest).length, readable: docs.length, unsupported, unreadable };
+    return { scope: await this.scope('case-1-pj018', docs), total: Object.keys(manifest).length, readable: docs.length, unsupported, unreadable };
   }
 }

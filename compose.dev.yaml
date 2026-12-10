@@ -4,10 +4,9 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     pull_policy: build
-    network_mode: host
     environment:
-      HOST: 127.0.0.1
-      PORT: ${HANDOFF_PORT:-8080}
+      HOST: 0.0.0.0
+      PORT: 8080
       QWEN_API_KEY: ${QWEN_API_KEY:-}
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
       QWEN_BASE_URL: ${QWEN_BASE_URL:-http://127.0.0.1:18765/service/compatible-mode/v1}
@@ -19,7 +18,10 @@ services:
       MINSYNC_BINARY: /app/server/scripts/minsync.sh
       XDG_CACHE_HOME: /model-cache
       ENABLE_LIVE_SMOKE: ${ENABLE_LIVE_SMOKE:-0}
+    ports:
+      - 127.0.0.1:${HANDOFF_PORT:-8080}:8080
     volumes:
+      - ${HANDOFF_PROXY_DIR:-${HOME}/.cache/handoff-proxy}:/proxy:ro
       - ./server/src:/app/server/src:ro
       - ./server/scripts:/app/server/scripts:ro
       - ./web:/app/web:ro

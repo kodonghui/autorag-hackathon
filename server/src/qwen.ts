@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { ModelError } from './errors.ts';
-import { QWEN_BASE_URL, QWEN_MODEL, type Settings } from './settings.ts';
+import { QWEN_MODEL, type Settings } from './settings.ts';
 import { redact } from './privacy.ts';
 
 export const PROMPT_PREFIX = `당신은 업무 인수인계 보조 AI입니다. 제공된 업무 자료와 승인된 지식만 근거로 사용하세요.
@@ -12,7 +12,7 @@ export const PROMPT_PREFIX = `당신은 업무 인수인계 보조 AI입니다. 
 export const PROMPT_VERSION = 'handoff-2026-12-10-v1';
 export const sha256 = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 
-export type ModelReply<T> = { value: T; called: boolean; ms: number };
+export type ModelReply<T> = { value: T; called: boolean; ms: number; usage?: {inputTokens?:number;outputTokens?:number;cachedTokens?:number} };
 export type QwenRequest<T> = {
   task: string;
   inputId: string;
@@ -35,7 +35,7 @@ export class QwenClient {
     const cleanInput = redact(request.input);
     const cleanInstruction = redact(request.instruction);
     const system = `${PROMPT_PREFIX}\n\n${cleanInstruction}`;
-    const hash = sha256(JSON.stringify([QWEN_MODEL, QWEN_BASE_URL, PROMPT_VERSION, request.task,
+    const hash = sha256(JSON.stringify([QWEN_MODEL, this.config.qwenBaseUrl, PROMPT_VERSION, request.task,
       request.inputId, sha256(cleanInput), sha256(system), request.json ?? false, request.maxTokens ?? 4096]));
     const cacheDir = join(this.config.data, 'cache', 'qwen');
     const cacheFile = join(cacheDir, `${hash}.json`);
@@ -55,12 +55,12 @@ export class QwenClient {
       if (!this.config.qwenKey) throw new ModelError('error', 'QWEN_API_KEY가 설정되지 않았습니다.', false);
       const expires = Date.now() + this.config.timeoutMs;
       let last: unknown;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt <= this.config.retries; attempt++) {
         const remaining = expires - Date.now();
         if (remaining <= 0) throw new ModelError('timeout', 'Qwen 호출 시간 초과');
         const signal = AbortSignal.timeout(attempt === 0 ? Math.max(100, Math.floor(remaining * .65)) : remaining);
         try {
-          const response = await fetch(`${QWEN_BASE_URL}/chat/completions`, {
+          const response = await fetch(`${this.config.qwenBaseUrl}/chat/completions`, {
             method: 'POST', signal,
             headers: { Authorization: `Bearer ${this.config.qwenKey}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ model: QWEN_MODEL, messages: [{ role: 'system', content: system },
@@ -72,7 +72,7 @@ export class QwenClient {
             await response.body?.cancel();
             throw new ModelError('error', `Qwen HTTP ${response.status}`, response.status === 408 || response.status === 429 || response.status >= 500);
           }
-          const body = await response.json() as {choices?: Array<{finish_reason?: string; message?: {content?: unknown; refusal?: unknown}}>};
+          const body = await response.json() as {usage?:{prompt_tokens?:number;completion_tokens?:number;prompt_tokens_details?:{cached_tokens?:number}};choices?: Array<{finish_reason?: string; message?: {content?: unknown; refusal?: unknown}}>};
           const choice = body.choices?.[0];
           if (choice?.finish_reason !== 'stop' || choice.message?.refusal || typeof choice.message?.content !== 'string' || !choice.message.content.trim()) {
             throw new ModelError('error', 'Qwen 응답이 비어 있거나 완료되지 않았습니다.');
@@ -86,7 +86,7 @@ export class QwenClient {
             await writeFile(temp, JSON.stringify(value), { mode: 0o600 });
             await rename(temp, cacheFile);
           }
-          return { value, called: true, ms: Date.now() - start };
+          return { value, called: true, ms: Date.now() - start, usage:{inputTokens:body.usage?.prompt_tokens,outputTokens:body.usage?.completion_tokens,cachedTokens:body.usage?.prompt_tokens_details?.cached_tokens} };
         } catch (error) {
           last = signal.aborted ? new ModelError('timeout', 'Qwen 호출 시간 초과') : error instanceof ModelError ? error : new ModelError('error', 'Qwen 응답 처리 실패');
           if (last instanceof ModelError && !last.retryable) throw last;

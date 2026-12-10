@@ -5,7 +5,7 @@ COPY --from=node-runtime /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
  && apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl ripgrep libstdc++6 libgomp1 libglib2.0-0 \
+ && apt-get install -y --no-install-recommends ca-certificates curl ripgrep libstdc++6 libgomp1 libglib2.0-0 poppler-utils \
  && rm -rf /var/lib/apt/lists/* \
  && node --version && python --version && getconf GNU_LIBC_VERSION
 WORKDIR /app/server
@@ -15,4 +15,4 @@ COPY server/src ./src
 COPY server/scripts ./scripts
 ENV HOST=0.0.0.0 PORT=8080 HANDOFF_DATA_DIR=/data WEB_DIR=/app/web
 EXPOSE 8080
-CMD ["node", "src/main.ts"]
+CMD ["sh", "/app/server/scripts/container-start.sh"]

@@ -1,5 +1,5 @@
 import { resolve, relative, isAbsolute, sep } from 'node:path';
-import { realpathSync, existsSync, writeFileSync } from 'node:fs';
+import { realpathSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
 
 // Loaded as a Pi extension from a dedicated agent directory. Only the masked
 // corpus may be read by the library's file tools; shell and mutation are denied.
@@ -19,10 +19,17 @@ export default function (pi) {
     return false;
   };
   pi.on('tool_call', (event, ctx) => {
+    // Final structured answer is not a search call.
+    if (['emit_results','emit_answer','emit_final_answer','report_results','report'].includes(event.toolName)) return;
     if (!allowed.has(event.toolName)) return { block: true, reason: 'Only approved, masked document search is available.' };
+    const countPath=resolve(ctx.cwd,'.tool-count');
+    const count=Number(readFileSync(countPath,'utf8'));
+    const cap=Number(readFileSync(resolve(ctx.cwd,'.tool-budget'),'utf8'));
+    if (!Number.isFinite(count)||!Number.isFinite(cap)||count>=cap) return {block:true,reason:'Search tool budget exhausted. Respond using existing verified evidence; unknown if insufficient.'};
+    writeFileSync(countPath,String(count+1));
     if (['read', 'grep', 'find', 'ls'].includes(event.toolName)) {
       const path = event.input.path;
-      if (path === undefined && event.toolName === 'grep') return;
+      if (path === undefined && event.toolName === 'grep') return {block:true,reason:'Specify a masked corpus path.'};
       if (!safePath(path, ctx.cwd)) return { block: true, reason: 'Path is outside the permitted document corpus.' };
     }
     if (event.input.scope !== undefined && !safePath(event.input.scope, ctx.cwd)) {

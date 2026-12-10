@@ -45,7 +45,7 @@ export function makeServer(config=settings(), additional:Route[]=[], health=()=>
     }catch(e){
       const err=e instanceof ServiceError?e:new ServiceError(500,'INTERNAL_ERROR','서버 처리 오류');
       console.error(JSON.stringify({traceId,status:err.status,code:err.code}));
-      if(!res.headersSent){res.statusCode=err.status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({error:{code:err.code,message:err.message,traceId,...(err.items?{items:err.items}:{})}}));}else res.destroy();
+      if(!res.headersSent){res.statusCode=err.status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({error:{code:err.code,message:err.message},...(err.items?{items:err.items}:{})}));}else res.destroy();
     }
   });
   server.on('close',()=>db.db.close());
