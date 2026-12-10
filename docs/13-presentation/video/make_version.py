@@ -87,9 +87,10 @@ def t2_from(exp):
     d1 = f"문서 {docs}건으로 검색 구성 {n}가지를 같은 {qn}문항에서 모두 비교했습니다."
     r1 = f"문서 {sino(docs.replace(',', ''))} 건으로 검색 구성 {native_count(n)} 가지를 같은 {sino(qn)} 문항에서 모두 비교했습니다."
     bc, xc = base["code"], best["code"]
+    rd = lambda arm: arm.get("spoken") or code_read(arm["code"])
     if best is base or best["acc"] <= base["acc"]:
         d2 = f"{spoken} 기준 {bc} {pct_text(base['acc'])}%가 가장 높았습니다."
-        r2 = f"{spoken} 기준 {code_read(bc)} {pct_read(base['acc'])}가 가장 높았습니다."
+        r2 = f"{spoken} 기준 {rd(base)} {pct_read(base['acc'])}가 가장 높았습니다."
         rule = "기준 칸이 최고"
     else:
         p = best.get("paired") or {}
@@ -97,11 +98,11 @@ def t2_from(exp):
         sig = (ci[0] > 0) if ci else (p.get("p") is not None and p["p"] < 0.05 and (p.get("delta_pp") or 0) > 0)
         if sig:
             d2 = f"{spoken} 기준 {bc} {pct_text(base['acc'])}%에서 최고 칸 {xc} {pct_text(best['acc'])}%로 올랐습니다."
-            r2 = f"{spoken} 기준 {code_read(bc)} {pct_read(base['acc'])}에서, 최고 칸 {code_read(xc)} {pct_read(best['acc'])}로 올랐습니다."
+            r2 = f"{spoken} 기준 {rd(base)} {pct_read(base['acc'])}에서, 최고 칸 {rd(best)} {pct_read(best['acc'])}로 올랐습니다."
             rule = f"차이 {p.get('delta_pp'):.1f}%p, " + (f"짝지은 95% 구간 {ci[0]:.1f}–{ci[1]:.1f}" if ci else f"McNemar p={p['p']:.3g}") + " → 올랐습니다"
         else:
             d2 = f"{spoken} 기준 {bc} {pct_text(base['acc'])}%, 최고 칸 {xc} {pct_text(best['acc'])}%로, 차이는 오차 범위 안이었습니다."
-            r2 = f"{spoken} 기준 {code_read(bc)} {pct_read(base['acc'])}, 최고 칸 {code_read(xc)} {pct_read(best['acc'])}로, 차이는 오차 범위 안이었습니다."
+            r2 = f"{spoken} 기준 {rd(base)} {pct_read(base['acc'])}, 최고 칸 {rd(best)} {pct_read(best['acc'])}로, 차이는 오차 범위 안이었습니다."
             rule = f"차이 {p.get('delta_pp')}%p, " + (f"구간 {ci}" if ci else f"McNemar p={p.get('p')}") + " → 오차 범위 안"
     return {"display": f"{d1} {d2}", "reading": f"{r1} {r2}", "rule": rule, "source": exp.get("source"),
             "n_done": n, "baseline": bc, "best": xc}
@@ -127,7 +128,7 @@ def run(cmd, **kw):
 
 
 def prepare(a, vdir):
-    run([sys.executable, "-I", ROOT / "exp_from_v2.py", a.v2_root, "--write"])
+    run([sys.executable, "-I", ROOT / "exp_from_v2.py", a.v2_root, "--write"] + ([] if a.all_cells else ["--only-complete"]))
     t2 = t2_from(json.loads((ROOT / "exp-results.json").read_text(encoding="utf-8")))
     _, cells = tts_row()
     print(f"T2 화면 글: {t2['display']}\nT2 읽는 법: {t2['reading']}\n규칙: {t2['rule']}")
@@ -184,6 +185,7 @@ def main():
     ap.add_argument("--version", default="v2")
     ap.add_argument("--v2-root", default="/home/orca/work/qwen-exp/results/V2")
     ap.add_argument("--work")
+    ap.add_argument("--all-cells", action="store_true", help="prepare: 아직 300문항을 끝내지 않은 칸도 exp-results.json에 넣음(기본은 끝난 칸만)")
     a = ap.parse_args()
     vdir = ROOT / a.version
     return prepare(a, vdir) if a.step == "prepare" else render(a, vdir)

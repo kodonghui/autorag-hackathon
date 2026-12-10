@@ -23,6 +23,26 @@ def pct(x):
     return None if x is None else round(float(x) * 100, 4)
 
 
+# 장표 칸 이름(구성 요소)과 읽는 법. 지식 표·그래프는 밖에서 결합, Agent 안의 여러 검색은 Agent 고유 결합(RRF 아님)
+SHORT = {"bm25": "BM25", "embedding": "임베딩", "kure": "희소 KURE", "rerank": "리랭커", "qwen3-rerank": "리랭커",
+         "bm25-kiwi": "BM25(Kiwi)", "bm25-kure": "BM25+희소 KURE", "bm25-embedding": "BM25+임베딩", "kg-table": "지식 표", "kg-graph": "지식 그래프"}
+SPOKEN = {"bm25": "비엠이십오", "embedding": "임베딩", "kure": "희소 큐어", "rerank": "리랭커", "qwen3-rerank": "리랭커",
+          "bm25-kiwi": "키위 형태소 비엠이십오", "bm25-kure": "비엠이십오와 희소 큐어", "bm25-embedding": "비엠이십오와 임베딩",
+          "kg-table": "지식 표", "kg-graph": "지식 그래프"}
+
+
+def short_name(comps, agent):
+    parts = [x for x in comps if x != "Agent"]
+    name = "+".join(SHORT.get(x, x) for x in parts)
+    spoken = ", ".join(SPOKEN.get(x, x) for x in parts)
+    kg = any(x.startswith("kg-") for x in parts)
+    if agent:
+        note = "AutoRAG Agent 결과와 밖에서 결합" if kg else ("Agent 고유 결합" if any(x in ("bm25-kure", "bm25-embedding") for x in parts) else "")
+        return "Agent " + name, "에이전트 " + spoken, note
+    note = "검색 결과와 밖에서 결합" if kg else ("RRF 결합" if len([x for x in parts if x not in ("rerank",)]) > 1 else "")
+    return name, spoken, note
+
+
 def comp_text(c):
     if isinstance(c, str):
         return c
@@ -35,6 +55,7 @@ def main():
     ap.add_argument("--split", default="all")
     ap.add_argument("--baseline", default="1")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--only-complete", action="store_true", help="300문항을 다 끝낸 칸만 넣음")
     ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
     out = Path(a.out)
@@ -55,8 +76,9 @@ def main():
         # Agent 칸: v2_agent.py가 components 맨 앞에 'Agent'를 씀(칸 번호 규칙은 바뀌어 왔으므로 번호로 가르지 않음).
         agent = "Agent" in comps if not isinstance(comps, str) else comps.startswith("Agent")
         complete = bool(s.get("complete")) and val.get("n") == 300 if a.split == "all" else bool(s.get("complete"))
-        arm = {"arm": name, "code": f"#{name}", "group": "r" if agent else "g",
-               "components": ("Agent: " if agent else "일반 RAG: ") + comp_text(comps),
+        sn, sp, note = short_name(comps if not isinstance(comps, str) else [comps], agent)
+        arm = {"arm": name, "code": sn, "spoken": sp, "cell": f"#{name}", "group": "r" if agent else "g", "parts": list(comps) if not isinstance(comps, str) else [comps],
+               "components": ("Agent: " if agent else "일반 RAG: ") + note,
                "target_n": 300 if a.split == "all" else val.get("n"), "n": val.get("n"),
                "status": "완료" if complete else ("미완" if (val.get("n") or s.get("retrieved")) else "시작 전"),
                "correct": val.get("k"), "acc": pct(val.get("rate")), "ci": [pct(x) for x in val["ci95"]] if val.get("ci95") else None,
@@ -65,6 +87,8 @@ def main():
                            "delta_pp": mc["delta_pp"], "ci95": None, "p": mc.get("p_exact")} if mc.get("delta_pp") is not None else None)}
         if name == a.baseline:
             arm["paired"] = {"baseline": a.baseline, "n": val.get("n"), "up": 0, "down": 0, "delta_pp": 0.0, "ci95": None, "p": 1.0}
+        if a.only_complete and arm["status"] != "완료":
+            continue
         arms.append(arm)
         latest = max(latest, s.get("updated_kst") or "")
         print(f"{arm['group']} #{name}: {arm['status']} n={arm['n']} 값 맞힘={arm['acc']} 구성={arm['components']}")
@@ -79,9 +103,11 @@ def main():
     exp["extra_fmt"] = "v2"
     when = f"({int(latest[5:7])}/{int(latest[8:10])} {latest[11:19]})" if len(latest) >= 19 else ""
     exp["source"] = f"2차 실험 summary.json{when}"
+    exp["baseline_spoken"] = next((x["spoken"] for x in arms if x["arm"] == a.baseline), None)
     exp["stage2"].update({"from_arm": None, "aggregate_key": None, "correct": None, "n": None, "acc": None, "ci": None, "paired": None})
     for k in ("calls", "tokens", "cost_usd"):
         exp["usage"][k] = None
+    exp["usage"]["console_note"] = None  # 비용은 콘솔 기준만 씀. 2차 실험 콘솔 값이 확인되기 전에는 비용 줄을 뺌
     print(f"기준 #{a.baseline}, 칸 {len(arms)}개, 끝난 칸 {sum(x['status'] == '완료' for x in arms)}개, 출처 {exp['source']}")
     if a.write:
         body = ",\n".join("      " + json.dumps(c, ensure_ascii=False) for c in arms)

@@ -1,0 +1,51 @@
+{
+  "dataset": "문서 1,062건",
+  "metric": "값 맞힘",
+  "source": "2차 실험 summary.json(12/10 17:13:53)",
+  "stage1": {
+    "answer_model": "qwen3.7-plus",
+    "judge_model": "qwen3.8-max(JUDGE-v2)",
+    "baseline_arm": "1",
+    "arms": [
+      {"arm": "1", "code": "BM25", "spoken": "비엠이십오", "cell": "#1", "group": "g", "components": "일반 RAG: ", "target_n": 300, "n": 300, "status": "완료", "correct": 170, "acc": 56.6667, "ci": [51.0099, 62.1549], "reason": 44.6541, "hit_any": 59.2157, "hit_all": 31.3725, "hit_any_n": 255, "paired": {"baseline": "1", "n": 300, "up": 0, "down": 0, "delta_pp": 0.0, "ci95": null, "p": 1.0}},
+      {"arm": "2", "code": "임베딩", "spoken": "임베딩", "cell": "#2", "group": "g", "components": "일반 RAG: ", "target_n": 300, "n": 300, "status": "완료", "correct": 108, "acc": 36.0, "ci": [30.7769, 41.5771], "reason": 33.9623, "hit_any": 16.8627, "hit_all": 6.2745, "hit_any_n": 255, "paired": {"baseline": "1", "n": 300, "up": 2, "down": 64, "delta_pp": -20.666666666666668, "ci95": null, "p": 5.99563801384484e-17}},
+      {"arm": "4", "code": "BM25+임베딩", "spoken": "비엠이십오, 임베딩", "cell": "#4", "group": "g", "components": "일반 RAG: RRF 결합", "target_n": 300, "n": 300, "status": "완료", "correct": 160, "acc": 53.3333, "ci": [47.6815, 58.9009], "reason": 47.7987, "hit_any": 45.4902, "hit_all": 22.7451, "hit_any_n": 255, "paired": {"baseline": "1", "n": 300, "up": 17, "down": 27, "delta_pp": -3.3333333333333335, "ci95": null, "p": 0.17417114727072658}},
+      {"arm": "5", "code": "BM25+임베딩+리랭커", "spoken": "비엠이십오, 임베딩, 리랭커", "cell": "#5", "group": "g", "components": "일반 RAG: RRF 결합", "target_n": 300, "n": 300, "status": "완료", "correct": 184, "acc": 61.3333, "ci": [55.7125, 66.6676], "reason": 53.4591, "hit_any": 63.5294, "hit_all": 43.5294, "hit_any_n": 255, "paired": {"baseline": "1", "n": 300, "up": 24, "down": 10, "delta_pp": 4.666666666666667, "ci95": null, "p": 0.024306510109454393}},
+      {"arm": "6", "code": "BM25(Kiwi)", "spoken": "키위 형태소 비엠이십오", "cell": "#6", "group": "g", "components": "일반 RAG: ", "target_n": 300, "n": 300, "status": "완료", "correct": 144, "acc": 48.0, "ci": [42.4077, 53.6429], "reason": 51.5723, "hit_any": 41.5686, "hit_all": 24.3137, "hit_any_n": 255, "paired": {"baseline": "1", "n": 300, "up": 18, "down": 44, "delta_pp": -8.666666666666666, "ci95": null, "p": 0.0012990027709550095}}
+    ]
+  },
+  "stage2": {
+    "answer_model": "qwen4-max",
+    "judge_model": "qwen3.8-max",
+    "from_arm": null,
+    "aggregate_key": null,
+    "correct": null,
+    "n": null,
+    "target_n": 300,
+    "acc": null,
+    "ci": null,
+    "failures": 0,
+    "paired": null,
+    "status": "완료",
+    "partial_incl": 88.6667,
+    "hit_any": 87.8431,
+    "hit_any_n": 255
+  },
+  "usage": {
+    "source": "report.py",
+    "calls": null,
+    "tokens": null,
+    "cost_usd": null,
+    "price_basis": "정가표 기준 추정",
+    "console_note": null
+  },
+  "select": {
+    "question_set": "all",
+    "question_set_n": 300
+  },
+  "version": "v2",
+  "metric_def": "값 맞힘: 채점 모델 qwen3.8-max(JUDGE-v2)가 값이 맞다고 판정한 비율",
+  "metric_spoken": "값을 맞힌 비율은",
+  "extra_fmt": "v2",
+  "baseline_spoken": "비엠이십오"
+}

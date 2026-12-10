@@ -138,6 +138,9 @@ CSS = r"""
 .bars12 .row.best .nm,.bars12 .row.best .v{color:#A82A17} /* [화면 맞춤] 1366 폭 대비 4.5:1 */
 .bars12 .row.best .fl{background:#C8321E}
 .bars12 .row.base .v{color:#1d1b17}
+.bars12 .dts{float:right;display:inline-flex;font-style:normal} .bars12 .dts i{display:inline-block;text-align:center;font:700 24px/1.2 Pretendard;font-style:normal;color:#3a362f}
+.bars12 .dts .rs{text-align:right;font-weight:800} .bars12 .dh{display:grid;grid-template-columns:960px 470px 230px;column-gap:20px;align-items:end;padding-bottom:4px}
+.bars12 .dh .dts{float:none;justify-self:end} .bars12 .dh .dts i{font:800 24px/1.1 Pretendard;color:#6b6457} .bars12 .dh .dv{grid-column:3;text-align:right;font:800 24px Pretendard;color:#6b6457}
 .bars12 .row.s2{margin-top:12px;border-top:3px solid #C8321E}
 .bars12 .row.s2 .fl{background:#C8321E}
 .bars12 .row.s2 .v{color:#C8321E}
@@ -372,6 +375,34 @@ def esc(t):
     return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+# [화면 맞춤] 동희님 17:26 '구성 요소 동그라미 표': 2차 실험이면 칸마다 쓴 구성 요소에 ●, 이유까지 맞힘 점수를 줄에 같이 둠
+DOTCOL = [("BM25", 82), ("임베딩", 86), ("희소 KURE", 128), ("리랭커", 86), ("Kiwi", 70), ("Agent", 86), ("지식 표", 92), ("지식 그래프", 132)]
+PARTCOL = {"bm25": ["BM25"], "bm25-kiwi": ["BM25", "Kiwi"], "bm25-kure": ["BM25", "희소 KURE"], "bm25-embedding": ["BM25", "임베딩"],
+           "embedding": ["임베딩"], "kure": ["희소 KURE"], "rerank": ["리랭커"], "qwen3-rerank": ["리랭커"], "Agent": ["Agent"],
+           "kg-table": ["지식 표"], "kg-graph": ["지식 그래프"]}
+V2DOT = EXP.get("extra_fmt") == "v2" and all(a.get("parts") is not None for a in S1["arms"])
+
+
+def cols_of(a):
+    return {c for x in (a.get("parts") or []) for c in PARTCOL.get(x, [])}
+
+
+USEDCOL = [(c, w) for c, w in DOTCOL if any(c in cols_of(a) for a in S1["arms"] if a.get("status") == "완료")] if V2DOT else []
+RSW = 150
+
+
+def dots(a):
+    have = cols_of(a)
+    cells = "".join(f'<i style="width:{w}px">{"●" if c in have else "·"}</i>' for c, w in USEDCOL)
+    rs = f'{a["reason"]:.1f}%' if a.get("reason") is not None else "—"
+    return f'<span class="dts">{cells}<i class="rs" style="width:{RSW}px">{rs}</i></span>'
+
+
+def dot_head():
+    cells = "".join(f'<i style="width:{w}px">{c}</i>' for c, w in USEDCOL)
+    return f'<div class="dh"><span class="dts">{cells}<i class="rs" style="width:{RSW}px">이유까지 맞힘</i></span><span class="dv">값 맞힘</span></div>'
+
+
 def label(a):
     comp = a.get("components") or ""
     name = "일반 RAG" if a["group"] == "g" or comp.startswith("일반 RAG") else "AutoRAG Agent"
@@ -379,6 +410,8 @@ def label(a):
         if comp.startswith(pre):
             comp = comp[len(pre):]
     nm = name if a["group"] == "k" else ""  # 일반 RAG·Agent 묶음은 묶음 제목이 이름을 말함
+    if V2DOT:
+        return f'<span class="cd">{esc(a["code"])}</span>' + (f' <span class="cp">({esc(comp)})</span>' if comp else "") + dots(a)
     return f'<span class="cd">{esc(a["code"])}</span>{nm}' + (f' <span class="cp">({esc(comp)})</span>' if comp else "")
 
 
@@ -396,7 +429,7 @@ def row_html(a, lab, acc, ci, n, tn, cls, at):
             f'<div class="tr"><div class="fl"></div>{ci_html}</div><div class="v">{val}</div></div>')
 
 
-bars, k = "", 0
+bars, k = (dot_head() if V2DOT else ""), 0
 for g, gname in GRP:
     rows = [a for a in S1["arms"] if a["group"] == g and a.get("status") == "완료"]  # [화면 맞춤] 300문항을 끝낸 칸만 줄로
     if not rows:
