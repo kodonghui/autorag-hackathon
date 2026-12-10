@@ -3,6 +3,7 @@
 결과: docs/13-presentation/deck/index.html
 """
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "source" / "mentoring-deck-2026-12-09.html"
@@ -32,6 +33,72 @@ rep("},19600));T2.push(setTimeout(()=>$('a25').classList.add('on'),20600))",
 i0 = s.index("const m=(location.hash||'')")
 i1 = s.index("</script></body></html>")
 s = s[:i0] + s[i1:]
+
+
+# ───────── 동작 줄이기: 이동만 뺌(CORTHEX AX 규칙 7) ─────────
+# 원본 규칙은 모든 움직임을 0.25초로 줄이고 단계 안 지연을 0으로 만들어 쌓는 순서가 무너짐.
+# 바꾼 규칙: 이동(transform·top·left 등)만 전환에서 빼고, 흐려졌다 나타나기·순서·지연·강조·선 그리기는 그대로 둠.
+OLD_RM = "@media (prefers-reduced-motion:reduce){*{transition-duration:.25s!important;animation-duration:.25s!important;animation-delay:0s!important;animation-iteration-count:1!important}}"
+rep(OLD_RM, "")
+MOVE = {"transform", "translate", "scale", "rotate", "top", "left", "right", "bottom"}
+SAFE_ALL = ["opacity", "color", "background-color", "border-color", "box-shadow", "filter", "stroke", "fill", "stroke-dashoffset", "width", "height"]
+
+
+def split_top(v):
+    out, depth, cur = [], 0, ""
+    for ch in v:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def still(v):
+    keep = []
+    for ent in split_top(v):
+        tok = ent.split()
+        if not tok:
+            continue
+        if re.match(r"^[\d.]+m?s$", tok[0]):
+            prop, rest = "all", ent
+        else:
+            prop, rest = tok[0], ent[len(tok[0]):].strip()
+        if prop == "all":
+            keep += [f"{q} {rest}" for q in SAFE_ALL]
+        elif prop not in MOVE:
+            keep.append(ent)
+    return ", ".join(keep) if keep else "none"
+
+
+css_all = "".join(re.findall(r"<style[^>]*>(.*?)</style>", s, re.S))
+css_all = re.sub(r"/\*.*?\*/", "", css_all, flags=re.S)
+rm_rules = []
+for sel, body in re.findall(r"([^{}@]+)\{([^{}]*)\}", css_all):
+    t = re.search(r"(?:^|;)\s*transition\s*:([^;]*)", body)
+    if not t:
+        continue
+    v = t.group(1).strip()
+    nv = still(v)
+    if nv != v:
+        rm_rules.append(f"{sel.strip()}{{transition:{nv}}}")
+RM_CSS = ("@media (prefers-reduced-motion:reduce){" + "".join(rm_rules)
+          + "@keyframes tk{from{opacity:0}to{opacity:1}}"
+          + "@keyframes up{from{opacity:0}to{opacity:1}}"
+          + "@keyframes slam{from{opacity:0;transform:rotate(-12deg)}to{opacity:1;transform:rotate(-12deg)}}"
+          + "@keyframes slam4{from{opacity:0;transform:rotate(-12deg)}to{opacity:1;transform:rotate(-12deg)}}"
+          + "@keyframes push{from{transform:none}to{transform:none}}"
+          + "@keyframes drop{from{opacity:0;transform:translateY(0) rotate(var(--r))}to{opacity:1;transform:translateY(0) rotate(var(--r))}}"
+          + "@keyframes ring{from{transform:none}to{transform:none}}"
+          + "@keyframes blink8{from{transform:none}to{transform:none}}"
+          + "@keyframes sweep{0%{opacity:.8;left:950px}90%{opacity:.8}100%{opacity:0;left:950px}}"
+          + "}")
 
 # ───────── 새 장면 CSS ─────────
 CSS = r"""
@@ -85,7 +152,7 @@ svg.g12 .eg.hl path.e{stroke:#C8321E;stroke-width:5;marker-end:url(#ah12r)}
 #sc13 .cnt{position:absolute;left:740px;top:880px;font:900 40px Pretendard;color:#C8321E}
 #sc13 .cnt small{font:700 28px Pretendard;color:#6b6457;margin-left:6px}
 """
-rep("</style></head>", CSS + "</style></head>")
+rep("</style></head>", CSS + RM_CSS + "</style></head>")
 
 
 # ───────── 그래프 도우미(직선·직각 연결) ─────────
@@ -239,8 +306,13 @@ function draw(it){const key=it.s+':'+it.st;if(key===LASTK)return;LASTK=key;if(it
  else if(it.s===11){k11=it.st;render11()}else if(it.s===12){render12(it.st)}else if(it.s===13){render13(it.st)}
  markChap()}
 function prog(){pg.style.transition='none';pg.style.opacity=.6;pg.style.width=(POS/(SEQ.length-1)*100)+'%'}
-function wait(ms){clearTimeout(TM2);REM=ms;T0=Date.now();if(paused)return;TM2=setTimeout(()=>{if(POS<SEQ.length-1)play(POS+1)},ms)}
-function play(k){clearTimeout(TM2);clearTimeout(tm);clearTimeout(tm2);POS=k;const it=SEQ[k];draw(it);prog();const st0=Date.now();
+let RAUTO=true,HELD=false;try{RAUTO=sessionStorage.getItem('deck-auto')!=='click'}catch(err){}
+function wait(ms){clearTimeout(TM2);TM2=null;REM=ms;T0=Date.now();if(paused)return;if(!RAUTO){HELD=true;return}TM2=setTimeout(()=>{TM2=null;if(POS<SEQ.length-1)play(POS+1)},ms)}
+function markAuto(){document.body.dataset.reveal=RAUTO?'auto':'click';try{$('ctrl').setAttribute('aria-label',RAUTO?'자동 넘김':'수동 넘김')}catch(err){}}
+function toggleAuto(){RAUTO=!RAUTO;try{sessionStorage.setItem('deck-auto',RAUTO?'auto':'click')}catch(err){}markAuto();
+ if(!RAUTO){if(TM2){clearTimeout(TM2);TM2=null;HELD=true}}else if(HELD){HELD=false;wait(350)}}
+document.addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){e.preventDefault();toggleAuto()}});markAuto();
+function play(k){clearTimeout(TM2);TM2=null;HELD=false;clearTimeout(tm);clearTimeout(tm2);POS=k;const it=SEQ[k];draw(it);prog();const st0=Date.now();
  if(it.a){const pid=++PID;au.onended=()=>{if(pid!==PID||paused)return;wait(Math.max(350,(it.min||0)-(Date.now()-st0)))};
   au.src=A('audio/'+it.a+'.mp3');au.currentTime=0;if(paused)return;au.play().catch(err=>{if(pid!==PID||err.name==='AbortError')return;blocked()})}
  else{++PID;au.onended=null;au.pause();wait(it.t)}}
