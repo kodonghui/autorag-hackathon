@@ -193,6 +193,8 @@ def fill(cell,split,qs,chunks,phase):
 def summary(cell):
     d=ROOT/str(cell); fp=d/'freeze.json'
     if not fp.exists(): return
+    if (d/'INVALID-rechunked-index.json').exists():
+        return json.loads((d/'summary.json').read_text())
     f=json.loads(fp.read_text())
     r,g,x=(get(d/f'{n}.jsonl') for n in ('retrieval','generated','judged'))
     metrics={}
@@ -250,12 +252,14 @@ def report():
         desc=name+(' + '+kg+'(Agent 밖 RRF)' if kg else '')
         if c in (10,11,12,18,19):desc+=' (내부 interleave)'
         if c==13:desc+=' (색인+첫 질문 Kiwi)'
-        if s:
+        if s and s.get('status')=='invalid':
+            text.append(f'| {c} | {desc} | 무효(재분할) | — | — | — | — | — | — |')
+        elif s:
             m=s['metrics']['all']
             text.append(f"| {c} | {desc} | {s['judged']}/300 | {fmt(m['hit_all'])} | {fmt(m['hit_any'])} | {fmt(m['value'])} | {fmt(m['value_and_reason'])} | {s['estimated_usd_list']:.4f} | {s['agent_elapsed_seconds']:.1f} |")
         else: text.append(f'| {c} | {desc} | 0/300 | — | — | — | — | — | — |')
     text+=['',COMBINATION,KIWI,
-      '공통 청크: 1,000자, 겹침 150자. PREP 검증에서 최대 UTF-8 1,704바이트 < Agent 상한 4,096. 1428 청크/976문서.',
+      '공통 청크: 1,000자, 겹침 150자. PREP 검증에서 최대 UTF-8 1,704바이트 < Agent 상한 4,096. 1428 청크/976문서. 16:54 코디네이터 승인: Agent 입력 줄바꿈만 공백으로 정규화해 1,428 doc_id로 유지; 경계와 원문 ID는 동일.',
       'Wilson 95%와 #1 대응 McNemar는 각 summary.json의 dev/test/all에 기록. #1 준비 후 다시 계산.',
       '결정: 12/10 16:44 코디네이터 전달, Agent 고유의 결합 방식이 시험 대상; 16:46 동희님 “그냥 계속해.”']
     for d in (ROOT/'7',ROOT/'7'/'invalid-rechunked'):
