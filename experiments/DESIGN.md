@@ -1,98 +1,110 @@
-# 검색 개선 실험 설계: 희소 → 하이브리드 → 리랭커 → 지식 그래프
+# 검색 실험 설계: 일반 RAG 대 AutoRAG Agent (+임베딩·리랭커·지식 그래프·BM25)
 
 - 목표 문장: "Qwen과 AutoRAG로 RAG/지식 그래프 시스템을 만들어 벤치마크를 여기서 여기까지 올렸다."
-- 근거 결정: 동희님 음성 결정(12/10 13:50–13:57, 소유자 에이전트 전달) "리랭커랑 지식 그래프를 할지 안 할지 그거를 설계 쫙 하고 그 실험 병렬로 싹 돌리면 되지 않아?", "리랭커도 넣자 … 그래프레그도 짬뽕하면 좋겠고".
-- 범위: 실험만. 승인된 기획서는 리랭커·지식 그래프를 빼 두었으므로, 결과가 좋아 서비스에 넣는 일은 범위 변경이며 따로 승인을 받는다. 서비스 문서·코드는 바꾸지 않는다.
-- 작성: 설계 worker, 12/10 14:00 KST. arm별 실행 명세는 `arms/A.md`~`arms/E.md` (각각 단독으로 읽어도 되게 공통 조건을 포함).
+- 근거 결정
+  - 12/10 13:50–13:57 동희님 음성 결정(소유자 에이전트 전달): "리랭커도 넣자 … 그래프레그도 짬뽕하면 좋겠고".
+  - **12/10 14:09 동희님 음성 결정(비교 축 변경, 이 문서가 따르는 것):** "일반 레그 있잖아. 임베딩만으로 하는 거, 사람들이 임베딩으로만 하는 거랑 BM식으로만 하는 거랑 비교해서 오토레그로 하는 거. 오토레그에다가 임베딩 붙인 거, 리랭크 합친 거, 그래프 합친 거, BM식으로 합친 거, 아니면 다섯 개 짬뽕을 해도 … 그걸 비교하고 싶은 거야." (요지, 소유자 에이전트 전달)
+- 앞 설계의 arm A~E 는 이 문서로 대체한다. 이미 끝난 arm A 결과는 4절대로 다시 쓴다.
+- 범위: 실험만. 어느 R arm 을 서비스에 넣을지는 승인된 기획서 범위 변경이라 stage 08 전에 동희님 답이 필요하다. 서비스 문서·코드는 바꾸지 않는다.
+- 발표 숫자는 오늘 1,062 문서 측정만 쓰고, 예전 PoC(46→93)와 섞지 않는다.
+- 작성: 설계 worker, 12/10 14:15 KST. arm 명세: `arms/G1.md`, `G2.md`, `R0.md`~`R5.md` (각각 공통 조건 포함, 단독으로 읽어도 됨).
 
-## 1. 기준선(파일에서 확인)
+## 1. Arm 한눈에
 
-`/home/orca/work/qwen-prep/eval/dev.out.jsonl` 을 `lib/summarize.py` 로 다시 계산한 값이 `dev.summary.json` 과 같다(12/10 14:00 확인).
-
-| 지표 | 값 | n |
-|---|---|---|
-| hit_all (근거 파일 모두 찾음) | 34 | 85 |
-| hit_any (하나라도 찾음) | 57 | 85 |
-| relation 유형 hit_all | 2 | 20 |
-| summary 유형 hit_all | 0 | 10 |
-| evidence_recall | 0.414 | 근거 파일 전체 |
-| 지연 중앙값 | 1,715.5ms | 100 |
-
-설정: KURE-Sparse-nano 희소 + BM25, 밀집 임베딩 없음, maxChunkSize 4096, 문서 단위 상위 5 (`index/bootcamp1062/config.json`, `eval_retrieve.ts` topK 5).
-
-## 2. 지표 정의(모든 arm 같음)
-
-- 질문: `golden-dev.jsonl` 100문항 중 근거가 있는 85문항(fact 40, relation 20, summary 10, trap 10, confidential 5). unanswerable 15문항은 점수에서 빠진다.
-- 질문마다 최종 **문서 상위 5개**(중복 제거)를 근거 파일과 비교한다. 리랭커·그래프가 후보를 더 많이 봐도 마지막에는 5개로 자른다(공정 비교).
-- hit_all, hit_any, 유형별 hit_all, evidence_recall, 지연 중앙값, 오류 수. 계산 스크립트는 `lib/summarize.py` 하나.
-- 보조: 후보 50개 안의 recall(리랭커의 천장).
-- 과적합 방지: 변형 고르기는 dev로, 고른 설정 하나와 기준선만 `golden-test.jsonl` 로 한 번 더 잰다. 발표 숫자는 test 쪽을 먼저 쓴다.
-
-## 3. 실행 가능성 확인(설계자 스모크 테스트, 12/10 14:00 KST)
-
-엔드포인트 `https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1` (기존 index·gate 설정과 같음). `token-plan.maas.qwencloudapi.com` 의 `/models` 는 빈 목록을 돌려주어 쓰지 않는다.
-
-| 확인 | 결과 |
-|---|---|
-| `/models` | 107개. 임베딩: `text-embedding-v4`, `text-embedding-v3`, `qwen3.7-text-embedding`. rerank 이름 없음 |
-| `/embeddings` text-embedding-v4 | 200, 차원 1024, 2문장 usage 17토큰 |
-| `/embeddings` qwen3.7-text-embedding | 200, 차원 1024, 같은 2문장 usage 45토큰 |
-| `compatible-api/v1/reranks` qwen3-rerank | 200, 관련 문서 0.895 / 무관 문서 0.276, usage 59토큰 (목록에 없지만 동작) |
-| 같은 경로 gte-rerank-v2 | 404 model_not_found |
-| `compatible-mode/v1/rerank` | 404 |
-| chat qwen3.8-flash | 200, 3.24초, 추론 토큰 106 → LLM 리랭크에 쓰면 `enable_thinking:false` 필요 |
-| chat qwen4-max (max_tokens 50) | 200, 추론 토큰만 50, 본문 비어 있음 |
-
-## 4. Arm별 방법과 파라미터
-
-| arm | 방법 | 핵심 파라미터 | Qwen 모델 |
+| arm | 무엇 | AutoRAG 를 거치는 범위 | 우선순위 |
 |---|---|---|---|
-| A 기준선 | 기존 색인 희소 검색 다시 재기 + 후보 50 저장 | topK 5 / 50, 색인 재생성 없음 | 없음 |
-| B 하이브리드 | A + 청크 밀집 임베딩, RRF 결합 | 4096자 청크, 코사인 상위 50 청크→문서 최고점, RRF k=60, 가중 (1,1)·(1,0.5) | text-embedding-v4 (시간 되면 qwen3.7-text-embedding B2) |
-| C 리랭커 | A·B 중 나은 쪽의 상위 30 청크를 리랭크 | 청크 앞 2,000자, 문서 점수=청크 최고점, 변형 C2=RRF 섞기 | qwen3-rerank (실패 시 qwen3.8-flash, thinking 끔) |
-| D GraphRAG | 지식 표 2,845행을 그래프로: 개체→프로젝트→관련 행→원본 파일, 문서 검색과 RRF | 개체 = PJ 번호 정규식 + 표 value 정확 일치, 프로젝트 최대 3, RRF k=60 (1,1)·(0.5,1) | D-rule 없음 / D-llm qwen3.8-flash |
-| E 최고 조합 | 희소+밀집+그래프 3-way RRF → 리랭크 → 그래프 다시 섞기 중 최고 | dev에서 고르고 test로 한 번 검증 | 캐시 재사용 |
+| G1 | 일반 RAG, 임베딩만(text-embedding-v4, 1,000자 청크) | 없음(파싱 결과 .md 만 공유) | 1 |
+| G2 | 일반 RAG, BM25만(표준 라이브러리 Okapi, 1,000자 청크) | 없음(파싱 결과 .md 만 공유) | 1 |
+| R0 | AutoRAG Agent 기본(희소 SPLADE + BM25, 4,096 청크) | 검색·근거 병합·답 생성 전부 `AutoRAGAgent.searchDocuments` | 1 |
+| R1 | R0 + 밀집 임베딩(MinSync embedder = text-embedding-v4) | 전부 Agent 안(재색인). 원격 임베더가 안 되면 R1-ext = Agent 결과 + 외부 밀집 RRF, "AutoRAG 밖 결합" 표시 | 2 |
+| R2 | R0 + 리랭커 qwen3-rerank | R2-in = Agent `rerank` 옵션(openrouter provider + baseUrl, 필요하면 로컬 어댑터). 안 되면 R2-post = Agent 결과 25개를 외부 리랭크 | 2 |
+| R3 | R0 + 지식 그래프(지식 표 v2, 안 끝났으면 v1) | 기본은 Agent 결과 + 그래프 후보 RRF(Agent 밖 결합). 되면 R3-tool = `tools: AgentTool[]` 로 Agent 안 그래프 | 2 |
+| R4 | BM25: 기본에 이미 있음 → 대신 **BM25만 Agent**(SPLADE 끔) ablation | 전부 Agent 안(재색인) | 3 |
+| R5 | 모두 합치기(+ R5a·R5b·R5c 조합) | 각 구성요소가 고른 방식 그대로, 표에 줄마다 표시 | 1 (R1~R3 방식 정해진 뒤) |
 
-AutoRAG Agent 경로(@autorag/librarian 2.16.4, `agent-gate/gate.mjs`): 질문 1개 27,120ms였으므로(`host-043406/gate-result.json`) E 단계에서 dev 20문항 표본만 A·E 두 설정으로 잰다. retrieval-only 표와 섞지 않는다.
+**R4 사실:** 현재 기본 색인 `index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml` 에 `[sparse] id = "native:nlpai-lab/KURE-Sparse-nano"` 와 `[bm25]` 절이 있고 gate.mjs 도 `bm25:{enabled:true}` 다(12/10 14:10 확인). "R0 + BM25" 는 R0 와 같으므로 재지 않고, 빼 보기(R4)로 SPLADE 의 몫과 "같은 BM25 라도 Agent 를 거친 효과"(R4 대 G2)를 잰다.
+
+## 2. 같은 조건
+
+- 질문: golden-dev 100문항. **먼저 고정 표본 S30**(`lib/sample30.txt`, 유형 비례 fact 12·relation 6·unanswerable 4·trap 3·summary 3·confidential 2, 시드 0, `lib/make_sample30.py`)을 모든 arm에서 돌린다. Agent 경로가 질문당 27~32초(gate 기록)라 100문항 × 6개 R arm 은 14:45 까지 불가능하다. G1·G2 와 시간이 남는 R arm 은 100문항(F100)도 돌리고, 표에 n 을 꼭 적는다. n=30 숫자는 표본 오차가 크다(한 문항 = 3.3%p).
+- 생성기 qwen3.7-plus(thinking 끔, temperature 0), top-k 5.
+- 채점: 검색 hit_all·hit_any(`lib/summarize.py`), 답 정확도는 qwen3.8-max 채점기 `JUDGE-v1`(`lib/prompts.md`, 생성기와 다른 모델). 지연 중앙값, Qwen 토큰(모델별), 비용(가격표 확인 시만).
+
+## 3. 실행 가능성 확인(설계자, 12/10)
+
+| 확인 | 결과 | 시각 |
+|---|---|---|
+| `/models` (ws-xy0x6eo72e8uuer8 ap-southeast-1) | 107개, `text-embedding-v4`·`text-embedding-v3`·`qwen3.7-text-embedding` 있음, rerank 이름 없음 | 14:00 |
+| `/embeddings` v4, qwen3.7-text-embedding | 둘 다 200, 차원 1024 | 14:00 |
+| `compatible-api/v1/reranks` qwen3-rerank | 200, 문서 2개 0.895/0.276, usage 59토큰 | 14:00 |
+| librarian 2.16.4 rerank provider | `openrouter`, `dazzi` 둘뿐(node 로 `SUPPORTED_RERANK_PROVIDERS` 출력) → qwen3-rerank 를 Agent 안에 넣는 것은 미확인, R2 runner 가 먼저 확인 | 14:10 |
+| librarian 임베더 설정 | `MinSyncEmbedderConfig` 에 `id, baseUrl, apiKeyEnv, dimension…` 있음. OpenAI 호환 원격 id 문자열은 미확인 | 14:10 |
+| librarian 그래프 옵션 | `agent.d.ts` 에 graph 없음, `tools?: AgentTool[]` 있음 | 14:13 |
+| Python | 표준 라이브러리만(numpy·rank_bm25 없음) | 14:11 |
+| 지식 표 v2 | `kt-bootcamp-v2/rows.jsonl` 2,004행, 추출 진행 중 | 14:11 |
+
+## 4. 옛 arm A 결과를 어디에 쓰나
+
+옛 arm A runner(dispatch ctx_93b3bc7e8925)는 이미 끝났다: `/home/orca/work/qwen-exp/results/A/` (lite.retrieve, 기존 색인, n=100). `summary.json` hit_all 34/85·hit_any 57/85·relation 2/20·summary 0/10 으로 기준선과 같고, 상위 50 문서 recall(`summary50.json`)은 hit_all 56/85·hit_any 80/85, 실행 144초.
+- **R0 retrieval-only 줄:** Agent 없이 AutoRAG Lite 검색만 한 값으로 결과 표에 따로 적는다. R0 Agent 와의 차이가 "Agent 를 거친 효과"다.
+- **공유 후보 풀:** `dev.cands50.jsonl` 은 R2 의 retrieval-only 리랭크 참고값과, Agent 결과가 늦을 때 R3·R5a 의 문서 후보로 쓴다.
 
 ## 5. 설계 그림
 
 ```mermaid
 flowchart LR
-  Q["질문<br/>golden-dev 85"] --> S["A 희소 검색<br/>KURE-Sparse + BM25"]
-  Q --> V["B 밀집 검색<br/>text-embedding-v4"]
-  Q --> G["D 그래프 확장<br/>개체 → 프로젝트 → 관련 행"]
-  KT[("지식 표<br/>2,845행")] --> G
-  IDX[("AutoRAG 색인<br/>1,062 파일, 청크 4096")] --> S
-  IDX --> V
-  S --> F["RRF 결합<br/>k=60"]
-  V --> F
-  G --> F
-  F --> R["C 리랭커<br/>qwen3-rerank, 상위 30 청크"]
-  R --> T["문서 상위 5"]
-  T --> M["채점<br/>hit_all · hit_any · 유형별"]
+  Q["질문<br/>golden-dev S30 / 100"] --> G1["G1 임베딩만<br/>text-embedding-v4"]
+  Q --> G2["G2 BM25만<br/>Okapi"]
+  Q --> AG["AutoRAG Agent<br/>searchDocuments, topK 5"]
+  P[("AutoRAG 파싱 결과<br/>1,062 파일")] --> G1
+  P --> G2
+  subgraph AUTORAG["AutoRAG 안"]
+    AG --> IX["MinSync 색인<br/>SPLADE + BM25 (R0)<br/>+ 밀집 (R1)<br/>BM25만 (R4)"]
+    AG --> RR["rerank 옵션<br/>qwen3-rerank (R2-in)"]
+    AG --> TL["사용자 도구<br/>그래프 조회 (R3-tool)"]
+  end
+  KT[("지식 표 v2<br/>개체·관계")] --> TL
+  KT --> F["Agent 밖 결합<br/>RRF k=60 (R3, R5)"]
+  AG --> F
+  G1 --> GEN["답 생성<br/>qwen3.7-plus"]
+  G2 --> GEN
+  F --> GEN
+  AG --> ANS["Agent 답"]
+  GEN --> J["채점<br/>hit_all · hit_any<br/>답 정확도 qwen3.8-max"]
+  ANS --> J
 ```
 
-arm 대응: A = S→T, B = S+V→F→T, C = (A 또는 B)→R→T, D = S+G→F→T, E = S+V+G→F→R→T. Mermaid 렌더는 이 문서 작성 시점에 확인하지 못했다(미확인).
+Mermaid 렌더는 확인하지 못했다(이 서버에 mmdc 없음).
 
-## 6. 시간·비용 예상(추정, 실제 값은 각 arm의 usage.json으로 바꾼다)
+## 6. 병렬 실행 계획
+
+| 묶음 | 동시에 돌릴 arm | 조건 |
+|---|---|---|
+| 1 (지금) | G1, G2, R0, **R1 재색인 시작**, R2 연결 확인(질문 1개) | 서로 의존 없음. R0 는 기존 색인 복사본 사용 |
+| 2 | R3(R0 결과 + 지식 표), R2 평가, R5a(R0 + 리랭크 + 그래프) | R0 S30 끝난 뒤 |
+| 3 | R1 평가, R5, R5b·R5c, R4 | R1 색인 끝난 뒤. R4 는 시간이 남을 때 |
+
+시간이 모자라면 G1·G2·R0·R5(R1 이 늦으면 R5a) 를 먼저 끝낸다. 14:45 첫 결과 목표: G1·G2·R0 S30, R5a S30.
+
+## 7. 시간·비용 예상(추정, 실제는 각 arm usage.json)
 
 | arm | 시간(추정) | Qwen 토큰(추정) | 근거 |
 |---|---|---|---|
-| A | 5분 | 0 | 지연 중앙값 1,715.5ms × 100 × 2회 |
-| B | 15~20분 | 임베딩 약 100만 | 지식 표 추출이 986 파일에 prompt 853,213토큰(`kt-bootcamp/stats.json`) |
-| C | 5~10분 | 리랭크 300만 이하 | 100문항 × 30청크 × 약 1,000토큰 |
-| D | 5분 (D-llm +5분) | 0 (D-llm 5만 이하) | LLM 없는 규칙 확장 |
-| E | 20분 + Agent 20분 | 캐시 재사용, Agent 40회 | gate 1회 27초, qwen3.7-plus 여러 번 |
+| G1 | 임베딩 15~20분 + 3분 | 임베딩 약 100만, 생성·채점 S30 약 10만 | 지식 표 추출 prompt 853,213토큰/986 파일(`kt-bootcamp/stats.json`) |
+| G2 | 5분 | 생성·채점 S30 약 10만 | 근거 5청크 × 약 500토큰 |
+| R0 | 8~15분 | 실측 | gate 1회 27,120ms(`agent-gate/host-043406/gate-result.json`) |
+| R1 | 재색인 20~40분 + 15분 | 임베딩 약 100만 + 실측 | 위와 같음 |
+| R2 | 15분 | 리랭크 S30 약 75만 | 25개 × 약 1,000토큰 × 30 |
+| R3 | 5분 | 생성·채점만 | 그래프 Qwen 호출 0 |
+| R4 | 재색인 + 15분 | 실측 | — |
+| R5 | 15~20분 | 캐시 재사용 + 실측 | — |
 
-달러 금액은 공식 가격표를 확인하지 않아 적지 않았다. 각 worker가 가격표 출처를 확인한 경우에만 달러로 바꾼다. 전체 크레딧 US$100은 서비스와 공유하므로, 한 arm이 토큰 500만을 넘기기 전에 멈추고 보고한다(설계자가 정한 안전선, 되돌릴 수 있음).
-
-## 7. 순서와 의존
-
-A를 먼저(5분, 후보 파일 생성) → B·D 병렬 → C는 A 후보로 먼저, B가 낫으면 B 후보로 다시 → E. 14:45 첫 결과 목표: A·B·C(A 후보)·D-rule.
+달러는 공식 가격표를 확인하지 않아 적지 않았다. 한 arm 이 토큰 300만을 넘기기 전에 멈추고 보고한다(설계자가 정한 안전선, 바꿀 수 있음). 크레딧 US$100 은 서비스와 공유한다.
 
 ## 8. 위험
 
-- 4096자 청크는 밀집 임베딩에 길다(모델 입력 한도 안이지만 의미가 흐려질 수 있음). B에서 1024자 청크 변형은 시간이 남을 때만.
-- 지식 표는 Qwen이 뽑은 것이라 틀린 행이 있을 수 있다. D는 행의 source 파일만 쓰므로 값이 틀려도 파일은 맞을 수 있다.
-- png 근거 4개는 색인에 없어 어느 arm도 못 찾는다(`dev.summary.json` gold_in_unindexed_formats).
+- n=30 은 작다. 발표에 쓸 비교는 F100 이 나온 arm 끼리 우선하고, S30 만 있는 arm 은 n 을 함께 말한다.
+- G arm 은 AutoRAG 파싱 결과를 빌려 쓰므로, "일반 RAG"가 실제보다 유리할 수 있다(파서 차이를 뺀 비교).
+- R2-post·R3·R1-ext 처럼 Agent 밖에서 결합한 arm 은 "AutoRAG Agent 로 했다"고 말하면 안 된다. 표의 "AutoRAG 경유 범위" 칸을 그대로 쓴다.
+- 지식 표는 Qwen 이 뽑은 것이라 틀린 행이 있을 수 있다. 그래프는 행의 원본 파일만 쓰므로 값이 틀려도 파일은 맞을 수 있다.
+- png 근거 4개는 색인에 없어 어느 arm 도 못 찾는다(`eval/dev.summary.json` gold_in_unindexed_formats).

@@ -1,3 +1,5 @@
+> **대체됨(12/10 14:09 동희님 결정):** 비교 축이 G1·G2·R0~R5로 바뀌었다. 이 arm A 결과(`/home/orca/work/qwen-exp/results/A/`)는 `DESIGN.md` 4절대로 R0의 retrieval-only 기준과 공유 후보 풀로 쓴다.
+
 # Arm A — 기준선: 희소 검색(KURE-Sparse-nano + BM25), maxChunkSize 4096
 
 목적: 기준선 숫자를 같은 하네스로 다시 재고, 다른 arm이 쓸 **상위 50개 후보 파일**을 만든다. Qwen 호출 없음(비용 0).
@@ -25,7 +27,7 @@ python3 /home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/l
 
 ## 공통 조건 (모든 arm 같음)
 
-- 질문: `/home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl` 100문항(근거 있음 85, unanswerable 15). 다른 질문 파일은 쓰지 않는다.
+- 질문(이 arm A만 옛 공통 조건): `/home/orca/data/bootcamp-dummynator-scale/golden-dev.jsonl` 100문항(근거 있음 85, unanswerable 15). 다른 질문 파일은 쓰지 않는다.
 - 문서: `/home/orca/data/bootcamp-dummynator-scale/documents` (1,062 파일). 읽기만 한다.
 - 지표: 질문마다 최종 문서 목록 **상위 5개(문서 단위, 중복 제거)**를 정답 근거 파일(`evidence[].file`)과 비교한다. 점수는 `python3 /home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/summarize.py <out.jsonl>` 하나로 낸다. 출력 줄 형식은 `eval_retrieve.ts`와 같다: `{"id","type","gold","docs","hit","need","ms","err"}` (`docs` 최대 5개, `documents/PJ-xxx/파일명` 형식).
   - hit_all = 근거 파일을 모두 찾은 질문 수 / 85, hit_any = 하나라도 찾은 질문 수 / 85, relation = relation 유형 hit_all / 20, summary = summary 유형 hit_all / 10, evidence_recall = 찾은 근거 파일 수 / 전체 근거 파일 수.
