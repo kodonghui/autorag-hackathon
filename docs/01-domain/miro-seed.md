@@ -265,6 +265,8 @@
 - [Step 5 액터](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018503842): A·C·B·알파봇·베타봇·시스템, 액터 규칙.
 - [Step 6 애그리거트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018615694): 애그리거트 10개와 규칙, 감사 기록은 공통 기록 하나(DEC-004).
 - [Step 7 바운디드 컨텍스트](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018780412): 흐름 위 컨텍스트 경계 테두리, 종류(핵심·지원·일반).
-- [Step 7-b 컨텍스트 카드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018895233): 카드 6개(핵심 → 지원 → 일반), 체크포인트 2 질문 Q1~Q3. 코디네이터 검토 기다림.
-- Step 8 정책·읽기 모델·컨텍스트 맵, Step 9 컨텍스트 표: 아직 놓지 않음(12/10 15:05 기준).
+- [Step 7-b 컨텍스트 카드](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693018895233): 카드 6개(핵심 → 지원 → 일반), 체크포인트 2 질문 Q1~Q3. 12/10 15:11 통과([DEC-027](../decisions.md)). 이 프레임은 고치지 않고 결과는 Step 8·9에 적음.
+- [Step 8 정책·읽기 모델·컨텍스트 맵](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019255085): 7-b 카드 복사 + 연한 초록 읽기 모델, 컨텍스트 맵(검은 선 = 동기 호출, 주황 선 = 비동기 이벤트, 번호 ①~⑨), 정책 P1~P14·P3a, 읽기 모델 패널. DEC-027을 받은 뒤 H-11·H-12·H-13·H7을 닫힘(초록)으로 고치고 CTX-003 → CTX-005 한 방향으로 선을 바꿈.
+- [Step 9 컨텍스트 표](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693019407728): Step 8 복사 + 카드마다 애그리거트 규칙(출처)과 Given–When–Then, 7-b 결과 패널, 체크포인트 9 질문 Q1~Q4. 코디네이터 검토 기다림.
+- Miro는 선의 점선 스타일(`data-line-style="dashed"`)을 받지 않아 비동기 이벤트를 주황 선으로 나눔.
 - 프레임 하나를 만들 때 흐름 프레임은 약 3분, 카드 프레임은 약 1분 걸림. 흐름 프레임은 항목이 200개를 넘어도 한 번에 만들어짐.
