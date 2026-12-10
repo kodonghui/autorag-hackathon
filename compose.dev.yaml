@@ -4,19 +4,21 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     pull_policy: build
-    env_file:
-      - ${HOME}/.config/qwen-hackathon.env
+    network_mode: host
     environment:
-      HOST: 0.0.0.0
-      PORT: 8080
+      HOST: 127.0.0.1
+      PORT: ${HANDOFF_PORT:-8080}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-http://127.0.0.1:18765/service/compatible-mode/v1}
+      LANGSMITH_PROJECT: autorag-hackathon
+      WEB_DIR: /app/web
       HANDOFF_DATA_DIR: /data
       BOOTCAMP_DIR: /bootcamp
       BOOTCAMP_PREP_WORKSPACE: /prep-index
       MINSYNC_BINARY: /app/server/scripts/minsync.sh
       XDG_CACHE_HOME: /model-cache
       ENABLE_LIVE_SMOKE: ${ENABLE_LIVE_SMOKE:-0}
-    ports:
-      - 127.0.0.1:${HANDOFF_PORT:-8080}:8080
     volumes:
       - ./server/src:/app/server/src:ro
       - ./server/scripts:/app/server/scripts:ro
