@@ -1,5 +1,5 @@
 """V2 Agent experiments: one fixed dev/test protocol, no live indexes."""
-import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, time
+import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, time, shutil
 from pathlib import Path
 from g_rag_common import DATASET, atomic_json, canonical, read_jsonl, gold_files, sha256_file, kst, now, gen_messages, GEN_MODEL, JUDGE_MODEL
 from qwen_quota_guard import STOP
@@ -80,10 +80,19 @@ def config(cell):
         c['limits']['prefetch']['minSyncTopK']=25
         c['limits']['minSyncTopK']=25
     d=ROOT/str(cell);d.mkdir(exist_ok=True)
+    # Keep every invalid run, but never let its answers or caches seed a valid run.
+    invalid=d/'INVALID-rechunked-index.json'
+    if invalid.exists():
+        old=json.loads(invalid.read_text())
+        assert meta['completed_kst']>old['at_kst'], 'waiting for rebuilt whole-chunk index'
+        archive=d/'invalid-rechunked'
+        archive.mkdir(exist_ok=False)
+        for item in list(d.iterdir()):
+            if item != archive: shutil.move(str(item),archive/item.name)
     configpath=d/'config.json'
     atomic_json(configpath,c)
     freeze={'cell':cell,'components':['Agent',name]+(['qwen3-rerank'] if cell==12 else [])+([f'kg-{kg}'] if kg else []),
-      'agent_version':'2.16.4','config':c,'chunks_sha256':meta['chunks_sha256'],
+      'agent_version':'2.16.4','config':c,'chunks_sha256':meta['chunks_sha256'],'index_verification':meta,
       'chunk_max_bytes':meta['max_utf8_bytes'],'agent_chunk_limit':meta['agent_max_chunk_size'],
       'dataset':{s:sha256_file(DATASET/f'golden-{s}.jsonl') for s in ('dev','test')},
       'top_k':5,'gen_model':GEN_MODEL,'temperature':0,'judge_model':JUDGE_MODEL,'judge_version':'JUDGE-v2.4',
@@ -211,13 +220,15 @@ def summary(cell):
     for z in x:
         if not z.get('judge_cache_hit'): costs+=add(JUDGE_MODEL,z.get('judge_usage') or {})
     elapsed=sum(json.loads(p.read_text())['seconds'] for p in d.glob('*.agent.elapsed.json'))
+    wall=json.loads((d/'wall-elapsed.json').read_text())['seconds'] if (d/'wall-elapsed.json').exists() else None
     s=dict(cell=cell,components=f['components'],retrieved=len(r),generated=len(g),judged=len(x),
            complete=len(r)==len(g)==len(x)==300,metrics=metrics,estimated_usd_list=costs,agent_elapsed_seconds=elapsed,
-           errors=sum(bool(z.get('err')) for z in r),freeze=f,updated_kst=kst(now()))
+           errors=sum(bool(z.get('err')) for z in r),wall_elapsed_seconds=wall,freeze=f,updated_kst=kst(now()))
     atomic_json(d/'summary.json',s)
     return s
 def run_cell(cell,ws,configpath):
     chunks={z['id']:z for z in read_jsonl(ROOT/'chunks.jsonl')}
+    started=time.monotonic()
     for split in ('dev','test'):
         qs=qrows(split)
         if cell in BASE_CELL:
@@ -227,6 +238,7 @@ def run_cell(cell,ws,configpath):
         if cell in BASE_CELL: fill(cell,split,qs,chunks,'generated')
         fill(cell,split,qs,chunks,'judged')
         summary(cell)
+    atomic_json(ROOT/str(cell)/'wall-elapsed.json',{'seconds':time.monotonic()-started})
     return True
 def report():
     text=['# AutoRAG Agent 검색 실험 (V2)','',f'측정 기록: {kst(now())}','',
@@ -246,6 +258,13 @@ def report():
       '공통 청크: 1,000자, 겹침 150자. PREP 검증에서 최대 UTF-8 1,704바이트 < Agent 상한 4,096. 1428 청크/976문서.',
       'Wilson 95%와 #1 대응 McNemar는 각 summary.json의 dev/test/all에 기록. #1 준비 후 다시 계산.',
       '결정: 12/10 16:44 코디네이터 전달, Agent 고유의 결합 방식이 시험 대상; 16:46 동희님 “그냥 계속해.”']
+    for d in (ROOT/'7',ROOT/'7'/'invalid-rechunked'):
+        marker=d/'INVALID-rechunked-index.json'
+        if marker.exists():
+            old=json.loads(marker.read_text())
+            text.extend(['','### 16:52 KST · 공통 청크 재분할 발견',
+              f'기존 #7 {old["raw_rows"]}문항 무효(재분할 색인), 삭제하지 않고 {d}에 보존. PREP 기존 1428 파일 → 2141 doc_id. 재색인 검증 후 새 답과 별개.', 
+              '이전 호출 사용량은 호출자 총비용에 포함하되 유효 칸별 성능 및 비용에서는 제외.'])
     (ROOT/'AGENT-REPORT.md').write_text('\n'.join(text)+'\n')
 def main():
     p=argparse.ArgumentParser();p.add_argument('--prep',action='store_true');p.add_argument('--cells',nargs='+',type=int,default=list(CELLS));a=p.parse_args()
@@ -264,5 +283,10 @@ def main():
                     left.remove(c);progress=True;summary(c);report()
                     bot(f'V2 AGENT #{c}: 300/300 완료')
             if not progress:time.sleep(30)
+    except Exception as e:
+        reason=str(e)[:200]
+        if 'Qwen' in reason or 'cost cap' in reason or OWN_STOP.exists():
+            bot('V2 AGENT 중단: '+reason)
+        raise
     finally:report()
 if __name__=='__main__':main()

@@ -21,7 +21,7 @@ const RERANK_BASE = BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
 const CACHE_BASE = process.env.AGENT_CACHE_BASE_URL ?? BASE;
 const CACHE_RERANK_BASE = CACHE_BASE.replace('/compatible-mode/v1', '/compatible-api/v1');
 const MODEL = 'qwen3.7-plus';
-const VERSION = 'AGENT-2.16.4-V2';
+const VERSION = 'AGENT-2.16.4-V2-whole-chunk-v1';
 const V2 = join(EXP,'results','V2');
 // 0 means the coordinator's shared dollar guard is authoritative.
 const CAP = Number(process.env.AGENT_TOKEN_CAP ?? 3000000) || Infinity;
