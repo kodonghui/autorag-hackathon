@@ -94,6 +94,8 @@ test('alpha six real graph nodes and API-07/08/09/10 preserve A values',async()=
   assert.deepEqual(new Set(ai.nodes),new Set(['read_knowledge','compare_candidates','write_draft','search_materials','make_question','apply_reply']));
   db.run("UPDATE drafts SET status='pending' WHERE case_id=?",CASE);
   assert.equal((await call('/draft/items/quantity','PATCH',{value:'8'})).status,409);
+  assert.equal((await call('/draft','POST')).status,409);
+  assert.equal((await call('/questions/'+question.id+'/answer','POST',{answer:'없음'})).status,409);
   assert.equal((await call('/draft','GET',undefined,'B')).status,403);
  }finally{await app.alpha.running;await new Promise<void>(r=>app.server.close(()=>r()));rmSync(data,{recursive:true,force:true});}
 });

@@ -69,7 +69,8 @@ export class BetaService {
   for(const hit of s.hits??[]){
    const row=byId.get(hit.id);
    if(!row||hit.itemKey&&hit.itemKey!==row.key)continue;
-   evidence.push({id:hitId(hit),sourceKind:row.source_kind,itemKey:row.key,
+   const id=hitId(hit);if(evidence.some(e=>e.id===id))continue;
+   evidence.push({id,sourceKind:row.source_kind,itemKey:row.key,
     ...(row.source_kind==='file'&&row.source_file?{file:row.source_file}:{}),...(row.source_locator?{locator:row.source_locator}:{}),
     ...(row.decided_date?{date:row.decided_date}:{}),snippet:redact(hit.snippet)});
   }
@@ -100,14 +101,28 @@ export class BetaService {
    });
    const evidence=(s.evidence??[]).filter(e=>r.value.evidenceIds.includes(e.id));
    const chosen=(s.rows??[]).filter(row=>evidence.some(e=>e.itemKey===row.key));
-   const proof=norm(chosen.flatMap(row=>[row.value,row.previous_value,row.reason,row.decided_date,row.label]).filter(Boolean).join(' ')+' '+evidence.map(e=>e.snippet).join(' '));
+   const normalizeDate=(v:string)=>v.replace(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/g,(_m,y,m,d)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'));
+   const proof=norm(normalizeDate(chosen.flatMap(row=>[row.value,row.previous_value,row.reason,row.decided_date,row.label]).filter(Boolean).join(' ')+' '+evidence.map(e=>e.snippet).join(' ')));
    const canonicalFact=(v:string)=>norm(v).replace(/[\/|:;,.()]/g,'');
    const answerText=canonicalFact(r.value.text??'');
    const literal=chosen.some(row=>[row.value,row.previous_value,row.reason,row.decided_date].some(v=>typeof v==='string'&&v.trim()&&answerText.includes(canonicalFact(v))));
-   const numeric=(r.value.text??'').match(/\d[\d,]*(?:[.\-]\d+)*/g)??[];
-   const valid=evidence.length>0&&new Set(r.value.evidenceIds).size===evidence.length&&!!r.value.text?.trim()&&!unknownValue(r.value.text)&&literal&&numeric.every(n=>proof.includes(norm(n)));
+   const numeric=normalizeDate(r.value.text??'').match(/\d[\d,]*(?:[.\-]\d+)*/g)??[];
+   const valid=evidence.length>0&&new Set(r.value.evidenceIds).size===evidence.length&&!!r.value.text?.trim()&&!unknownValue(r.value.text)&&numeric.every(n=>proof.includes(norm(n)));
    if(!valid)return {...s,status:'unknown' as const,text:'모름',evidence:[]};
-   return {...s,status:'ok' as const,text:redact(r.value.text!),evidence};
+   if(literal)return {...s,status:'ok' as const,text:redact(r.value.text!),evidence};
+   // For a direct approved-item question, Qwen may express the same date,
+   // role or value with Korean particles/reordered words. Its selected
+   // actual Agent evidence IDs must still be valid; normalize only the
+   // display to the exact approved value, never generate an extra fact.
+   const q=norm(s.question).replace(/[?!.,·]/g,'');
+   const direct=chosen.find(row=>{
+    const label=norm(row.label).replace(/[?!.,·]/g,'');
+    return label.length>=2&&(q.includes(label)||(q.length>=2&&label.includes(q)));
+   });
+   if(direct&&typeof direct.value==='string'&&!unknownValue(direct.value)){
+    return {...s,status:'ok' as const,text:redact(direct.value),evidence:evidence.filter(e=>e.itemKey===direct.key)};
+   }
+   return {...s,status:'unknown' as const,text:'모름',evidence:[]};
   }finally{s.trace.qwen.ms+=Date.now()-start;}
  }
  async composeInquiry(s:BetaState){

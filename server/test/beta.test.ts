@@ -19,7 +19,7 @@ class BetaAI extends AIRuntime{
    this.classifyHook?.();this.classifyHook=undefined;
    answer={scope:input.question.includes('외부 질문')?'out_of_scope':'in_scope'};
   }else if(req.task==='compose_answer'){
-   answer={text:input.knowledge[0]?.value??null,evidenceIds:input.evidence.map((e:any)=>e.id)};
+   answer={text:input.knowledge[0]?.key==='extra_next_inspection'?'다음 정기 점검은 2027년 1월 15일이며 담당자는 C입니다.':input.knowledge[0]?.value??null,evidenceIds:input.evidence.map((e:any)=>e.id)};
   }else throw Error('unexpected model task');
   return {value:req.validate(answer),called:true,ms:1};
  }
