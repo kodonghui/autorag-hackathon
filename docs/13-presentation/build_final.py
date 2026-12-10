@@ -396,7 +396,7 @@ def row_html(a, lab, acc, ci, n, tn, cls, at):
 
 bars, k = "", 0
 for g, gname in GRP:
-    rows = [a for a in S1["arms"] if a["group"] == g]
+    rows = [a for a in S1["arms"] if a["group"] == g and a.get("status") == "완료"]  # [화면 맞춤] 300문항을 끝낸 칸만 줄로
     if not rows:
         continue
     bars += f'<div class="gh" data-at="{k * 70}" data-w="0">{gname}</div>'
@@ -416,13 +416,17 @@ s2dd = diff(S2.get("paired"))
 s2lab = (label(src) if src else '<span class="cd"></span>AutoRAG Agent') + f' <b>· 답변 {esc(S2["answer_model"])}</b>'
 if s2dd and s2acc is not None:
     s2lab += f'<span class="cmp">{dtext(s2dd, "같은 검색 대비")}</span>'
+    if s2dd[0] <= 0:  # [화면 맞춤] 2단계 결론(추천안, 동희님 판단 오면 이 문장만 바꿈)
+        s2lab += '<span class="cmp">같은 검색에 답변 모델만 키워도 나아지지 않음</span>'
 bars += row_html(None, s2lab, s2acc, s2ci, s2n, S2.get("target_n"), "s2", k * 70 + 900)
 big12 = f'<b>{NDONE}</b>가지 검색 구성 × <b>{SETN}</b>문항' if NDONE and SETN else ""
 cmp12 = ""
 if BEST12 is not None and BEST12 is not BASE12 and diff(BEST12.get("paired")):
     cmp12 = f'{esc(BASE12["code"]) if BASE12 else "기준"} 대비 최고 {esc(BEST12["code"])}: ' + dtext(diff(BEST12["paired"]), "").strip()
 lead12 = f"{EXP['dataset']} · 같은 질문 · 1단계 답변 {S1['answer_model']} · 채점 {S1['judge_model']}"
-foot1 = " · ".join(x for x in [lead12, EXP.get("metric"), f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
+UNDONE = [a["code"] for a in S1["arms"] if a.get("status") != "완료"]
+undone12 = f"미완 {len(UNDONE)}칸({' · '.join(map(esc, UNDONE))})" if UNDONE else None  # [화면 맞춤] 못 끝낸 칸은 줄에서 빼고 근거 줄에
+foot1 = " · ".join(x for x in [lead12, EXP.get("metric"), undone12, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
 use = [f"호출 {US['calls']:,}회" if US.get("calls") is not None else None,
        f"토큰 {US['tokens']:,}" if US.get("tokens") is not None else None,
        f"추정 비용 US${US['cost_usd']:,.2f}({US['price_basis']})" if US.get("cost_usd") is not None else None]

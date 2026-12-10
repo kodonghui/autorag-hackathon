@@ -5,6 +5,7 @@
 #   python3 -I docs/13-presentation/exp_from_aggregate.py <aggregate.json> --write --structure-only
 #        # 칸 이름·구성(components)·문항 수만 옮김(정답률·구간·짝 비교·사용량은 비움)
 #   옵션: --split all|test|dev(기본 select.question_set) --stage2-key "<2단계 칸>" --from-arm "<1단계 칸 label>"
+#   2단계: results에 없으면 aggregate.json의 qwen4 절(qwen4[키].splits, selection.selected, paired_original)에서 읽음
 #   그다음 python3 -I docs/13-presentation/build_final.py
 # 칸: results의 모든 칸 중 답을 만든 칸(이름에 retrieval·reference가 있거나 'A /'로 시작하는 검색만 칸, 문항 수 0인 칸은 뺌).
 # 묶음: 이름에 -K·-X가 있으면 Kiwi, G로 시작하면 일반 RAG, 나머지는 AutoRAG Agent.
@@ -75,7 +76,9 @@ def main():
         if r.get("target_n") != set_n:
             print(f"뺌 {key}: 문항 집합이 다름({r.get('target_n')}문항, 기준 {set_n}문항)")
             continue
-        arm = {"arm": key, "code": key.split()[0], "group": group(key), "components": v.get("components")}
+        t = key.split()
+        code = t[0] + (" " + t[1] if len(t) > 1 and t[1].islower() else "")  # 'R5 raw Agent top25' → 'R5 raw'(같은 R5와 구분)
+        arm = {"arm": key, "code": code, "group": group(key), "components": v.get("components")}
         arm.update(cell(r, base_key, a.structure_only))
         arms.append(arm)
     s1["arms"] = arms
@@ -87,6 +90,24 @@ def main():
     if s2key and (agg["results"].get(s2key) or {}).get(split):
         s2["aggregate_key"] = s2key
         s2.update(cell(agg["results"][s2key][split], s2.get("from_arm") or "", a.structure_only))
+    # 2단계가 aggregate.json의 qwen4 절에 있을 때: qwen4[키].splits[split], 같은 칸 1단계와의 짝은 paired_original
+    q4 = agg.get("qwen4") or {}
+    if not s2key and len(q4) == 1:
+        s2key = next(iter(q4))
+    if s2key in q4 and (q4[s2key].get("splits") or {}).get(split):
+        q = q4[s2key]
+        sel_arm = (q.get("selection") or {}).get("selected")
+        if not a.from_arm and sel_arm:
+            s2["from_arm"] = next((c["arm"] for c in arms if c["code"] == sel_arm), s2.get("from_arm"))
+        s2["aggregate_key"] = s2key
+        s2["answer_model"] = (q.get("manifest") or {}).get("model") or s2.get("answer_model")
+        r = q["splits"][split]
+        s2.update(cell(r, "", a.structure_only))
+        po = r.get("paired_original") or {}
+        if not a.structure_only and po.get("delta_pp") is not None:
+            s2["paired"] = {"baseline": s2["from_arm"], "n": po.get("paired_n"), "up": po.get("up"), "down": po.get("down"),
+                            "delta_pp": po["delta_pp"], "ci95": po.get("ci95_pp"), "p": po.get("p_exact")}
+        print(f"2단계 {s2key}: 1단계 {s2['from_arm']}와 비교, n={s2.get('n')}/{s2.get('target_n')}")
     if not a.structure_only:
         dr = agg.get("deck_rows") or {}
         rows = dr.get(split) or [x for sp in ("test", "dev") for x in dr.get(sp, [])]  # all = test + dev

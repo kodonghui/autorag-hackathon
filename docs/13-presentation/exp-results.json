@@ -1,46 +1,58 @@
 {
   "dataset": "문서 1,062건",
-  "metric": null,
-  "source": null,
+  "metric": "정답률",
+  "source": "aggregate.json(12/10 16:09)",
   "stage1": {
     "answer_model": "qwen3.7-plus",
     "judge_model": "qwen3.8-max",
     "baseline_arm": "G2",
     "arms": [
-      {"arm": "G1", "code": "G1", "group": "g", "components": "일반 RAG: text-embedding-v4 밀집 임베딩, cosine, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "G2", "code": "G2", "group": "g", "components": "일반 RAG: Okapi BM25, 단어 + 한글 음절 2-gram, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "G2-K", "code": "G2-K", "group": "k", "components": "일반 RAG: Okapi BM25 + Kiwi cong 형태소, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R0 Agent", "code": "R0", "group": "r", "components": "Agent: BM25 + 희소 KURE", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R1 Agent", "code": "R1", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 밀집 임베딩", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R2-in Agent", "code": "R2-in", "group": "r", "components": "Agent: BM25 + 희소 KURE + qwen3-rerank(topN25, 로컬 프로토콜 어댑터)", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R3 RRF + GEN", "code": "R3", "group": "r", "components": "Agent(R0: BM25 + 희소 KURE) → Agent 밖 지식 그래프 후보 RRF(k=60) → GEN-v1 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R4 Agent", "code": "R4", "group": "r", "components": "Agent: BM25 단독, 원본 색인", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R4-X Agent", "code": "R4-X", "group": "k", "components": "Agent: BM25 단독, 원문 미러 X", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R4-K Agent", "code": "R4-K", "group": "k", "components": "Agent: BM25 단독 + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R5 RRF + GEN", "code": "R5", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), Agent topK25 → Agent 밖 지식 그래프 RRF(k=60) → GEN-v1 top5", "target_n": 300, "n": 100, "status": "미완", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R5 raw Agent top25", "code": "R5", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), 원시 Agent topK25 답변(그래프 RRF 전)", "target_n": 300, "n": 100, "status": "미완", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R0-X Agent", "code": "R0-X", "group": "k", "components": "Agent: BM25 + 희소 KURE, 원문 미러 X", "target_n": 300, "n": 0, "status": "시작 전", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
-      {"arm": "R0-K Agent", "code": "R0-K", "group": "k", "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 0, "status": "시작 전", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null}
+      {"arm": "G1", "code": "G1", "group": "g", "components": "일반 RAG: text-embedding-v4 밀집 임베딩, cosine, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": 130, "acc": 43.3333, "ci": [37.8451, 48.9901], "failures": 0, "paired": {"baseline": "G2", "n": 300, "up": 9, "down": 52, "delta_pp": -14.333333333333334, "ci95": null, "p": 1.802802378388091e-08}},
+      {"arm": "G2", "code": "G2", "group": "g", "components": "일반 RAG: Okapi BM25, 단어 + 한글 음절 2-gram, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": 173, "acc": 57.6667, "ci": [52.0133, 63.1261], "failures": 0, "paired": {"baseline": "G2", "n": 300, "up": 0, "down": 0, "delta_pp": 0.0, "ci95": null, "p": 1.0}},
+      {"arm": "G2-K", "code": "G2-K", "group": "k", "components": "일반 RAG: Okapi BM25 + Kiwi cong 형태소, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": 157, "acc": 52.3333, "ci": [46.6878, 57.9198], "failures": 0, "paired": {"baseline": "G2", "n": 300, "up": 23, "down": 39, "delta_pp": -5.333333333333333, "ci95": null, "p": 0.05589722669971113}},
+      {"arm": "R0 Agent", "code": "R0", "group": "r", "components": "Agent: BM25 + 희소 KURE", "target_n": 300, "n": 300, "status": "완료", "correct": 183, "acc": 61.0, "ci": [55.3749, 66.347], "failures": 10, "paired": {"baseline": "G2", "n": 300, "up": 39, "down": 29, "delta_pp": 3.3333333333333335, "ci95": null, "p": 0.2749903961710005}},
+      {"arm": "R1 Agent", "code": "R1", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 밀집 임베딩", "target_n": 300, "n": 300, "status": "완료", "correct": 167, "acc": 55.6667, "ci": [50.0087, 61.1813], "failures": 10, "paired": {"baseline": "G2", "n": 300, "up": 34, "down": 40, "delta_pp": -2.0, "ci95": null, "p": 0.5613807442989819}},
+      {"arm": "R2-in Agent", "code": "R2-in", "group": "r", "components": "Agent: BM25 + 희소 KURE + qwen3-rerank(topN25, 로컬 프로토콜 어댑터)", "target_n": 300, "n": 300, "status": "완료", "correct": 182, "acc": 60.6667, "ci": [55.0375, 66.0261], "failures": 6, "paired": {"baseline": "G2", "n": 300, "up": 29, "down": 20, "delta_pp": 3.0, "ci95": null, "p": 0.2528697301676033}},
+      {"arm": "R3 RRF + GEN", "code": "R3", "group": "r", "components": "Agent(R0: BM25 + 희소 KURE) → Agent 밖 지식 그래프 후보 RRF(k=60) → GEN-v1 top5", "target_n": 300, "n": 300, "status": "완료", "correct": 207, "acc": 69.0, "ci": [63.5539, 73.9656], "failures": 0, "paired": {"baseline": "G2", "n": 300, "up": 45, "down": 11, "delta_pp": 11.333333333333334, "ci95": null, "p": 5.37831811014966e-06}},
+      {"arm": "R4 Agent", "code": "R4", "group": "r", "components": "Agent: BM25 단독, 원본 색인", "target_n": 300, "n": 300, "status": "완료", "correct": 192, "acc": 64.0, "ci": [58.4229, 69.2231], "failures": 2, "paired": {"baseline": "G2", "n": 300, "up": 40, "down": 21, "delta_pp": 6.333333333333333, "ci95": null, "p": 0.020414713799634897}},
+      {"arm": "R4-X Agent", "code": "R4-X", "group": "k", "components": "Agent: BM25 단독, 원문 미러 X", "target_n": 300, "n": 300, "status": "완료", "correct": 201, "acc": 67.0, "ci": [61.4936, 72.0766], "failures": 0, "paired": {"baseline": "G2", "n": 300, "up": 39, "down": 11, "delta_pp": 9.333333333333334, "ci95": null, "p": 9.021490107130603e-05}},
+      {"arm": "R4-K Agent", "code": "R4-K", "group": "k", "components": "Agent: BM25 단독 + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 300, "status": "완료", "correct": 185, "acc": 61.6667, "ci": [56.0503, 66.988], "failures": 0, "paired": {"baseline": "G2", "n": 300, "up": 35, "down": 23, "delta_pp": 4.0, "ci95": null, "p": 0.14800580076020597}},
+      {"arm": "R5 RRF + GEN", "code": "R5", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), Agent topK25 → Agent 밖 지식 그래프 RRF(k=60) → GEN-v1 top5", "target_n": 300, "n": 300, "status": "완료", "correct": 199, "acc": 66.3333, "ci": [60.8092, 71.4445], "failures": 12, "paired": {"baseline": "G2", "n": 300, "up": 42, "down": 16, "delta_pp": 8.666666666666666, "ci95": null, "p": 0.0008617822405421263}},
+      {"arm": "R5 raw Agent top25", "code": "R5 raw", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), 원시 Agent topK25 답변(그래프 RRF 전)", "target_n": 300, "n": 300, "status": "완료", "correct": 187, "acc": 62.3333, "ci": [56.7268, 67.628], "failures": 12, "paired": {"baseline": "G2", "n": 300, "up": 42, "down": 28, "delta_pp": 4.666666666666667, "ci95": null, "p": 0.11960933562988493}},
+      {"arm": "R0-X Agent", "code": "R0-X", "group": "k", "components": "Agent: BM25 + 희소 KURE, 원문 미러 X", "target_n": 300, "n": 0, "status": "시작 전", "correct": 0, "acc": null, "ci": null, "failures": 0, "paired": null},
+      {"arm": "R0-K Agent", "code": "R0-K", "group": "k", "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 0, "status": "시작 전", "correct": 0, "acc": null, "ci": null, "failures": 0, "paired": null}
     ]
   },
   "stage2": {
     "answer_model": "qwen4-max",
     "judge_model": "qwen3.8-max",
-    "from_arm": null,
-    "aggregate_key": null,
-    "correct": null,
-    "n": null,
-    "target_n": null,
-    "acc": null,
-    "ci": null,
-    "failures": null,
-    "paired": null
+    "from_arm": "R3 RRF + GEN",
+    "aggregate_key": "R3-Q4",
+    "correct": 195,
+    "n": 300,
+    "target_n": 300,
+    "acc": 65.0,
+    "ci": [
+      59.4439,
+      70.1768
+    ],
+    "failures": 0,
+    "paired": {
+      "baseline": "R3 RRF + GEN",
+      "n": 300,
+      "up": 27,
+      "down": 39,
+      "delta_pp": -4.0,
+      "ci95": null,
+      "p": 0.1752857944430353
+    },
+    "status": "완료"
   },
   "usage": {
     "source": "report.py",
-    "calls": null,
-    "tokens": null,
-    "cost_usd": null,
+    "calls": 58022,
+    "tokens": 319032252,
+    "cost_usd": 69.4784,
     "price_basis": "정가표 기준 추정"
   },
   "select": {
