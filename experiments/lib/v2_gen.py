@@ -94,7 +94,7 @@ class AdaptiveWindow:
             self.cooldown=time.monotonic()+self.backoff
             self.backoff=min(60,self.backoff*2)
         if time.monotonic()>=self.cooldown and self.successes>=2*self.limit:
-            self.limit=min(64,self.limit*2)
+            self.limit=min(32,self.limit*2)
             self.successes=0
             self.backoff=1.
         return self.limit
@@ -281,7 +281,7 @@ def append_phase(cell,phase,questions,fun,workers):
     adaptive=AdaptiveWindow(workers)
     # Retrieval-only local work need not aggressively compete with API workloads.
     dynamic=phase in ('generated','judged') or (phase=='retrieval' and cell==5)
-    with path.open('a') as f,cf.ThreadPoolExecutor(max_workers=64 if dynamic else workers) as pool:
+    with path.open('a') as f,cf.ThreadPoolExecutor(max_workers=32 if dynamic else workers) as pool:
         queue=iter(missing)
         active={}
         def submit():
@@ -302,8 +302,13 @@ def append_phase(cell,phase,questions,fun,workers):
                 adaptive.successes+=1
                 if len(seen)%25==0: print(cell,phase,len(seen),'/300',flush=True)
             refill()
-    subprocess.run(['orca','bot','item','comment','319','--text',
-                    f'V2 GEN #{cell} {phase}: {len(seen)}/300'],check=False)
+    target=ROOT/'GEN-status-target.json'
+    if target.exists():
+        ident=json.loads(target.read_text())
+        subprocess.run(['orca','orchestration','send','--from',ident['session'],
+            '--type','status','--subject',f'V2 GEN #{cell} {phase}',
+            '--body',f'V2 GEN #{cell} {phase}: {len(seen)}/300 저장',
+            '--task-id',ident['task'],'--dispatch-id',ident['dispatch']],check=False)
     with EVENT_LOG.open('a') as event:
         event.write(canonical({'timestamp':kst(now()),'activity':'progress_recorded','actor':'worker',
             'target_id':f'V2-GEN-{cell}','evidence':str(path),'result':f'{phase}: {len(seen)}/300 IDs stored',
