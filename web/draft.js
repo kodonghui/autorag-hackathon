@@ -10,7 +10,10 @@ function candidateCards(d,knowledge,locked){
   }
   if(!byKey.size)return '';
   return '<div class="candidate-deck">'+[...byKey].map(([key,cands])=>{
-    const latest=cands.find(x=>x.isLatest)||cands[0], previous=latest.previousValue??cands.find(x=>x.id!==latest.id)?.value;
+    const latests=cands.filter(x=>x.isLatest&&x.value!=null);
+    const latest=latests[0]||cands[0], previous=latest.previousValue??cands.find(x=>x.id!==latest.id)?.value;
+    const disputed=new Set(latests.map(x=>x.value)).size!==1||cands.some(c=>c.id!==latest.id&&c.value!==latest.value&&latest.date&&latest.date===c.date);
+    if(disputed)return '<div class="candidate-card"><div class="row"><strong>'+esc(latest.label||labelFor(key))+'</strong>'+badge('결정일 확인 필요','amber')+'</div><p>자료의 값과 결정일을 비교해 전임자가 확인한 값을 기록하세요.</p><div class="stack">'+cands.map(c=>'<div class="row candidate-option"><div><strong>'+esc(c.value??'미확인')+'</strong> <span class="small">'+esc(c.date||'결정일 미확인')+'</span><div class="small">'+esc(source(c.source))+'</div></div>'+(!locked&&c.value!=null&&!c.confirmedByA?button('이 값 확인','confirm:'+key+':'+c.id,'quiet'):'')+'</div>').join('')+'</div></div>';
     return '<div class="candidate-card"><div class="row"><div><span class="small">'+esc(latest.label||labelFor(key))+' · 최신 후보</span><div class="candidate-values">'+(previous!=null?'<span class="prior">'+esc(previous)+'</span><span class="arrow">→</span>':'')+'<strong>'+esc(latest.value??'미확인')+'</strong></div></div>'+badge(latest.confirmedByA?'A 확인 완료':'최신 후보',latest.confirmedByA?'green':'blue')+'</div><div class="small">'+esc(latest.date||'결정일 미확인')+' · '+esc(source(latest.source))+'</div>'+(latest.reason?'<p>'+esc(latest.reason)+'</p>':'')+(locked?'':(latest.confirmedByA||latest.value==null?'':button('최신 값으로 확인','confirm:'+key+':'+latest.id,'primary')))+(cands.length>1?'<details><summary>이전 자료 및 후보 '+cands.length+'건</summary><div class="stack">'+cands.map(c=>'<div class="row candidate-option"><div><strong>'+esc(c.value??'미확인')+'</strong> <span class="small">'+esc(c.date||'결정일 미확인')+'</span><div class="small">'+esc(source(c.source))+'</div></div>'+(!locked&&c.value!=null&&!c.confirmedByA?button('이 값 확인','confirm:'+key+':'+c.id,'quiet'):'')+'</div>').join('')+'</div></details>':'')+'</div>';
   }).join('')+'</div>';
 }
@@ -24,6 +27,7 @@ function alphaQuestions(d,locked){
   }).join('')+'</div>';
 }
 export const draftScreen={
+  errorItems:items=>items.map(labelFor),
   async load(role,info,signal){
     let draft=null,knowledge=[];
     try{draft=await api.draft(role,signal);}catch(e){if(e.status!==404)throw e;}

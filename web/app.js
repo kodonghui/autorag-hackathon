@@ -35,7 +35,7 @@ export const head=(title,desc,actions='',eyebrow='PJ-018')=>'<div class="page-he
 export const stat=(label,value,caption='')=>'<div class="stat"><label>'+esc(label)+'</label><strong>'+esc(value)+'</strong><span class="small">'+esc(caption)+'</span></div>';
 function renderShell(){
   document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));
-  header.innerHTML=(mockMode?badge('모의 응답','amber'):'')+'<span class="case-id">PJ-018</span>'+badge(statusText[info?.status]||'조회 중',statusTone[info?.status]);
+  header.innerHTML=(mockMode?badge('모의 응답','amber'):'')+'<span class="case-id">PJ-018</span>'+badge(statusText[info?.status]||(message?'조회 실패':'조회 중'),statusTone[info?.status]||(message?'red':'neutral'));
 }
 function frame(body){
   const nav=Object.entries(routes).filter(([,v])=>v[0]===role).map(([p,v])=>'<a href="'+p+'" data-route="'+p+'" '+(path===p?'aria-current="page"':'')+'><span>'+v[2]+'</span>'+v[1]+'</a>').join('');
@@ -50,12 +50,17 @@ function render(){
   const screen=screens[path];
   if(!screen){frame(empty('준비 중인 화면'));return;}
   if(loading && data===null){frame('<div role="status" class="loading"><span class="spinner"></span> 불러오는 중…</div>');return;}
+  if(data===null&&message){
+    frame(head(routes[path][1],'업무 정보를 다시 확인합니다.')+empty(message.tone==='permission'?'접근 권한이 없습니다.':'정보를 불러오지 못했습니다.','연결 상태와 현재 역할을 확인한 뒤 다시 시도해 주세요.',button('다시 조회','refresh','primary')));
+    return;
+  }
   const oldScroll=main.querySelector('.chat-history')?.scrollTop;
   frame(screen.render(ctx()));
   screen.afterRender?.(ctx(),oldScroll);
 }
 async function refresh({quiet=false,completeMutation=false}={}){
   const token=epoch, revision=++serial, r=role, p=path, s=controller.signal;
+  const retrying=!completeMutation&&data===null&&message!=null;
   if(!quiet){loading=true;if(data===null)render();}
   try{
     if(routes[p]?.[0]!==r)return;
@@ -65,13 +70,15 @@ async function refresh({quiet=false,completeMutation=false}={}){
     if(token!==epoch||revision!==serial)return;
     const changed=JSON.stringify(info)!==JSON.stringify(fresh)||JSON.stringify(data)!==JSON.stringify(next);
     info=fresh;
-    if(quiet && (busy || dialog.open || main.contains(document.activeElement)&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))){renderShell();return;}
+    if(quiet && (busy || dialog.open || main.querySelector('input[type=file]')?.files?.length || main.contains(document.activeElement)&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))){renderShell();return;}
     data=next;loading=false;if(completeMutation)busy=false;
+    if(message?.polling||retrying)setMessage(null);
     if(!quiet||changed)render();
   }catch(e){
     if(token!==epoch||revision!==serial||e.name==='AbortError')return;
     loading=false;if(completeMutation)busy=false;
     if(!quiet||!data){setMessage({text:e.message,tone:e.status===403?'permission':'error',items:e.items});render();}
+    else if(!message||message.polling)setMessage({tone:'warning',text:'최신 정보를 가져오지 못했습니다. 이전 조회 결과를 표시합니다.',polling:true});
   }finally{if(token===epoch&&revision===serial)loading=false;}
 }
 async function mutate(fn,{success,after,start,onError,refreshAfter=true}={}){
@@ -90,7 +97,7 @@ async function mutate(fn,{success,after,start,onError,refreshAfter=true}={}){
     return result;
   }catch(e){
     if(token!==epoch)return;
-    setMessage({text:e.message,tone:e.status===403?'permission':e.status===409?'warning':'error',items:e.items});
+    setMessage({text:e.message,tone:e.status===403?'permission':e.status===409?'warning':'error',items:screens[path]?.errorItems?.(e.items||[])||e.items});
     if(onError){busy=false;onError(e);}
     if(e.status===409){dialog.close();await refresh({completeMutation:true});}
   }finally{

@@ -40,3 +40,8 @@
  .chat-grid>div:last-child>.panel{max-height:100%;display:flex;flex-direction:column}
  .chat-grid>div:last-child>.panel>.panel-body{overflow-y:auto;min-height:0}
 }
+.chat-pair:last-child{margin-bottom:0}.chat-history{padding-bottom:4px}.file-picker{display:flex;align-items:center;gap:12px;position:relative;flex-wrap:wrap}.file-input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}.file-trigger{border:1px solid #becfc7;border-radius:8px;background:white;color:var(--ink);display:inline-flex;align-items:center;padding:8px 13px;min-height:42px;cursor:pointer;font-weight:700}.file-input:focus-visible+.file-trigger{outline:3px solid #1b88b1;outline-offset:3px}.file-input:disabled+.file-trigger{opacity:.5;cursor:not-allowed}.file-input:not(:disabled)+.file-trigger:hover{background:#edf4f1}.file-picker .small{min-width:0;overflow-wrap:anywhere}.upload-area .file-trigger{font-size:14px;color:var(--ink)}
+@media(min-width:1081px){
+ .content:has(.inquiry-grid) .stats .stat{padding:15px 18px;gap:4px}
+ .inquiry-details{gap:12px}.inquiry-details .field-group{gap:11px}.inquiry-details textarea{min-height:74px}.inquiry-details .callout{padding:12px}.inquiry-grid .panel-head{padding:16px 22px}.inquiry-grid .panel-body{padding:20px 22px}
+}

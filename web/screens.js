@@ -28,7 +28,7 @@ const files={
     const action=complete?routeButton('인수인계 작성으로 이동','/draft'):closed?button(generating?'알파봇 초안 생성 중':'수집 완료','noop','primary',true):button('수집 끝내기','close-collection','primary',!list.length||busy);
     const rows=list.map(f=>'<tr><td><strong>'+esc(f.name)+'</strong>'+(f.error?'<span class="small error-text">'+esc(f.error)+'</span>':'')+'</td><td>'+esc(f.type.toUpperCase())+'</td><td>'+esc(fileStage[f.stage]||f.stage)+'</td><td>'+badge(...(fileState[f.status]||['확인 필요','amber']))+'</td><td>'+ (f.status==='failed'?button('다시 하기','retry-file:'+f.id,'secondary',busy):'—')+'</td></tr>');
     const rejection=(ui.rejected||[]).length?'<div class="callout warn"><strong>업로드되지 않은 자료</strong><ul>'+ui.rejected.map(f=>'<li>'+esc(f.name)+' · '+esc(f.reason==='unsupported_type'?'지원하지 않는 파일 형식':f.reason)+'</li>').join('')+'</ul></div>':'';
-    const form='<form data-form="upload" class="upload-area"><div class="upload-mark" aria-hidden="true">↑</div><div class="field"><label for="files">인수인계 자료 선택</label><input id="files" type="file" name="files" multiple '+(closed||busy?'disabled':'')+'><small>XLSX · DOCX · PDF · EML · HWPX · PPTX</small></div><button class="button primary" '+(closed||busy?'disabled':'')+'>업로드</button></form>';
+    const form='<form data-form="upload" class="upload-area"><div class="upload-mark" aria-hidden="true">↑</div><div class="field"><span>인수인계 자료 선택</span><div class="file-picker"><input id="files" class="file-input" type="file" name="files" aria-label="인수인계 자료 선택" multiple '+(closed||busy?'disabled':'')+'><label for="files" class="file-trigger">파일 선택</label><span id="file-selection" class="small" aria-live="polite">선택한 파일 없음</span></div><small>XLSX · DOCX · PDF · EML · HWPX · PPTX</small></div><button class="button primary" '+(closed||busy?'disabled':'')+'>업로드</button></form>';
     const status=closed?(failed?'<div class="callout warn">처리하지 못한 자료가 있습니다. 해당 파일을 다시 처리한 뒤 초안을 확인하세요.</div>':generating?'<div class="callout"><span class="spinner"></span> 자료 처리가 끝났습니다. 알파봇이 초안을 생성하고 있습니다.</div>':complete?'<div class="callout">자료 처리와 초안 생성이 완료되었습니다.</div>':draft?.botStatus==='failed'?'<div class="callout warn">알파봇 초안 생성 실패 · '+esc(draft.botReason||'오류')+' '+button('초안 다시 만들기','retry-draft','secondary',busy)+'</div>':'<div class="callout"><span class="spinner"></span> 개인정보를 가린 뒤 색인과 지식 추출을 진행합니다.</div>'):'';
     return head('자료 수집','자료를 업로드하고 알파봇 초안을 생성합니다.',action,'STEP 01 · 전임자')+
       '<div class="stats">'+stat('수집한 자료',list.length+'개','업로드 성공')+stat('처리 완료',done+' / '+list.length+'개','가리기 · 색인 · 추출')+stat('처리 실패',failed+'개','재시도 가능')+stat('수집 상태',closed?'수집 종료':'수집 중',closed?'추가 업로드 잠김':'파일 추가 가능')+'</div>'+
@@ -44,7 +44,13 @@ const files={
   action(action,c){
     if(action==='close-collection')c.mutate(r=>c.api.closeCollection(r),{success:'자료 수집을 끝냈습니다. 처리를 시작합니다.'});
     if(action.startsWith('retry-file:'))c.mutate(r=>c.api.retryFile(r,action.slice(11)),{success:'파일을 다시 처리합니다.'});
-    if(action==='retry-draft')c.mutate(r=>c.api.rebuildDraft(r),{success:'초안을 다시 생성했습니다.'});
+    if(action==='retry-draft')c.mutate(r=>c.api.rebuildDraft(r),{success:'알파봇 초안을 다시 만들고 있습니다.'});
+  },
+  change(e){
+    if(e.target.id!=='files')return;
+    const selected=Array.from(e.target.files);
+    const text=document.querySelector('#file-selection');
+    if(text)text.textContent=selected.length>1?selected[0].name+' 외 '+(selected.length-1)+'개':selected[0]?.name||'선택한 파일 없음';
   }
 };
 export const screens={'/':files,'/draft':draftScreen,'/review':reviewScreen,'/inquiries':inquiryScreen,'/handover':handoverScreen,'/chat':chatScreen,'/versions':versionsScreen};
