@@ -1,0 +1,11 @@
+{
+  "name": "autorag-hackathon",
+  "title": "AutoRAG 해커톤 본선 디벨롭 버전",
+  "team": false,
+  "language": "ko",
+  "records": {
+    "kind": "notion",
+    "location": "https://app.notion.com/p/432bf16cc3ec81dbb2d6ee55f6581f65"
+  },
+  "stages": {}
+}
