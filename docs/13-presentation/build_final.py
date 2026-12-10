@@ -22,6 +22,12 @@ def rep(a, b, count=1):
 # 장 번호(새 순서)
 rep('<b>다섯 번째 장</b> · 해결 방법', '<b>네 번째 장</b> · 해결 방법')
 rep('<b>열한 번째 장</b> · 마무리', '<b>일곱 번째 장</b> · 마무리')
+# [화면 맞춤] 동희님 의견(15:54~15:55): 봇 그림 앞에 멘토링 덱 '여섯 번째 장 · 흐름'(①~⑩)을 그대로 쓰고, 오늘 바뀐 것만 고침.
+rep('<b>여섯 번째 장</b> · 흐름', '<b>다섯 번째 장</b> · 오늘 만든 것')
+rep('>⑥ 승인</text>', '>⑥ 승인 → v1</text>')
+rep('>승인 → 새 버전</text>', '>승인 → 새 버전 v2</text>')
+rep('>⑩ 한 달 뒤 · 패키지 → 드라이브 · 후임자 AI</text>', '>⑩ 패키지 → Claude Code</text>')
+rep('<span style="color:#E8732A">읽고 묻는 건 AI</span>', '<span style="color:#B4521A">읽고 묻는 건 AI</span>')  # [화면 맞춤] 대비 4.5:1
 
 # 2장 'AI도 같이 퇴사' 단계: 원래 23초 대사에 맞춘 움직임을 줄인 대사(약 8초)에 맞춤
 rep("[[300,'a20'],[3100,'a21'],[7700,'a22'],[12700,'a23'],[15500,'a24']]",
@@ -108,21 +114,37 @@ CSS = r"""
 #sc12 .pn.on{opacity:1}
 #sc12 h2,#sc13 h2{position:absolute;left:110px;top:130px;font:900 64px/1.25 "Noto Serif KR",serif;letter-spacing:-1px}
 #sc12 .lead{position:absolute;left:110px;top:225px;font:600 32px Pretendard;color:#6b6457}
-.bars12{position:absolute;left:110px;top:300px;width:1700px}
-.bars12 .row{display:grid;grid-template-columns:460px 1fr 280px;align-items:center;height:80px;border-bottom:1px solid #d6cfbf}
-.bars12 .row.gap{border-top:3px solid #b9b09d}
-.bars12 .nm{font:800 30px/1.15 Pretendard;word-break:keep-all}
-.bars12 .nm small{display:block;font:600 22px Pretendard;color:#6b6457;margin-top:2px}
-.bars12 .tr{height:36px;background:rgba(255,253,247,.7);border:2px dashed #cfc6b4;position:relative}
+#sc6.hl48 #n4 rect,#sc6.hl48 #n8 rect{stroke:#C8321E!important;stroke-width:6!important;transition:stroke 300ms cubic-bezier(.23,1,.32,1)}
+#sc6 svg.flow6{transition:transform 900ms cubic-bezier(.23,1,.32,1),opacity 900ms cubic-bezier(.23,1,.32,1);transform-origin:1094px 635px}
+#sc6.zoom6 svg.flow6{transform:scale(1.8);opacity:.15}
+@media (prefers-reduced-motion:reduce){#sc6 svg.flow6{transition:opacity 900ms cubic-bezier(.23,1,.32,1)}#sc6.zoom6 svg.flow6{transform:none}}
+.bars12{position:absolute;left:110px;top:236px;width:1700px} /* [화면 맞춤] 실험 칸 전부, 한 칸 한 줄 */
+.bars12 .gh{font:800 24px/28px Pretendard;color:#1d1b17;padding-top:6px;border-bottom:2px solid #b9b09d}
+.bars12 .row{display:grid;grid-template-columns:960px 470px 230px;column-gap:20px;align-items:center;min-height:32px;border-bottom:1px solid #ddd5c4}
+.bars12 .nm{font:700 24px/1.2 Pretendard;color:#3a362f;word-break:keep-all;padding:1px 0}
+.bars12 .nm .cd{display:inline-block;min-width:86px;font:800 24px Pretendard;color:#6b6457}
+.bars12 .nm .cp{font-weight:600;color:#6b6457}
+.bars12 .nm .cmp{display:block;font:800 24px Pretendard;color:#C8321E}
+.bars12 .tr{height:18px;background:rgba(255,253,247,.7);border:2px dashed #cfc6b4;position:relative}
 .bars12 .fl{position:absolute;left:0;top:0;bottom:0;width:0;background:#E8732A;transition:width 1.2s cubic-bezier(.23,1,.32,1)}
-.bars12 .v{font:900 40px/1.05 Pretendard;text-align:right;color:#6b6457}
-.bars12 .v small{display:block;font:700 20px Pretendard;color:#6b6457;margin-top:2px}
-.bars12 .row.best .nm,.bars12 .row.best .v{color:#1d1b17}
-.bars12 .row.s2{margin-top:18px;border-top:3px solid #C8321E}
+.bars12 .row.g .fl{background:#8a8170}
+.bars12 .row.k .fl{background:#b8936e}
+.bars12 .ci{position:absolute;top:-5px;bottom:-5px;border-left:3px solid #1d1b17;border-right:3px solid #1d1b17}
+.bars12 .ci::after{content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:#1d1b17}
+.bars12 .v{font:800 26px/1.1 Pretendard;text-align:right;color:#6b6457;white-space:nowrap}
+.bars12 .v small{font:700 24px Pretendard}
+.bars12 .row.best .nm,.bars12 .row.best .v{color:#C8321E}
+.bars12 .row.best .fl{background:#C8321E}
+.bars12 .row.base .v{color:#1d1b17}
+.bars12 .row.s2{margin-top:12px;border-top:3px solid #C8321E}
 .bars12 .row.s2 .fl{background:#C8321E}
 .bars12 .row.s2 .v{color:#C8321E}
-.bars12 .row.g .fl{background:#8a8170}
-.src12{position:absolute;left:110px;top:832px;font:600 24px/1.6 Pretendard;color:#6b6457}
+.bars12 .base12{position:absolute;top:30px;bottom:52px;border-left:3px dashed #1d1b17;pointer-events:none}
+.bars12 .base12 span{position:absolute;top:-34px;left:-60px;width:120px;text-align:center;font:800 24px Pretendard;color:#1d1b17}
+.big12{position:absolute;right:110px;top:112px;text-align:right;font:800 34px Pretendard;color:#3a362f}
+.big12 b{font:900 76px/1 Pretendard;color:#C8321E}
+.big12 span{display:block;font:800 26px Pretendard;color:#C8321E;margin-top:6px}
+.src12{position:absolute;left:110px;bottom:24px;font:600 24px/1.5 Pretendard;color:#6b6457}
 svg.g12{position:absolute;left:0;top:0;width:1920px;height:1080px}
 svg.g12 .nd rect{fill:#fffdf7;stroke:#1d1b17;stroke-width:3}
 svg.g12 .nd.ai rect{stroke:#E8732A;stroke-width:4}
@@ -132,6 +154,14 @@ svg.g12 .nd.se text{fill:#fffdf7}
 svg.g12 .nd.dc rect{fill:#f6efe0;stroke-dasharray:10 6}
 svg.g12 text{font-family:Pretendard;font-weight:800;font-size:30px;fill:#1d1b17;text-anchor:middle;dominant-baseline:central}
 svg.g12 text.sm{font-size:24px;font-weight:700;fill:#6b6457}
+svg.g12 text.cd{font-size:24px;font-weight:700;fill:#6b6457}
+svg.g12 text.chipt{font-size:24px;font-weight:800;fill:#fffdf7}
+svg.g12 .nd.se text.cd{fill:#d8d0bf}
+svg.g12 .pc rect{fill:#fffdf7;stroke:#b9b09d;stroke-width:2}
+svg.g12 .pc text{font-size:24px;font-weight:800;fill:#1d1b17;dominant-baseline:central}
+svg.g12 .pc.on rect{fill:#C8321E;stroke:#C8321E}
+svg.g12 .pc.on text{fill:#fffdf7}
+svg.g12 .pc.off{opacity:.45}
 svg.g12 path.e{fill:none;stroke:#1d1b17;stroke-width:3;marker-end:url(#ah12)}
 svg.g12 path.e.c{stroke-dasharray:12 8}
 svg.g12 text.el{font-size:24px;font-weight:800;fill:#C8321E}
@@ -179,173 +209,220 @@ def node(x, y, w, h, label, kind="", sub="", hl=None):
     t = f'<g class="nd {kind}"{attrs(hl)}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{8 if kind!="se" else h//2}"/>'
     if "|" in sub:
         a, b = sub.split("|")
-        t += f'<text x="{x+w/2}" y="{y+h/2-30}">{label}</text><text class="sm" x="{x+w/2}" y="{y+h/2+8}">{a}</text><text class="sm" x="{x+w/2}" y="{y+h/2+40}">{b}</text>'
+        t += f'<text x="{x+w/2}" y="{y+h/2-30}" font-size="30">{label}</text><text class="sm" x="{x+w/2}" y="{y+h/2+8}" font-size="24">{a}</text><text class="sm" x="{x+w/2}" y="{y+h/2+40}" font-size="24">{b}</text>'
     elif sub:
-        t += f'<text x="{x+w/2}" y="{y+h/2-16}">{label}</text><text class="sm" x="{x+w/2}" y="{y+h/2+20}">{sub}</text>'
+        t += f'<text x="{x+w/2}" y="{y+h/2-16}" font-size="30">{label}</text><text class="sm" x="{x+w/2}" y="{y+h/2+20}" font-size="24">{sub}</text>'
     else:
-        t += f'<text x="{x+w/2}" y="{y+h/2}">{label}</text>'
+        t += f'<text x="{x+w/2}" y="{y+h/2}" font-size="30">{label}</text>'
     return t + "</g>"
 
 
 def edge(d, cond=False, label="", lx=0, ly=0, hl=None):
     t = f'<g class="eg"{attrs(hl)}><path class="e{" c" if cond else ""}" d="{d}"/>'
     if label:
-        t += f'<text class="el" x="{lx}" y="{ly}">{label}</text>'
+        t += f'<text class="el" x="{lx}" y="{ly}" font-size="24">{label}</text>'
     return t + "</g>"
 
 
 DEFS = '<defs><marker id="ah12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d1b17"/></marker><marker id="ah12r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C8321E"/></marker></defs>'
 
-# 검색 설계(왼쪽 → 오른쪽 한 줄)
-pipe = [("자료", "", "xlsx · docx · pdf · eml"), ("개인정보 가리기", "", "정규식"), ("색인", "ai", "AutoRAG Agent"),
-        ("근거 검색", "ai", "AutoRAG Agent|승인본만"), ("답 쓰기", "ai", "Qwen · 근거만 보고")]
-ORD[0] = 0
-g_rag = DEFS
-x = 110
-for k, (lb, kd, sb) in enumerate(pipe):
-    g_rag += node(x, 470, 300, 150, lb, kd, sb, {3: 600, 4: 2600}.get(k))
-    if k < len(pipe) - 1:
-        g_rag += edge(f"M{x+300} 545H{x+350}")
-    x += 350
-g_rag += node(1160, 720, 300, 110, "후임자 질문", "hu")
-g_rag += edge("M1310 720V620", hl=600)
-g_rag += node(1510, 720, 300, 110, "답 + 근거", "hu")
-g_rag += edge("M1660 620V720", hl=2600)
+# 알파봇·베타봇 그래프 [화면 맞춤] 동희님 결정(15:53) "그림 자세히": 기준은 dev/server-wip 624762d의
+# docs/10-wbs/graphs/alpha.mmd·beta.mmd(getGraphAsync().drawMermaid()). 노드·분기 이름은 코드 그대로(작게), 한국어 이름은 크게.
+# 노드 스티커는 server/src/alpha.ts·beta.ts(624762d)에서 확인한 것만: Qwen 호출(ai.model), AutoRAG Agent 호출(ai.search,
+# 작업본 색인 files.workScope / 승인본 색인 versions.scope), 지식 표 읽기(rowsFor·items_json)·쓰기(knowledge_items INSERT), 사람 차례(A 답).
+# 명세 기준의 '빈칸 검사 루프'는 코드에 없어 그리지 않음. __end__로 가는 엣지는 아래 넓은 __end__ 한 칸으로 모임.
+CHIPC = {"q": "#B4521A", "ag": "#B4521A", "kt": "#6b6457", "hu": "#2D5BD3"}
 
-# 알파봇 그래프
+
+def chipw(t):
+    return sum(24 if ord(ch) > 0x3000 else 14 for ch in t) + 24
+
+
+def bnode(x, y, w, ko, code, chips=(), kind="", hl=None):
+    h = 150
+    t = f'<g class="nd {kind}"{attrs(hl)}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8"/>'
+    t += f'<text x="{x+w/2}" y="{y+36}" font-size="30">{ko}</text><text class="cd" x="{x+w/2}" y="{y+72}" font-size="24">{code}</text>'
+    tw = sum(chipw(c) for c, _ in chips) + 10 * (len(chips) - 1)
+    cx = x + (w - tw) / 2
+    for c, k in chips:
+        cw = chipw(c)
+        t += (f'<rect class="chip" x="{cx:.0f}" y="{y+96}" width="{cw}" height="38" rx="19" style="fill:{CHIPC[k]};stroke:none"/>'
+              f'<text class="chipt" x="{cx+cw/2:.0f}" y="{y+115}" font-size="24">{c}</text>')
+        cx += cw + 10
+    return t + "</g>"
+
+
+def pill(x, y, w, h, ko, code):
+    return (f'<g class="nd se"{attrs(None)}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h//2}"/>'
+            f'<text x="{x+w/2}" y="{y+h/2-14}" font-size="30">{ko}</text><text class="cd" x="{x+w/2}" y="{y+h/2+20}" font-size="24">{code}</text></g>')
+
+
 ORD[0] = 0
 ga = DEFS
-ga += node(110, 330, 160, 90, "시작", "se")
-ga += node(330, 320, 300, 110, "값·날짜·출처 추출", "ai", "Qwen")
-ga += node(690, 320, 260, 110, "지식 표", "", "최신 후보")
-ga += node(1010, 320, 260, 110, "초안 쓰기", "ai", "Qwen")
-ga += node(1330, 320, 260, 110, "빈칸 검사", "dc", hl=3000)
-ga += node(1650, 330, 160, 90, "끝", "se")
-ga += edge("M270 375H330") + edge("M630 375H690") + edge("M950 375H1010") + edge("M1270 375H1330")
-ga += edge("M1590 375H1650", True, "빈칸 없음", 1620, 292)
-ga += node(1330, 560, 260, 110, "근거 찾기", "ai", "자료 다시 검색", hl=3000)
-ga += edge("M1460 430V560", True, "빈칸 있음", 1560, 500, hl=3000)
-ga += node(1330, 790, 260, 110, "보완 질문", "hu", "떠나는 사람에게", hl=5000)
-ga += edge("M1460 670V790", True, "근거 없음", 1560, 735, hl=5000)
-ga += node(1010, 560, 260, 110, "빈칸 채움", "", "출처 붙임")
-ga += edge("M1330 615H1270", True, "근거 있음", 1300, 532)
-ga += edge("M1140 560V430")
-ga += edge("M1590 845H1730V420", False)
+ga += pill(110, 280, 160, 150, "시작", "__start__")
+ga += bnode(340, 280, 300, "지식 표 읽기", "read_knowledge", [("지식 표 읽기", "kt")])
+ga += bnode(710, 280, 350, "후보 비교", "compare_candidates", [("지식 표", "kt")])
+ga += bnode(1130, 280, 300, "초안 쓰기", "write_draft", [("Qwen", "q")], "ai")
+ga += bnode(1130, 560, 300, "자료 검색", "search_materials", [("Agent · 작업본 색인", "ag")], "ai", hl=3000)
+ga += bnode(1510, 560, 300, "보완 질문 만들기", "make_question", [("Qwen", "q"), ("지식 표 쓰기", "kt")], "ai", hl=5000)
+ga += bnode(110, 560, 300, "답변 반영", "apply_reply", [("사람 차례 A", "hu")], "hu")
+ga += pill(110, 820, 1700, 90, "끝", "__end__")
+ga += edge("M270 355H340", True, "generate", 305, 255)
+ga += edge("M640 355H710") + edge("M1060 355H1130")
+ga += edge("M1280 430V560", True, "draft_ready", 1185, 495, hl=3000)
+ga += edge("M1400 560V500H1660V560", True, "evidence_or_A_confirmation", 1530, 475, hl=5000)
+ga += edge("M190 430V560", True, "a_reply", 255, 495)
+ga += edge("M1130 400H1095V820", True, "failed", 1045, 700)
+ga += edge("M1280 710V820", True, "none_or_failed", 1385, 765)
+ga += edge("M1660 710V820") + edge("M260 710V820")
 
-# 베타봇 그래프
 ORD[0] = 0
 gb = DEFS
-gb += node(110, 330, 160, 90, "질문", "hu")
-gb += node(330, 320, 260, 110, "범위 검사", "dc")
-gb += node(650, 305, 320, 140, "근거 검색", "ai", "AutoRAG Agent|승인본만", hl=1200)
-gb += node(1030, 320, 260, 110, "근거 판단", "dc")
-gb += node(1350, 320, 320, 110, "답 + 근거", "ai", "Qwen")
-gb += edge("M270 375H330") + edge("M590 375H650", True, "업무 안", 620, 292) + edge("M970 375H1030")
-gb += edge("M1290 375H1350", True, "있음", 1320, 292)
-gb += node(330, 560, 260, 110, "범위 밖 안내", "")
-gb += edge("M460 430V560", True, "업무 밖", 540, 500)
-gb += node(1030, 560, 260, 110, "모름", "", hl=3500)
-gb += edge("M1160 430V560", True, "없음", 1210, 500, hl=3500)
-gb += node(1030, 790, 260, 110, "팀장에게 문의", "hu", "문의 초안: Qwen", hl=3500)
-gb += edge("M1160 670V790", hl=3500)
-gb += node(650, 560, 320, 110, "실패 · 다시 시도", "")
-gb += edge("M810 445V560", True, "호출 실패", 900, 500)
+gb += pill(110, 280, 160, 150, "시작", "__start__")
+gb += bnode(340, 280, 280, "업무 범위 확인", "classify_scope", [("Qwen", "q")], "ai")
+gb += bnode(690, 280, 300, "승인본 검색", "search_approved", [("Agent · 승인본 색인", "ag")], "ai", hl=1200)
+gb += bnode(1060, 280, 300, "승인본 지식 표", "read_knowledge", [("지식 표 읽기", "kt")])
+gb += bnode(1430, 280, 280, "모름 판단", "decide_unknown", [], "", hl=3500)
+gb += bnode(1430, 560, 280, "답 쓰기", "compose_answer", [("Qwen", "q")], "ai")
+gb += bnode(110, 560, 300, "문의 초안 쓰기", "compose_inquiry", [("Qwen", "q")], "ai", hl=3500)
+gb += pill(110, 820, 1700, 90, "끝", "__end__")
+gb += edge("M270 355H340", True, "ask", 305, 255)
+gb += edge("M620 355H690", True, "in_scope", 655, 255)
+gb += edge("M990 355H1060", True, "retrieved", 1025, 255)
+gb += edge("M1360 355H1430", True, "valid_scope", 1395, 255)
+gb += edge("M1570 430V560", True, "answerable", 1650, 495)
+gb += edge("M190 430V560", True, "inquiry_selected", 305, 495, hl=3500)
+gb += edge("M480 430V820", True, "outside_or_failed", 615, 640)
+gb += edge("M840 430V820", True, "failed", 885, 640)
+gb += edge("M1210 430V820", True, "failed", 1255, 640)
+gb += edge("M1710 355H1780V820", True, "unknown_or_failed", 1650, 765, hl=3500)
+gb += edge("M1460 710V820") + edge("M260 710V820")
 
 LEG = '<div class="leg12"><span><i style="border-color:#E8732A"></i>AI</span><span><i style="border-color:#2D5BD3"></i>사람</span><span><i style="border-color:#1d1b17;border-style:dashed"></i>조건 분기</span></div>'
+LEG2 = '<div class="leg12"><span><i style="border-color:#1d1b17;border-style:dashed"></i>조건 분기</span><span><i style="background:#B4521A;border-color:#B4521A"></i>AI 호출</span><span><i style="background:#6b6457;border-color:#6b6457"></i>지식 표</span><span><i style="background:#2D5BD3;border-color:#2D5BD3"></i>사람</span></div>'  # [화면 맞춤] 그래프 장 범례
 
-# 검색 실험 값은 exp-results.json에서만 읽음. 비어 있으면 '—'와 빈 막대. 숫자를 여기서 만들지 않음.
-# 두 단계(15:16 결정): ① 같은 모델(답변·채점 모델 고정)로 칸 비교 → ② 최고 조합 하나만 답변 모델을 바꿔 '여기까지'.
-# 줄 고르기 규칙(결과표가 오면 자동으로 적용):
-#   - 기준: stage1.baseline_arm(기본 G1). 값이 없으면 일반 RAG 중 정답률이 가장 높은 칸.
-#   - 비교 대상(pool): 문항 수가 select.prefer_n 이상인 칸이 있으면 그 칸들만(F100 우선, DESIGN.md 9절). 기준은 n과 관계없이 넣음.
-#   - 고르는 순서: 기준 → 일반 RAG 최고(기준과 다르면) → R0(Agent 기본) → 전체 최고 → 나머지는 정답률 높은 순(Kiwi 대조 칸 -K·-X는 최고일 때만).
-#   - 최대 select.max_rows 줄. 표시 순서는 일반 RAG 먼저, 그 안에서 정답률 낮은 순 → 마지막 줄이 최고.
-#   - 줄마다 정답률, 95% 구간(correct·n이 있으면 Wilson 구간을 계산, 없으면 결과표의 ci), 기준 대비 차이(%p). n이 다른 줄은 n을 함께 씀.
-#   - ② 줄은 맨 아래에 따로(빨강), 기준 대비 차이도 같이.
+# 검색 실험 값은 exp-results.json에서만 읽음(aggregate.json은 exp_from_aggregate.py로 옮김). 비어 있으면 '—'와 빈 막대. 숫자를 여기서 만들지 않음.
+# [화면 맞춤] 동희님 의견(15:47~15:50) 반영: 실험 칸을 모두 넣음(줄 고르기 없음), 칸 이름 뒤 괄호에 구성(components 글 그대로),
+#   한 칸에 가로 막대 한 줄, 일반 RAG / AutoRAG Agent / Kiwi 세 묶음, 기준(G2) 자리에 세로선, 최고 칸 강조, 95% 구간은 가는 선.
+#   기준보다 나쁜 칸도 그대로 둠. 오른쪽 위 큰 숫자 'N가지 검색 구성 × M문항'(N = 문항 집합을 다 끝낸 칸 수, M = 문항 수).
+# 비교 규칙(덱 검토 B-2·H-1·H-2): 같은 문항 집합(select.question_set, 기본 all 300문항)의 값만 씀. 못 끝낸 칸은 n을 함께 씀.
+#   기준 대비 차이는 주 비교 한 쌍(기준 대 최고 칸)만, 결과표의 짝(같은 문항 ID) 차이·95% 구간·McNemar p로 씀.
+#   ② 줄(답변 qwen4-max)은 같은 칸(from_arm)·같은 문항의 1단계와만 비교.
 import json
 import math
+import sys
 EXP = json.loads((ROOT / "exp-results.json").read_text(encoding="utf-8"))
 S1, S2, US, SEL = EXP["stage1"], EXP["stage2"], EXP["usage"], EXP["select"]
+SETN = SEL.get("question_set_n")
+
+
+def wilson(c, n):
+    p, z = c / n, 1.96
+    den = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / den
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return p * 100, [(mid - half) * 100, (mid + half) * 100]
 
 
 def stat(a):
-    c, n = a.get("correct"), a.get("n")
-    if c is not None and n:
-        p = c / n
-        z = 1.96
-        den = 1 + z * z / n
-        mid = (p + z * z / (2 * n)) / den
-        half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
-        return p * 100, [(mid - half) * 100, (mid + half) * 100], n
+    """그 칸의 (정답률 %, 95% 구간, n)."""
+    if not a:
+        return None, None, None
+    n = a.get("n")
+    if a.get("correct") is not None and n:
+        p, ci = wilson(a["correct"], n)
+        return p, ci, n
     if a.get("acc") is not None:
         return float(a["acc"]), a.get("ci"), n
     return None, None, n
 
 
+def diff(pr):
+    """같은 문항 짝 차이: (delta %p, 95% 구간, p)."""
+    if not pr or pr.get("delta_pp") is None:
+        return None
+    n, ci = pr.get("n"), pr.get("ci95")
+    if not ci and n and pr.get("up") is not None and pr.get("down") is not None:
+        b, c = pr["up"], pr["down"]
+        d = (b - c) / n
+        se = math.sqrt(max(b + c - (b - c) ** 2 / n, 0)) / n
+        ci = [(d - 1.96 * se) * 100, (d + 1.96 * se) * 100]
+    return float(pr["delta_pp"]), ci, pr.get("p")
+
+
+def dtext(dd, ref):
+    d, ci, p = dd
+    pt = None if p is None else ("p<0.001" if p < 0.001 else f"p={p:.3f}")
+    return " · ".join(x for x in [f"{ref} {d:+.1f}%p", f"95% {ci[0]:.1f}–{ci[1]:.1f}" if ci else None, pt] if x)
+
+
 ARMS = {a["arm"]: a for a in S1["arms"]}
+BASE12 = ARMS.get(S1["baseline_arm"])
 for a in S1["arms"]:
     a["_acc"], a["_ci"], a["_n"] = stat(a)
-measured = [a for a in S1["arms"] if a["_acc"] is not None]
+full = [a for a in S1["arms"] if a["_acc"] is not None and a.get("n") == a.get("target_n")]
+BEST12 = max(full, key=lambda a: a["_acc"]) if full else None
+NDONE = sum(1 for a in S1["arms"] if a.get("status") == "완료")
+GRP = [("g", "일반 RAG"), ("r", "AutoRAG Agent"), ("k", "Kiwi 형태소 비교")]
 
 
-def pick_rows():
-    if not measured:
-        return [ARMS[k] for k in SEL["fallback_rows"]], None, None
-    big = [a for a in measured if (a["_n"] or 0) >= SEL["prefer_n"]]
-    pool = big or measured
-    key = lambda a: (a["_acc"], a["_n"] or 0)
-    base = ARMS.get(S1["baseline_arm"])
-    if not base or base["_acc"] is None:
-        gs = [a for a in measured if a["group"] == "g"]
-        base = max(gs, key=key) if gs else min(measured, key=key)
-    best = max(pool, key=key)
-    chosen = [base]
-    gbest = [a for a in pool if a["group"] == "g" and a is not base]
-    for a in ([max(gbest, key=key)] if gbest else []) + ([ARMS["R0"]] if ARMS["R0"] in pool else []) + [best]:
-        if a not in chosen:
-            chosen.append(a)
-    rest = sorted([a for a in pool if a not in chosen and not a["arm"].endswith(("-K", "-X"))], key=key, reverse=True)
-    chosen = (chosen + rest)[:SEL["max_rows"]]
-    if best not in chosen:
-        chosen[-1] = best
-    chosen.sort(key=lambda a: (a["group"] != "g", a["_acc"]))
-    return chosen, base, best
+def esc(t):
+    return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-ROWS12, BASE12, BEST12 = pick_rows()
-NS = [a["_n"] for a in ROWS12 if a.get("_n")]
-NMAIN = max(set(NS), key=NS.count) if NS else None
+def label(a):
+    comp = a.get("components") or ""
+    name = "일반 RAG" if a["group"] == "g" or comp.startswith("일반 RAG") else "AutoRAG Agent"
+    for pre in ("일반 RAG: ", "Agent: "):
+        if comp.startswith(pre):
+            comp = comp[len(pre):]
+    nm = name if a["group"] == "k" else ""  # 일반 RAG·Agent 묶음은 묶음 제목이 이름을 말함
+    return f'<span class="cd">{esc(a["code"])}</span>{nm}' + (f' <span class="cp">({esc(comp)})</span>' if comp else "")
 
 
-def fmt(v):
-    return f"{v:.1f}%"
+def pos(v):
+    return max(0.0, min(100.0, v))
 
 
-def row_html(i, a, name, sub, acc, ci, n, cls, at):
-    w = 0 if acc is None else max(0.0, min(100.0, acc))
-    big = "—" if acc is None else fmt(acc)
-    small = []
-    if ci:
-        small.append(f"95% {ci[0]:.0f}–{ci[1]:.0f}")
-    if acc is not None and BASE12 is not None:
-        small.append("기준" if a is BASE12 else f"{acc - BASE12['_acc']:+.1f}%p")
-    if acc is not None and n and NMAIN and n != NMAIN:
-        small.append(f"n={n}")
-    sub = sub + (f" · {a['note']}" if a and a.get("note") else "")
-    return (f'<div class="row {cls}" data-at="{at}" data-w="{w:.1f}"><div class="nm">{name}<small>{sub}</small></div>'
-            f'<div class="tr"><div class="fl"></div></div><div class="v">{big}<small>{" · ".join(small)}</small></div></div>')
+def row_html(a, lab, acc, ci, n, tn, cls, at):
+    w = 0 if acc is None else pos(acc)
+    ci_html = f'<i class="ci" style="left:{pos(ci[0]):.2f}%;width:{pos(ci[1]) - pos(ci[0]):.2f}%"></i>' if (acc is not None and ci) else ""
+    val = "—" if acc is None else f"{acc:.1f}%"
+    if n is not None and tn and n != tn:
+        val += f' <small>n={n}/{tn}</small>'
+    return (f'<div class="row {cls}" data-at="{at}" data-w="{w:.1f}"><div class="nm">{lab}</div>'
+            f'<div class="tr"><div class="fl"></div>{ci_html}</div><div class="v">{val}</div></div>')
 
 
-bars = ""
-for i, a in enumerate(ROWS12):
-    cls = a["group"] + (" gap" if i and ROWS12[i - 1]["group"] != a["group"] else "") + (" best" if a is BEST12 else "")
-    bars += row_html(i, a, a["name"], a["sub"], a["_acc"], a["_ci"], a["_n"], cls, i * 120)
-s2acc, s2ci, s2n = stat(S2)
+bars, k = "", 0
+for g, gname in GRP:
+    rows = [a for a in S1["arms"] if a["group"] == g]
+    if not rows:
+        continue
+    bars += f'<div class="gh" data-at="{k * 70}" data-w="0">{gname}</div>'
+    for a in rows:
+        k += 1
+        cls = a["group"] + (" best" if a is BEST12 else "") + (" base" if a is BASE12 else "")
+        bars += row_html(a, label(a), a["_acc"], a["_ci"], a["_n"], a.get("target_n"), cls, k * 70)
+basel = ""
+if BASE12 is not None and BASE12["_acc"] is not None:
+    basel = f'<div class="base12" style="left:calc(980px + 470px * {pos(BASE12["_acc"]) / 100:.4f})"><span>{esc(BASE12["code"])} 기준</span></div>'
+# ② 줄: 같은 칸(from_arm)·같은 문항의 1단계와만 비교
 src = ARMS.get(S2.get("from_arm") or "")
-bars += row_html(len(ROWS12), None, src["name"] if src else "최고 조합", (src["sub"] + " · " if src else "") + f"답변 {S2['answer_model']}",
-                 s2acc, s2ci, s2n, "s2", len(ROWS12) * 120 + 900)
-lead12 = f"{EXP['dataset']} · 같은 질문 · 답변 {S1['answer_model']} · 채점 {S1['judge_model']}"
-foot1 = " · ".join(x for x in [EXP.get("metric"), f"{NMAIN}문항" if NMAIN else None, f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
+if src is not None and BEST12 is not None and src is not BEST12:
+    print(f"경고: stage2.from_arm({src['arm']})이 1단계 최고 칸({BEST12['arm']})과 다름", file=sys.stderr)
+s2acc, s2ci, s2n = stat(S2)
+s2dd = diff(S2.get("paired"))
+s2lab = (label(src) if src else '<span class="cd"></span>AutoRAG Agent') + f' <b>· 답변 {esc(S2["answer_model"])}</b>'
+if s2dd and s2acc is not None:
+    s2lab += f'<span class="cmp">{dtext(s2dd, "같은 검색 대비")}</span>'
+bars += row_html(None, s2lab, s2acc, s2ci, s2n, S2.get("target_n"), "s2", k * 70 + 900)
+big12 = f'<b>{NDONE}</b>가지 검색 구성 × <b>{SETN}</b>문항' if NDONE and SETN else ""
+cmp12 = ""
+if BEST12 is not None and BEST12 is not BASE12 and diff(BEST12.get("paired")):
+    cmp12 = f'{esc(BASE12["code"]) if BASE12 else "기준"} 대비 최고 {esc(BEST12["code"])}: ' + dtext(diff(BEST12["paired"]), "").strip()
+lead12 = f"{EXP['dataset']} · 같은 질문 · 1단계 답변 {S1['answer_model']} · 채점 {S1['judge_model']}"
+foot1 = " · ".join(x for x in [lead12, EXP.get("metric"), f"출처 {EXP['source']}" if EXP.get("source") else None] if x)
 use = [f"호출 {US['calls']:,}회" if US.get("calls") is not None else None,
        f"토큰 {US['tokens']:,}" if US.get("tokens") is not None else None,
        f"추정 비용 US${US['cost_usd']:,.2f}({US['price_basis']})" if US.get("cost_usd") is not None else None]
@@ -354,13 +431,77 @@ if foot2:
     foot2 += f" · {US['source']}"
 foot = "<br>".join(x for x in [foot1, foot2] if x)
 
+# 검색 설계 그림 [화면 맞춤] 동희님 의견(15:51): 공통 뼈대 자료 → 형식별 파서 → 개인정보 가리기 → 청킹 → 색인 → AutoRAG Agent → 근거 판단 → Qwen 답.
+# 색인·Agent 칸의 부품 칩은 실험에서 바꿔 본 것. 칩마다 그 부품을 쓴 실험 칸 코드를 aggregate.json components에서 찾아 붙임.
+# 1단계 최고 칸(exp-results.json 값 기준)의 components에 있는 부품만 강조하고 나머지는 흐리게. 값이 없으면 모두 보통.
+# 단계 숫자는 data-stats.json에서만 읽음(없으면 비움). 키: files, total_mb, parsed, masked, chunks, chunk_note, index_mb.
+STATS = json.loads((ROOT / "data-stats.json").read_text(encoding="utf-8")) if (ROOT / "data-stats.json").exists() else {}
+
+
+def sv(key, fmt):
+    v = STATS.get(key)
+    return fmt.format(v) if v is not None else ""
+
+
+PARTS = [("BM25", "BM25", "ix"), ("희소 KURE", "희소 KURE", "ix"), ("밀집 임베딩", "text-embedding-v4", "ix"),
+         ("Kiwi 형태소", "Kiwi", "ix"), ("원문 미러", "원문 미러", "ix"),
+         ("리랭커 qwen3-rerank", "qwen3-rerank", "ag"), ("지식 그래프 RRF · Agent 밖", "지식 그래프|RRF", "ag")]
+BESTC = (BEST12 or {}).get("components") or ""
+
+
+def part_chip(x, y, w, label, key):
+    has = lambda c: all(t in c for t in key.split("|"))  # '|'로 나눈 말이 모두 있으면 그 부품을 쓴 칸
+    codes = [a["code"] for a in S1["arms"] if has(a.get("components") or "")]
+    on = "on" if (BESTC and has(BESTC)) else ("off" if BESTC else "")
+    t = f'<g class="pc {on}"{attrs(None)}><rect x="{x}" y="{y}" width="{w}" height="44" rx="8"/>'
+    t += f'<text x="{x+14}" y="{y+22}" font-size="24" text-anchor="start" style="text-anchor:start">{label}</text>'
+    codes = list(dict.fromkeys(codes))
+    if codes:
+        ct = " ".join(codes) if len(codes) <= 3 else f"{len(codes)}칸"
+        t += f'<text class="cd" x="{x+w-14}" y="{y+22}" font-size="24" text-anchor="end" style="text-anchor:end">{ct}</text>'
+    return t + "</g>"
+
+
+def cbox(x, y, w, h, title, sub="", kind="", hl=None):
+    t = f'<g class="nd {kind}"{attrs(hl)}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8"/><text x="{x+w/2}" y="{y+40}" font-size="30">{title}</text>'
+    if sub:
+        t += f'<text class="sm" x="{x+w/2}" y="{y+76}" font-size="24">{sub}</text>'
+    return t + "</g>"
+
+
+ORD[0] = 0
+g_rag = DEFS
+row1 = [("자료", "hu", sv("files", "{:,}개") + (" · " + sv("total_mb", "{:,} MB") if STATS.get("total_mb") is not None else "")),
+        ("형식별 파서", "", "xlsx · docx · pdf · eml" + (" · " + sv("parsed", "{:,}개") if STATS.get("parsed") is not None else "")),
+        ("개인정보 가리기", "", "정규식" + (" · " + sv("masked", "{:,}개") if STATS.get("masked") is not None else "")),
+        ("청킹", "", " · ".join(x for x in [sv("chunks", "{:,}청크"), STATS.get("chunk_note") or ""] if x))]
+x = 110
+for k, (lb, kd, sb) in enumerate(row1):
+    g_rag += node(x, 270, 380, 130, lb, kd, sb)
+    if k < 3:
+        g_rag += edge(f"M{x+380} 335H{x+440}")
+    x += 440
+g_rag += edge("M1650 400V450H300V500")
+# 색인(부품 칩) → AutoRAG Agent(부품 칩) → 근거 판단 → Qwen 답
+g_rag += cbox(110, 500, 520, 390, "색인", sv("index_mb", "{:,} MB"))
+for k, (lb, key, grp) in enumerate([p for p in PARTS if p[2] == "ix"]):
+    g_rag += part_chip(140, 600 + k * 54, 460, lb, key)
+g_rag += edge("M630 695H700")
+g_rag += cbox(700, 500, 520, 390, "AutoRAG Agent", "검색 · 근거 병합", "ai", hl=600)
+for k, (lb, key, grp) in enumerate([p for p in PARTS if p[2] == "ag"]):
+    g_rag += part_chip(730, 600 + k * 54, 460, lb, key)
+g_rag += edge("M1220 695H1290")
+g_rag += node(1290, 630, 230, 130, "근거 판단", "dc")
+g_rag += edge("M1520 695H1580")
+g_rag += node(1580, 610, 230, 170, "Qwen 답", "ai", "근거 · 승인본 버전", hl=2600)
+
 SC12 = f"""
  <div class="scene off" id="sc12"><div class="grain" style="position:absolute;inset:0;opacity:.18;pointer-events:none"></div>
   <div class="lbl4"><b>다섯 번째 장</b> · 오늘 만든 것</div>
-  <div class="pn" id="p120"><h2>검색 실험</h2><div class="lead">{lead12}</div><div class="bars12">{bars}</div><div class="src12">{foot}</div></div>
-  <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080">{g_rag}</svg>{LEG}</div>
-  <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{ga}</svg>{LEG}</div>
-  <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080">{gb}</svg>{LEG}</div>
+  <div class="pn" id="p120"><h2>검색 실험</h2><div class="big12">{big12}<span>{cmp12}</span></div><div class="bars12">{bars}{basel}</div><div class="src12">{foot}</div></div>
+  <div class="pn" id="p121"><h2>검색 설계</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{g_rag}</svg>{LEG}</div>
+  <div class="pn" id="p122"><h2>알파봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{ga}</svg>{LEG2}</div>
+  <div class="pn" id="p123"><h2>베타봇 · LangGraph</h2><svg class="g12" viewBox="0 0 1920 1080" text-anchor="middle">{gb}</svg>{LEG2}</div>
  </div>"""
 
 STEPS = [("자료 올리기", "h", "떠나는 사람", "개인정보 가리기 · 원본 삭제"),
@@ -375,12 +516,12 @@ SC13 = f"""
   <div class="lbl4"><b>여섯 번째 장</b> · 시연</div>
   <h2 style="top:130px">떠나는 사람에서 팀장을 거쳐 후임자까지</h2>
   <ol class="steps">{lis}</ol>
-  <div class="vid"><video id="v13" muted playsinline preload="auto"></video></div>
+  <div class="vid"><video id="v13" src="media/demo.mp4" muted playsinline preload="auto"></video></div>
   <div class="cnt" id="cnt13">1<small>/ 6</small></div>
  </div>"""
 NOTES = ('<aside class="notes" hidden>'
          '<p>다섯 번째 장 검색 실험: 값은 docs/13-presentation/exp-results.json에 결과표(16:30) 숫자를 그대로 옮기고 다시 빌드한다(metric, n, source, rows[].value, AutoRAG 밖 결합이면 rows[].note). 줄은 결과표에 맞춰 고른다. 대사 T2도 같은 값으로 채운다.</p>'
-         '<p>다섯 번째 장 검색 설계·알파봇·베타봇 그림: 명세 기준으로 그린 그림이다. LangGraph 그래프에서 뽑은 그림이 나오면 바꾼다.</p>'
+         '<p>다섯 번째 장 알파봇·베타봇 그림: 백엔드 S12가 내보낸 LangGraph 그래프(alpha.mmd, beta.mmd)의 노드·엣지 그대로다. 검색 설계 그림은 명세 기준이다.</p>'
          '<p>여섯 번째 장 시연: 오른쪽 칸에 실제 화면 녹화(video#v13)를 넣는다. 왼쪽 단계는 대사에 맞춰 켜진다.</p>'
          '<p>새 대사 T1~T8: 음성은 고동희 목소리로 만들어 audio/T1.mp3~T8.mp3로 넣는다. 지금은 같은 길이의 무음 대기다.</p>'
          '</aside>')
@@ -395,24 +536,32 @@ const SEQ=[
  {ch:2,s:2,st:1,a:'s2-1'},{s:2,st:2,a:'s2-2'},{s:2,st:3,a:'s2-3'},{s:2,st:4,a:'s2-4'},{s:2,st:5,t:7000,n:'T1'},
  {ch:3,s:3,st:4,a:'s3-4'},
  {ch:4,s:5,st:0,a:'s1-5'},{s:5,st:1,a:'s5-1'},{s:5,st:2,a:'s5-2'},{s:5,st:3,a:'s5-3'},
- {ch:5,s:12,st:0,t:10000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
+ {ch:5,s:12,st:0,t:12000,n:'T2'},{s:12,st:1,t:5000,n:'T3'},{s:6,st:6,t:4000,n:'W'},{s:12,st:2,t:7000,n:'T4'},{s:12,st:3,t:6000,n:'T5'},
  {ch:6,s:13,st:0,a:'s6-1',min:7000},{s:13,st:1,a:'s6-2',min:5400},{s:13,st:1,t:3600,n:'T6'},{s:13,st:2,a:'s6-3',min:5000},
  {s:13,st:3,t:9000,n:'T7'},{s:13,st:4,a:'s7-3',min:12000},{s:13,st:5,t:6000,n:'T8'},
  {ch:7,s:11,st:0,a:'s11-0'}
 ];
 const CH2=['문제 제기','원인','시장','해결 방법','오늘 만든 것','시연','마무리'];
 let POS=0,TM2=null,T0=0,REM=0,LASTK='';
-function vis(n){document.querySelectorAll('#stage > .scene').forEach(el=>el.classList.toggle('off',el.id!=='sc'+n));scene=n}
+function vis(n){document.querySelectorAll('#stage > .scene').forEach(el=>el.classList.toggle('off',el.id!=='sc'+n));if(n!==13){try{v13.pause()}catch(err){}}scene=n}
+/* [화면 맞춤] 흐름 ①~⑩: 1.2초에 ④ 알파봇·⑧ 베타봇 강조, 3초에 ④ 쪽으로 확대하며 알파봇 그림으로 넘어감 */
+let T6=[];function flow6(){T6.forEach(clearTimeout);T6=[];sc6.classList.remove('hl48','zoom6');T6.push(setTimeout(()=>sc6.classList.add('hl48'),1200));T6.push(setTimeout(()=>sc6.classList.add('zoom6'),3000))}
 let T12=[];
 function render12(h){T12.forEach(clearTimeout);T12=[];
  for(let j=0;j<4;j++){const P=$('p12'+j),on=j===h;P.classList.toggle('on',on);
   P.querySelectorAll('[data-at]').forEach(el=>{el.classList.toggle('in',!on);const f=el.querySelector('.fl');if(f)f.style.width=on?'0%':el.dataset.w+'%';if(on)T12.push(setTimeout(()=>{el.classList.add('in');if(f)T12.push(setTimeout(()=>f.style.width=el.dataset.w+'%',200))},+el.dataset.at))});
   P.querySelectorAll('[data-hl]').forEach(el=>{el.classList.remove('hl');if(on)T12.push(setTimeout(()=>el.classList.add('hl'),+el.dataset.hl))});}}
-function render13(h){for(let j=0;j<6;j++){const li=$('d13'+j);li.classList.toggle('now',j===h);li.classList.toggle('done',j<h)}$('cnt13').innerHTML=(h+1)+'<small>/ 6</small>'}
+/* 6장 영상 컷 맞춤(덱 검토 H-5): 컷 길이 7/9/5/9/12/6초(cut-plan 6장), 영상은 deck/media/demo.mp4. 단계가 바뀌면 그 컷 시작으로 옮겨 재생하고 컷 끝에서 멈춤. 파일이 없으면 검은 칸 그대로 */
+const CUT13=[7,9,5,9,12,6],CUE13=CUT13.map((x,k)=>CUT13.slice(0,k).reduce((a,b)=>a+b,0));let H13=-1;const v13=$('v13');
+function vid13(){return v13&&v13.readyState>=1&&!v13.error}
+function cue13(){if(!vid13()||H13<0)return;try{v13.currentTime=CUE13[H13]}catch(err){}if(!paused)v13.play().catch(()=>{});else v13.pause()}
+v13.addEventListener('loadedmetadata',()=>{if(scene===13)cue13()});
+v13.addEventListener('timeupdate',()=>{if(H13>=0&&v13.currentTime>=CUE13[H13]+CUT13[H13]-0.05)v13.pause()});
+function render13(h){H13=h;cue13();for(let j=0;j<6;j++){const li=$('d13'+j);li.classList.toggle('now',j===h);li.classList.toggle('done',j<h)}$('cnt13').innerHTML=(h+1)+'<small>/ 6</small>'}
 function draw(it){const key=it.s+':'+it.st;if(key===LASTK)return;LASTK=key;if(it.s!==scene)vis(it.s);
  if(it.s===1){i=it.st;sc1.innerHTML=`<div class="no1"><b>첫 번째 장</b> · 문제 제기</div><div class="shot">${shotsA[i]()}</div>`}
  else if(it.s===2){b=it.st;render2()}else if(it.s===3){c=it.st;render3()}else if(it.s===5){e=it.st;render5()}
- else if(it.s===11){k11=it.st;render11()}else if(it.s===12){render12(it.st)}else if(it.s===13){render13(it.st)}
+ else if(it.s===11){k11=it.st;render11()}else if(it.s===12){render12(it.st)}else if(it.s===13){render13(it.st)}else if(it.s===6){f=it.st;render6();flow6()}
  markChap()}
 function prog(){pg.style.transition='none';pg.style.opacity=.6;pg.style.width=(POS/(SEQ.length-1)*100)+'%'}
 let RAUTO=true,HELD=false;try{RAUTO=sessionStorage.getItem('deck-auto')!=='click'}catch(err){}
@@ -438,8 +587,8 @@ function chapNow(){let ch=1;for(let k=0;k<=POS;k++)if(SEQ[k].ch)ch=SEQ[k].ch;ret
 function markChap(){const cn=chapNow();[...chap.children].forEach((x,k)=>x.classList.toggle('cur',k+1===cn))}
 function unblock(){BLK=false;$('gate').classList.remove('on');paused=false;try{ppIcon()}catch(err){}LASTK='';play(POS)}
 function togglePause(){if(BLK){unblock();return}paused=!paused;try{ppIcon()}catch(err){}
- if(paused){au.pause();clearTimeout(TM2);REM=Math.max(0,REM-(Date.now()-T0))}
- else{const it=SEQ[POS];if(it.a&&au.src&&!au.ended){au.play().catch(()=>{})}else{wait(REM)}}}
+ if(paused){au.pause();try{v13.pause()}catch(err){}clearTimeout(TM2);REM=Math.max(0,REM-(Date.now()-T0))}
+ else{const it=SEQ[POS];if(scene===13&&vid13()&&v13.currentTime<CUE13[H13]+CUT13[H13]-0.05)v13.play().catch(()=>{});if(it.a&&au.src&&!au.ended){au.play().catch(()=>{})}else{wait(REM)}}}
 chap.innerHTML='';CH2.forEach((t,k)=>{const bt=document.createElement('button');bt.textContent=(k+1)+' '+t;bt.onclick=ev=>{ev.stopPropagation();goScene(k+1)};chap.appendChild(bt)});
 ['cPs','cNs'].forEach(id=>{const o=$(id),n=o.cloneNode(true);o.replaceWith(n);n.addEventListener('click',ev=>{ev.stopPropagation();const c0=chapNow();goScene(id==='cPs'?Math.max(1,c0-1):Math.min(7,c0+1))})});
 (function(){const m=(location.hash||'').match(/^#p(\d+)$/);if(m){paused=true;try{ppIcon()}catch(err){}const k=Math.min(SEQ.length-1,+m[1]);POS=k;LASTK='';vis(SEQ[k].s);draw(SEQ[k]);prog()}else{play(0)}})();

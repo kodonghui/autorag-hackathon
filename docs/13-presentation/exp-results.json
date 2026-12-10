@@ -1,32 +1,40 @@
 {
-  "dataset": "실제 문서 1,062건",
+  "dataset": "문서 1,062건",
   "metric": null,
   "source": null,
   "stage1": {
     "answer_model": "qwen3.7-plus",
     "judge_model": "qwen3.8-max",
-    "baseline_arm": "G1",
+    "baseline_arm": "G2",
     "arms": [
-      {"arm": "G1",   "group": "g", "name": "일반 RAG",      "sub": "임베딩만",          "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "G2",   "group": "g", "name": "일반 RAG",      "sub": "BM25만",            "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "G2-K", "group": "g", "name": "일반 RAG",      "sub": "BM25만 · Kiwi",     "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R0",   "group": "r", "name": "AutoRAG Agent", "sub": "기본",              "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R1",   "group": "r", "name": "AutoRAG Agent", "sub": "+ 임베딩",          "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R2",   "group": "r", "name": "AutoRAG Agent", "sub": "+ 리랭커",          "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R3",   "group": "r", "name": "AutoRAG Agent", "sub": "+ 지식 그래프",     "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R4",   "group": "r", "name": "AutoRAG Agent", "sub": "BM25만",            "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R5",   "group": "r", "name": "AutoRAG Agent", "sub": "모두 합침",         "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R4-X", "group": "r", "name": "AutoRAG Agent", "sub": "BM25만 · Kiwi 없음", "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R4-K", "group": "r", "name": "AutoRAG Agent", "sub": "BM25만 · Kiwi",     "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R0-X", "group": "r", "name": "AutoRAG Agent", "sub": "기본 · Kiwi 없음",  "correct": null, "n": null, "acc": null, "ci": null, "note": null},
-      {"arm": "R0-K", "group": "r", "name": "AutoRAG Agent", "sub": "기본 · Kiwi",       "correct": null, "n": null, "acc": null, "ci": null, "note": null}
+      {"arm": "G1", "code": "G1", "group": "g", "components": "일반 RAG: text-embedding-v4 밀집 임베딩, cosine, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "G2", "code": "G2", "group": "g", "components": "일반 RAG: Okapi BM25, 단어 + 한글 음절 2-gram, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "G2-K", "code": "G2-K", "group": "k", "components": "일반 RAG: Okapi BM25 + Kiwi cong 형태소, 1000자 청크 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R0 Agent", "code": "R0", "group": "r", "components": "Agent: BM25 + 희소 KURE", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R1 Agent", "code": "R1", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 밀집 임베딩", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R2-in Agent", "code": "R2-in", "group": "r", "components": "Agent: BM25 + 희소 KURE + qwen3-rerank(topN25, 로컬 프로토콜 어댑터)", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R3 RRF + GEN", "code": "R3", "group": "r", "components": "Agent(R0: BM25 + 희소 KURE) → Agent 밖 지식 그래프 후보 RRF(k=60) → GEN-v1 top5", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R4 Agent", "code": "R4", "group": "r", "components": "Agent: BM25 단독, 원본 색인", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R4-X Agent", "code": "R4-X", "group": "k", "components": "Agent: BM25 단독, 원문 미러 X", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R4-K Agent", "code": "R4-K", "group": "k", "components": "Agent: BM25 단독 + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 300, "status": "완료", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R5 RRF + GEN", "code": "R5", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), Agent topK25 → Agent 밖 지식 그래프 RRF(k=60) → GEN-v1 top5", "target_n": 300, "n": 100, "status": "미완", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R5 raw Agent top25", "code": "R5", "group": "r", "components": "Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), 원시 Agent topK25 답변(그래프 RRF 전)", "target_n": 300, "n": 100, "status": "미완", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R0-X Agent", "code": "R0-X", "group": "k", "components": "Agent: BM25 + 희소 KURE, 원문 미러 X", "target_n": 300, "n": 0, "status": "시작 전", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null},
+      {"arm": "R0-K Agent", "code": "R0-K", "group": "k", "components": "Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문", "target_n": 300, "n": 0, "status": "시작 전", "correct": null, "acc": null, "ci": null, "failures": null, "paired": null}
     ]
   },
   "stage2": {
     "answer_model": "qwen4-max",
     "judge_model": "qwen3.8-max",
     "from_arm": null,
-    "correct": null, "n": null, "acc": null, "ci": null
+    "aggregate_key": null,
+    "correct": null,
+    "n": null,
+    "target_n": null,
+    "acc": null,
+    "ci": null,
+    "failures": null,
+    "paired": null
   },
   "usage": {
     "source": "report.py",
@@ -36,8 +44,7 @@
     "price_basis": "정가표 기준 추정"
   },
   "select": {
-    "max_rows": 5,
-    "prefer_n": 100,
-    "fallback_rows": ["G1", "G2", "R0", "R3", "R5"]
+    "question_set": "all",
+    "question_set_n": 300
   }
 }
