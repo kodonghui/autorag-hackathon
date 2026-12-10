@@ -4,13 +4,14 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from v2_gen import ROOT, READY, CELLS, check_budget, read_jsonl, summarize, kst, now
+from v2_gen import ROOT, READY, CELLS, check_budget, read_jsonl, summarize, kst, now, lease_active, SLOTS
 
 LIB=Path(__file__).parent
 PYTHON=sys.executable
 KIWI='/home/orca/work/qwen-kiwi-exp/.venv/bin/python'
 PRIORITY=(1,6,2,3,4,5,14,15)
 ACTIVE={}
+FAILED={}
 STOPFILE=ROOT/'GEN-stop'
 
 def readiness(cell):
@@ -83,10 +84,13 @@ def report(stopped=None):
            '- 검증: 동결 SHA-256 및 청크/문항 ID 확인, 개별 칸 summary.json.',
            '- 항목 319 댓글 시도: Orca CLI가 봇 전용 권한 오류로 거절.',
            '- 다음: '+(stopped or '미완료 칸은 준비 신호부터 실행; 완료 칸 재실행 없음.')]
+    for cell,error in FAILED.items():text.append(f'- 칸 #{cell} 미완료: {error}; {ROOT/str(cell)/"run.log"}')
     (ROOT/'GEN-REPORT.md').write_text('\n'.join(text)+'\n')
 
 def main():
     done=set(); failures={}
+    last_ready=0.
+    ready_cells=set()
     while len(done)<len(PRIORITY):
         if STOPFILE.exists(): raise RuntimeError('manual stop')
         check_budget()
@@ -98,18 +102,29 @@ def main():
                 key=(cell,phase,split)
                 failures[key]=failures.get(key,0)+1
                 print(kst(now()),'phase failed',key,rc,'attempt',failures[key],flush=True)
-                if failures[key]>=2: raise RuntimeError(f'cell {cell} {phase} {split} failed twice')
+                check_budget()
+                if failures[key]>=2:
+                    FAILED[cell]=f'{phase} {split} 2회 실패'
+                    done.add(cell)
+                    summarize(cell)
+                    report()
             elif phase=='summary':
                 done.add(cell);report()
+        if time.monotonic()-last_ready>=30:
+            ready_cells={c for c in PRIORITY if readiness(c)}
+            last_ready=time.monotonic()
         for cell in PRIORITY:
-            if cell in ACTIVE or cell in done or not readiness(cell) or active_manual(cell): continue
+            if cell in ACTIVE or cell in done or cell not in ready_cells or active_manual(cell): continue
             phase=next_phase(cell)
             if phase is None: continue
             if len(ACTIVE)>=2:break
-            workers=4 if kst(now())<'2026-12-10T17:10:00+09:00' else 8
+            workers=4 if lease_active() else 8
             launch(cell,*phase,workers)
-        if len(done)<len(PRIORITY):time.sleep(30)
+        if len(done)<len(PRIORITY):time.sleep(2 if ACTIVE else 30)
     for cell in PRIORITY:summarize(cell)
+    if FAILED:
+        report('일부 칸 미완료. 나머지 칸 결과 취합 및 README 반영은 코디네이터가 진행.')
+        sys.exit(1)
     report('완료. 결과 취합 및 README 반영은 코디네이터가 진행.')
 
 if __name__=='__main__':
@@ -120,6 +135,11 @@ if __name__=='__main__':
             if proc.poll() is None: proc.terminate()
         for proc,_,_ in ACTIVE.values():
             proc.wait()
+            # Only remove leases belonging to our now-exited child.
+            for p in SLOTS.glob('[0-7]'):
+                try:
+                    if json.loads(p.read_text()).get('pid')==proc.pid:p.unlink()
+                except (ValueError,OSError):pass
         for cell in PRIORITY:
             if (ROOT/str(cell)/'freeze.json').exists():
                 try:summarize(cell)
