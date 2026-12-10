@@ -1,5 +1,12 @@
 {
-  "schema_version": 1,
+  "files": 1062,
+  "total_mb": 26.6,
+  "parsed": 976,
+  "masked": null,
+  "chunks": 1724,
+  "chunk_note": "평균 545자",
+  "index_mb": 15.1,
+  "schema_version": 2,
   "measured_at_kst": "2026-12-10T16:06:11+09:00",
   "scope": "부트캠프 1,062개 원본 파일과 기존 R0 MinSync 원본 색인(Read-only), 기존 실험 산출물. 자료·색인 재생성 및 Qwen 호출 없음.",
   "raw_documents": {
@@ -88,122 +95,6 @@
       "python3 -c 'import json; from pathlib import Path; p=Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"'); s=json.load(open(p/'\"'\"'summary.json'\"'\"')); v=json.load(open(p/'\"'\"'validation.json'\"'\"')); print({k:s[k] for k in ('\"'\"'files'\"'\"','\"'\"'formats'\"'\"','\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'scan_pdf'\"'\"')},'\"'\"'validation'\"'\"', {k:v[k] for k in ('\"'\"'triples'\"'\"','\"'\"'schema_triples'\"'\"','\"'\"'failures'\"'\"')},'\"'\"'replay'\"'\"',json.load(open(p/'\"'\"'replay.json'\"'\"')))'"
     ],
     "method": "Lance 논리 행 path에서 files/ 및 최종 .md를 제거하여 원본 상대경로와 집합 비교; 고유 파일 수. 1,062개 모두 원본 형식 확장자로 분류."
-  },
-  "chunks": {
-    "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
-    "n": 1724,
-    "unique_ids_n": 1724,
-    "dataset_version": 104,
-    "recorded_n": 1724,
-    "record_source": "/home/orca/work/qwen-prep/index/bootcamp1062.chunks.json",
-    "sparse_nonempty_chunks_n": 1724,
-    "sparse_model_chunk_counts": {
-      "nlpai-lab/KURE-Sparse-nano": 1724
-    },
-    "sparse_index_entries_n": 1825368,
-    "length": {
-      "unicode_characters": {
-        "n": 1724,
-        "sum": 939312,
-        "mean": 544.8445475638051,
-        "median": 496.0,
-        "min": 81,
-        "max": 1421
-      },
-      "utf8_bytes": {
-        "n": 1724,
-        "sum": 1500938,
-        "mean": 870.6136890951276,
-        "median": 814.5,
-        "min": 109,
-        "max": 2283
-      },
-      "KURE_tokenizer_tokens": {
-        "n": 1724,
-        "sum": 556199,
-        "mean": 322.6212296983759,
-        "median": 292.0,
-        "min": 48,
-        "max": 873
-      },
-      "tokenizer_path": "/home/orca/work/qwen-prep/home/.cache/im-not-llm/models/models--nlpai-lab--KURE-Sparse-nano/snapshots/a2ad884bbb6e8d03f3b5f3973548047bdffb27d4/tokenizer.json",
-      "tokenizer_version": "0.23.3",
-      "token_count_definition": "저장된 text(heading context 포함)를 로컬 KURE-Sparse-nano tokenizer로 직접 인코딩; special tokens, passage prefix, padding, truncation 제외. Qwen 호출량 및 Qwen 답변 모델 토큰과 다름.",
-      "measurement_commands": [
-        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); f=lambda a: (len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a)); print('\"'\"'n,total,mean,median,min,max'\"'\"'); print('\"'\"'chars'\"'\"',f([len(s) for s in x]));print('\"'\"'utf8bytes'\"'\"',f([len(s.encode('\"'\"'utf-8'\"'\"')) for s in x]))'",
-        "PYTHONPATH=/home/orca/work/nagalge-verify/out/tools/venv/lib/python3.12/site-packages /home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; from tokenizers import Tokenizer; t=Tokenizer.from_file('\"'\"'/home/orca/work/qwen-prep/home/.cache/im-not-llm/models/models--nlpai-lab--KURE-Sparse-nano/snapshots/a2ad884bbb6e8d03f3b5f3973548047bdffb27d4/tokenizer.json'\"'\"'); t.no_truncation(); t.no_padding(); x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); a=[len(e.ids) for e in t.encode_batch(x,add_special_tokens=False)]; print('\"'\"'n,total,mean,median,min,max'\"'\"',len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a))'"
-      ]
-    },
-    "config": {
-      "source_paths": [
-        "/home/orca/work/qwen-prep/index/bootcamp1062/config.json",
-        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml"
-      ],
-      "minsync_version": "minsync 0.7.10",
-      "minsync_source_commit": "85cbfa861b4c49bfec6c60b1c7dec1f049aad64a",
-      "maxChunkSize": 4096,
-      "max_chunk_size": 4096,
-      "max_chunk_size_unit": "line-cdc의 보수적 토큰 상한 추정 단위(문자/바이트 아님).",
-      "chunker_id": "line-cdc",
-      "delimiters_configured": "\n.?!",
-      "heading_context": true,
-      "fixed_sliding_window_overlap_tokens": 0,
-      "overlap_definition": "고정 길이 슬라이딩 겹침 없음. 본문 줄 경계 기반 content-defined chunking(CDC), 긴 행 분할; 표 헤더와 출처/제목 문맥은 반복될 수 있으므로 실제 전체 text의 모든 중복이 0이라는 뜻은 아님.",
-      "dense_embedder": "none",
-      "sparse_encoder": "native:nlpai-lab/KURE-Sparse-nano",
-      "sparse_passage_prefix": "[D] ",
-      "sparse_max_length_configured": null,
-      "sparse_max_length_default_tokens": 2048,
-      "sparse_90pct_budget_tokens": 1843,
-      "prefix_upper_estimate_tokens": 3,
-      "effective_chunk_cap_estimate_tokens_including_heading": 1840,
-      "heading_reserve_estimate_tokens": 230,
-      "effective_body_cap_estimate_tokens": 1610,
-      "cdc_minimum_target_estimate_tokens": 402,
-      "cdc_average_target_estimate_tokens": 805,
-      "bm25_enabled": true,
-      "bm25_language": "multilingual",
-      "derived_cap_formula": "min(4096,floor(2048*0.9)-3)=1840; heading reserve=floor(1840/8)=230; body=1610. MinSync 버전 소스의 상한 추정치 계산이며 KURE 실측 토큰 최대값이 아님.",
-      "source_urls": {
-        "line_cdc_method": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L135-L164",
-        "line_cdc_no_overlap_and_table_headers": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L186-L235",
-        "line_cdc_buffer_and_emit": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L419-L480",
-        "line_cdc_cap_test": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L805-L837",
-        "heading_context": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/heading.rs#L15-L83",
-        "default_sparse_context": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/config/model.rs#L250-L285",
-        "encoder_budget": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/embedder/context_limit.rs#L46-L49"
-      },
-      "measurement_commands": [
-        "python3 -c 'import json,tomllib; a=json.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/config.json'\"'\"')); c=tomllib.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml'\"'\"','\"'\"'rb'\"'\"')); print('\"'\"'maxChunkSize'\"'\"',a['\"'\"'minSync'\"'\"']['\"'\"'maxChunkSize'\"'\"'],'\"'\"'chunker'\"'\"',c['\"'\"'chunker'\"'\"'],'\"'\"'sparse'\"'\"', {k:c['\"'\"'sparse'\"'\"'].get(k) for k in ('\"'\"'id'\"'\"','\"'\"'max_length'\"'\"','\"'\"'passage_prefix'\"'\"')}, '\"'\"'embedder'\"'\"',c['\"'\"'embedder'\"'\"']['\"'\"'id'\"'\"'],'\"'\"'bm25'\"'\"',c['\"'\"'bm25'\"'\"'])'",
-        "/home/orca/work/qwen-prep/tools/bin/minsync --version",
-        "gh api repos/NomaDamas/MinSync/commits/v0.7.10 --jq .sha",
-        "gh api 'repos/NomaDamas/MinSync/contents/src/chunker/line_cdc.rs?ref=v0.7.10' --jq .content | base64 -d",
-        "gh api 'repos/NomaDamas/MinSync/contents/src/chunker/heading.rs?ref=v0.7.10' --jq .content | base64 -d",
-        "gh api 'repos/NomaDamas/MinSync/contents/src/config/model.rs?ref=v0.7.10' --jq .content | base64 -d",
-        "gh api 'repos/NomaDamas/MinSync/contents/src/embedder/context_limit.rs?ref=v0.7.10' --jq .content | base64 -d"
-      ]
-    },
-    "R0_index_identity": {
-      "source_paths": [
-        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/arms/R0.md",
-        "/home/orca/work/qwen-exp/results/ALL300/R0/test.freeze.json",
-        "/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/store/documents.lance",
-        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml",
-        "/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/config.toml"
-      ],
-      "R0_chunks_n": 1724,
-      "exact_id_path_text_match": true,
-      "minsync_config_sha256": "414e1c11a06053bb8b7aa14e6204a41694e731a08a7dd80ff271b90a56b6e5df",
-      "freeze_config_sha256_match": true,
-      "measurement_commands": [
-        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; f=lambda p:{(r['\"'\"'id'\"'\"'],r['\"'\"'path'\"'\"'],r['\"'\"'text'\"'\"']) for r in lance.dataset(p).to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'text'\"'\"']).to_pylist()}; print(f('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"')==f('\"'\"'/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/store/documents.lance'\"'\"'))'",
-        "sha256sum /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml /home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/config.toml",
-        "python3 -c 'import json; print(json.load(open('\"'\"'/home/orca/work/qwen-exp/results/ALL300/R0/test.freeze.json'\"'\"'))['\"'\"'index_config_sha256'\"'\"'])'"
-      ]
-    },
-    "measurement_commands": [
-      "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); r=d.to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'sparse_model'\"'\"','\"'\"'sparse_indices'\"'\"']).to_pylist(); indexed={x['\"'\"'path'\"'\"'][6:-3] for x in r}; raw={p.relative_to(Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"')).as_posix() for p in Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale/documents'\"'\"').rglob('\"'\"'*'\"'\"') if p.is_file()}; f=lambda xs:dict(sorted(Counter(Path(s).suffix.lower().lstrip('\"'\"'.'\"'\"') for s in xs).items())); print('\"'\"'chunks'\"'\"',len(r),'\"'\"'unique ids'\"'\"',len({x['\"'\"'id'\"'\"'] for x in r}),'\"'\"'indexed'\"'\"',len(indexed),f(indexed),'\"'\"'excluded'\"'\"',len(raw-indexed),f(raw-indexed),'\"'\"'models'\"'\"',dict(Counter(x['\"'\"'sparse_model'\"'\"'] for x in r)),'\"'\"'nonempty sparse'\"'\"',sum(bool(x['\"'\"'sparse_indices'\"'\"']) for x in r),'\"'\"'sparse entries'\"'\"',sum(len(x['\"'\"'sparse_indices'\"'\"']) for x in r))'"
-    ]
   },
   "knowledge_table": {
     "recorded_first_version_rows_n": 2845,
@@ -357,7 +248,7 @@
       "characters_max": 1421,
       "KURE_tokens_mean": 322.6212296983759,
       "KURE_tokens_max": 873,
-      "provenance": "위 chunks, index_coverage 절의 실측 및 설정·소스 참조; 같은 값.",
+      "provenance": "위 chunk_details, index_coverage 절의 실측 및 설정·소스 참조; 같은 값.",
       "measurement_commands": [
         "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); r=d.to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'sparse_model'\"'\"','\"'\"'sparse_indices'\"'\"']).to_pylist(); indexed={x['\"'\"'path'\"'\"'][6:-3] for x in r}; raw={p.relative_to(Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"')).as_posix() for p in Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale/documents'\"'\"').rglob('\"'\"'*'\"'\"') if p.is_file()}; f=lambda xs:dict(sorted(Counter(Path(s).suffix.lower().lstrip('\"'\"'.'\"'\"') for s in xs).items())); print('\"'\"'chunks'\"'\"',len(r),'\"'\"'unique ids'\"'\"',len({x['\"'\"'id'\"'\"'] for x in r}),'\"'\"'indexed'\"'\"',len(indexed),f(indexed),'\"'\"'excluded'\"'\"',len(raw-indexed),f(raw-indexed),'\"'\"'models'\"'\"',dict(Counter(x['\"'\"'sparse_model'\"'\"'] for x in r)),'\"'\"'nonempty sparse'\"'\"',sum(bool(x['\"'\"'sparse_indices'\"'\"']) for x in r),'\"'\"'sparse entries'\"'\"',sum(len(x['\"'\"'sparse_indices'\"'\"']) for x in r))'",
         "python3 -c 'import json,tomllib; a=json.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/config.json'\"'\"')); c=tomllib.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml'\"'\"','\"'\"'rb'\"'\"')); print('\"'\"'maxChunkSize'\"'\"',a['\"'\"'minSync'\"'\"']['\"'\"'maxChunkSize'\"'\"'],'\"'\"'chunker'\"'\"',c['\"'\"'chunker'\"'\"'],'\"'\"'sparse'\"'\"', {k:c['\"'\"'sparse'\"'\"'].get(k) for k in ('\"'\"'id'\"'\"','\"'\"'max_length'\"'\"','\"'\"'passage_prefix'\"'\"')}, '\"'\"'embedder'\"'\"',c['\"'\"'embedder'\"'\"']['\"'\"'id'\"'\"'],'\"'\"'bm25'\"'\"',c['\"'\"'bm25'\"'\"'])'",
@@ -616,5 +507,162 @@
         "https://github.com/kodonghui/hackathon-workspace/blob/73305e86f944ef5261d525f563ca129783aed03c/qwen-autorag-final/prep/LAPTOP-SETUP.md"
       ]
     }
-  ]
+  ],
+  "chunk_details": {
+    "source_path": "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance",
+    "n": 1724,
+    "unique_ids_n": 1724,
+    "dataset_version": 104,
+    "recorded_n": 1724,
+    "record_source": "/home/orca/work/qwen-prep/index/bootcamp1062.chunks.json",
+    "sparse_nonempty_chunks_n": 1724,
+    "sparse_model_chunk_counts": {
+      "nlpai-lab/KURE-Sparse-nano": 1724
+    },
+    "sparse_index_entries_n": 1825368,
+    "length": {
+      "unicode_characters": {
+        "n": 1724,
+        "sum": 939312,
+        "mean": 544.8445475638051,
+        "median": 496.0,
+        "min": 81,
+        "max": 1421
+      },
+      "utf8_bytes": {
+        "n": 1724,
+        "sum": 1500938,
+        "mean": 870.6136890951276,
+        "median": 814.5,
+        "min": 109,
+        "max": 2283
+      },
+      "KURE_tokenizer_tokens": {
+        "n": 1724,
+        "sum": 556199,
+        "mean": 322.6212296983759,
+        "median": 292.0,
+        "min": 48,
+        "max": 873
+      },
+      "tokenizer_path": "/home/orca/work/qwen-prep/home/.cache/im-not-llm/models/models--nlpai-lab--KURE-Sparse-nano/snapshots/a2ad884bbb6e8d03f3b5f3973548047bdffb27d4/tokenizer.json",
+      "tokenizer_version": "0.23.3",
+      "token_count_definition": "저장된 text(heading context 포함)를 로컬 KURE-Sparse-nano tokenizer로 직접 인코딩; special tokens, passage prefix, padding, truncation 제외. Qwen 호출량 및 Qwen 답변 모델 토큰과 다름.",
+      "measurement_commands": [
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); f=lambda a: (len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a)); print('\"'\"'n,total,mean,median,min,max'\"'\"'); print('\"'\"'chars'\"'\"',f([len(s) for s in x]));print('\"'\"'utf8bytes'\"'\"',f([len(s.encode('\"'\"'utf-8'\"'\"')) for s in x]))'",
+        "PYTHONPATH=/home/orca/work/nagalge-verify/out/tools/venv/lib/python3.12/site-packages /home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); import statistics; from tokenizers import Tokenizer; t=Tokenizer.from_file('\"'\"'/home/orca/work/qwen-prep/home/.cache/im-not-llm/models/models--nlpai-lab--KURE-Sparse-nano/snapshots/a2ad884bbb6e8d03f3b5f3973548047bdffb27d4/tokenizer.json'\"'\"'); t.no_truncation(); t.no_padding(); x=d.to_table(columns=['\"'\"'text'\"'\"']).column('\"'\"'text'\"'\"').to_pylist(); a=[len(e.ids) for e in t.encode_batch(x,add_special_tokens=False)]; print('\"'\"'n,total,mean,median,min,max'\"'\"',len(a),sum(a),statistics.mean(a),statistics.median(a),min(a),max(a))'"
+      ]
+    },
+    "config": {
+      "source_paths": [
+        "/home/orca/work/qwen-prep/index/bootcamp1062/config.json",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml"
+      ],
+      "minsync_version": "minsync 0.7.10",
+      "minsync_source_commit": "85cbfa861b4c49bfec6c60b1c7dec1f049aad64a",
+      "maxChunkSize": 4096,
+      "max_chunk_size": 4096,
+      "max_chunk_size_unit": "line-cdc의 보수적 토큰 상한 추정 단위(문자/바이트 아님).",
+      "chunker_id": "line-cdc",
+      "delimiters_configured": "\n.?!",
+      "heading_context": true,
+      "fixed_sliding_window_overlap_tokens": 0,
+      "overlap_definition": "고정 길이 슬라이딩 겹침 없음. 본문 줄 경계 기반 content-defined chunking(CDC), 긴 행 분할; 표 헤더와 출처/제목 문맥은 반복될 수 있으므로 실제 전체 text의 모든 중복이 0이라는 뜻은 아님.",
+      "dense_embedder": "none",
+      "sparse_encoder": "native:nlpai-lab/KURE-Sparse-nano",
+      "sparse_passage_prefix": "[D] ",
+      "sparse_max_length_configured": null,
+      "sparse_max_length_default_tokens": 2048,
+      "sparse_90pct_budget_tokens": 1843,
+      "prefix_upper_estimate_tokens": 3,
+      "effective_chunk_cap_estimate_tokens_including_heading": 1840,
+      "heading_reserve_estimate_tokens": 230,
+      "effective_body_cap_estimate_tokens": 1610,
+      "cdc_minimum_target_estimate_tokens": 402,
+      "cdc_average_target_estimate_tokens": 805,
+      "bm25_enabled": true,
+      "bm25_language": "multilingual",
+      "derived_cap_formula": "min(4096,floor(2048*0.9)-3)=1840; heading reserve=floor(1840/8)=230; body=1610. MinSync 버전 소스의 상한 추정치 계산이며 KURE 실측 토큰 최대값이 아님.",
+      "source_urls": {
+        "line_cdc_method": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L135-L164",
+        "line_cdc_no_overlap_and_table_headers": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L186-L235",
+        "line_cdc_buffer_and_emit": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L419-L480",
+        "line_cdc_cap_test": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/line_cdc.rs#L805-L837",
+        "heading_context": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/chunker/heading.rs#L15-L83",
+        "default_sparse_context": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/config/model.rs#L250-L285",
+        "encoder_budget": "https://github.com/NomaDamas/MinSync/blob/85cbfa861b4c49bfec6c60b1c7dec1f049aad64a/src/embedder/context_limit.rs#L46-L49"
+      },
+      "measurement_commands": [
+        "python3 -c 'import json,tomllib; a=json.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/config.json'\"'\"')); c=tomllib.load(open('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml'\"'\"','\"'\"'rb'\"'\"')); print('\"'\"'maxChunkSize'\"'\"',a['\"'\"'minSync'\"'\"']['\"'\"'maxChunkSize'\"'\"'],'\"'\"'chunker'\"'\"',c['\"'\"'chunker'\"'\"'],'\"'\"'sparse'\"'\"', {k:c['\"'\"'sparse'\"'\"'].get(k) for k in ('\"'\"'id'\"'\"','\"'\"'max_length'\"'\"','\"'\"'passage_prefix'\"'\"')}, '\"'\"'embedder'\"'\"',c['\"'\"'embedder'\"'\"']['\"'\"'id'\"'\"'],'\"'\"'bm25'\"'\"',c['\"'\"'bm25'\"'\"'])'",
+        "/home/orca/work/qwen-prep/tools/bin/minsync --version",
+        "gh api repos/NomaDamas/MinSync/commits/v0.7.10 --jq .sha",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/chunker/line_cdc.rs?ref=v0.7.10' --jq .content | base64 -d",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/chunker/heading.rs?ref=v0.7.10' --jq .content | base64 -d",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/config/model.rs?ref=v0.7.10' --jq .content | base64 -d",
+        "gh api 'repos/NomaDamas/MinSync/contents/src/embedder/context_limit.rs?ref=v0.7.10' --jq .content | base64 -d"
+      ]
+    },
+    "R0_index_identity": {
+      "source_paths": [
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/arms/R0.md",
+        "/home/orca/work/qwen-exp/results/ALL300/R0/test.freeze.json",
+        "/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/store/documents.lance",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml",
+        "/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/config.toml"
+      ],
+      "R0_chunks_n": 1724,
+      "exact_id_path_text_match": true,
+      "minsync_config_sha256": "414e1c11a06053bb8b7aa14e6204a41694e731a08a7dd80ff271b90a56b6e5df",
+      "freeze_config_sha256_match": true,
+      "measurement_commands": [
+        "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; f=lambda p:{(r['\"'\"'id'\"'\"'],r['\"'\"'path'\"'\"'],r['\"'\"'text'\"'\"']) for r in lance.dataset(p).to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'text'\"'\"']).to_pylist()}; print(f('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"')==f('\"'\"'/home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/store/documents.lance'\"'\"'))'",
+        "sha256sum /home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/config.toml /home/orca/work/qwen-exp/ws/R0/.autorag/minsync/.minsync/config.toml",
+        "python3 -c 'import json; print(json.load(open('\"'\"'/home/orca/work/qwen-exp/results/ALL300/R0/test.freeze.json'\"'\"'))['\"'\"'index_config_sha256'\"'\"'])'"
+      ]
+    },
+    "measurement_commands": [
+      "/home/orca/work/qwen-kiwi-exp/.venv/bin/python3 -c 'import lance; from pathlib import Path; from collections import Counter; d=lance.dataset('\"'\"'/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/minsync/.minsync/store/documents.lance'\"'\"'); r=d.to_table(columns=['\"'\"'id'\"'\"','\"'\"'path'\"'\"','\"'\"'sparse_model'\"'\"','\"'\"'sparse_indices'\"'\"']).to_pylist(); indexed={x['\"'\"'path'\"'\"'][6:-3] for x in r}; raw={p.relative_to(Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale'\"'\"')).as_posix() for p in Path('\"'\"'/home/orca/data/bootcamp-dummynator-scale/documents'\"'\"').rglob('\"'\"'*'\"'\"') if p.is_file()}; f=lambda xs:dict(sorted(Counter(Path(s).suffix.lower().lstrip('\"'\"'.'\"'\"') for s in xs).items())); print('\"'\"'chunks'\"'\"',len(r),'\"'\"'unique ids'\"'\"',len({x['\"'\"'id'\"'\"'] for x in r}),'\"'\"'indexed'\"'\"',len(indexed),f(indexed),'\"'\"'excluded'\"'\"',len(raw-indexed),f(raw-indexed),'\"'\"'models'\"'\"',dict(Counter(x['\"'\"'sparse_model'\"'\"'] for x in r)),'\"'\"'nonempty sparse'\"'\"',sum(bool(x['\"'\"'sparse_indices'\"'\"']) for x in r),'\"'\"'sparse entries'\"'\"',sum(len(x['\"'\"'sparse_indices'\"'\"']) for x in r))'"
+    ]
+  },
+  "presentation_field_sources": {
+    "files": {
+      "source_json_path": "raw_documents.documents_n",
+      "definition": "원본 파일 실측 개수"
+    },
+    "total_mb": {
+      "source_json_path": "raw_documents.size_bytes_du_sb",
+      "calculation": "round(bytes / 1000000, 1)",
+      "unit": "decimal MB"
+    },
+    "parsed": {
+      "source_json_path": "index_coverage.indexed_documents_n",
+      "definition": "비어 있지 않은 파싱 결과가 기존 R0 색인에 실제 들어간 원본 문서 수; 스테이징 986건과 구분"
+    },
+    "masked": {
+      "source_json_path": null,
+      "definition": "전체 자료 처리 중 개인정보 가리기가 적용된 문서 수 실측 기록 없음; null은 미확인으로 0건 또는 976건이라는 뜻이 아님",
+      "checked_sources": [
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/TRACING.md",
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/lstrace.mjs",
+        "/home/orca/orca/workspaces/autorag-hackathon/retrieval-exp/experiments/lib/lstrace.py",
+        "/home/orca/work/qwen-prep/index/bootcamp1062/ws/.autorag/.minsync-autorag-staging.json"
+      ],
+      "note": "문서 단위 마스킹 처리 수는 추적 전송/로컬 trace 마스킹 기록과 다른 단위이므로 대체하지 않음"
+    },
+    "chunks": {
+      "source_json_path": "chunk_details.n",
+      "definition": "기존 R0 Lance 논리 청크 행 수, 1,724개"
+    },
+    "chunk_note": {
+      "source_json_path": "chunk_details.length.unicode_characters.mean",
+      "calculation": "round(mean)",
+      "unit": "Unicode 문자"
+    },
+    "index_mb": {
+      "source_json_path": "index_size.combined_store.apparent_bytes",
+      "calculation": "round(bytes / 1000000, 1)",
+      "unit": "decimal MB"
+    },
+    "schema_note": "최상위 chunks는 덱 호환용 숫자; 이전 chunks 객체의 측정·설정·근거는 chunk_details로 이름만 바꿈. 원 단위 실측값은 그대로 유지."
+  }
 }
