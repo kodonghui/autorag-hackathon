@@ -19,7 +19,7 @@ const roleNames={A:'전임자',C:'상급자',B:'후임자'};
 let path=location.pathname.replace(/\/$/,'')||'/';
 let role=sessionStorage.getItem('autorag.role')||routes[path]?.[0]||'A';
 if(!home[role])role='A';
-let epoch=0, controller, info=null, data=null, busy=false, message=null, timer, loading=false;
+let epoch=0, controller, info=null, data=null, busy=false, message=null, timer, loading=false, serial=0;
 const ui={};
 export const esc=(x)=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const badge=(x,t='neutral')=>'<span class="badge '+esc(t)+'">'+esc(x)+'</span>';
@@ -31,6 +31,8 @@ export const ver=(v)=>v==null?'—':'v'+v;
 export const fmtDate=(x)=>x?new Date(x).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}):'—';
 export const statusText={collecting:'자료 수집 중',processing:'자료 처리 중',draft:'초안 작성 중',pending:'승인 대기',approved:'승인 완료'};
 export const statusTone={collecting:'neutral',processing:'blue',draft:'blue',pending:'amber',approved:'green'};
+export const head=(title,desc,actions='',eyebrow='PJ-018')=>'<div class="page-head"><div><span class="eyebrow">'+esc(eyebrow)+'</span><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></div><div class="actions">'+actions+'</div></div>';
+export const stat=(label,value,caption='')=>'<div class="stat"><label>'+esc(label)+'</label><strong>'+esc(value)+'</strong><span class="small">'+esc(caption)+'</span></div>';
 function renderShell(){
   document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));
   header.innerHTML=(mockMode?badge('모의 응답','amber'):'')+'<span class="case-id">PJ-018</span>'+badge(statusText[info?.status]||'조회 중',statusTone[info?.status]);
@@ -51,24 +53,24 @@ function render(){
   frame(screen.render(ctx()));
 }
 async function refresh({quiet=false}={}){
-  const token=epoch, r=role, p=path, s=controller.signal;
+  const token=epoch, revision=++serial, r=role, p=path, s=controller.signal;
   if(!quiet){loading=true;render();}
   try{
     if(routes[p]?.[0]!==r)return;
     const fresh=await api.case(r,s);
-    if(token!==epoch)return;
+    if(token!==epoch||revision!==serial)return;
     const next=await (screens[p]?.load?.(r,fresh,s,ui)??null);
-    if(token!==epoch)return;
+    if(token!==epoch||revision!==serial)return;
     const changed=JSON.stringify(info)!==JSON.stringify(fresh)||JSON.stringify(data)!==JSON.stringify(next);
     info=fresh;
     if(quiet && (busy || dialog.open || main.contains(document.activeElement)&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))){renderShell();return;}
     data=next;loading=false;
     if(!quiet||changed)render();
   }catch(e){
-    if(token!==epoch||e.name==='AbortError')return;
+    if(token!==epoch||revision!==serial||e.name==='AbortError')return;
     loading=false;
     if(!quiet||!data){setMessage({text:e.message,tone:e.status===403?'permission':'error',items:e.items});render();}
-  }finally{if(token===epoch)loading=false;}
+  }finally{if(token===epoch&&revision===serial)loading=false;}
 }
 async function mutate(fn,{success,after,refreshAfter=true}={}){
   if(busy)return;
@@ -81,7 +83,7 @@ async function mutate(fn,{success,after,refreshAfter=true}={}){
     if(token!==epoch)return;
     if(success)setMessage({tone:'success',text:typeof success==='function'?success(result):success});
     await after?.(result);
-    if(token===epoch&&refreshAfter)await refresh();
+    if(token===epoch&&refreshAfter){busy=false;await refresh();}
     return result;
   }catch(e){
     if(token!==epoch)return;

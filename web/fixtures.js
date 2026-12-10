@@ -212,6 +212,25 @@ export default {
           "stage": "extracted",
           "status": "done"
         }
+      ],
+      "processing": [
+        {
+          "id": "file-1",
+          "name": "발주서.docx",
+          "type": "docx",
+          "stage": "masked",
+          "status": "processing"
+        }
+      ],
+      "failed": [
+        {
+          "id": "file-1",
+          "name": "발주서.docx",
+          "type": "docx",
+          "stage": "masked",
+          "status": "failed",
+          "error": "자료 색인 실패"
+        }
       ]
     },
     "400": {
@@ -250,168 +269,16 @@ export default {
   "api05": {
     "200": {
       "normal": {
-        "status": "ok",
+        "status": "processing",
         "files": [
           {
             "id": "file-1",
             "name": "발주서.docx",
             "type": "docx",
-            "stage": "extracted",
-            "status": "done"
+            "stage": "uploaded",
+            "status": "queued"
           }
-        ],
-        "knowledge": [
-          {
-            "key": "quantity",
-            "label": "장비 수량",
-            "value": "6",
-            "date": "2026-04-05",
-            "source": {
-              "kind": "file",
-              "file": "발주서.docx",
-              "locator": "1쪽"
-            },
-            "previousValue": "5",
-            "reason": "장비 한 식 증설",
-            "id": "k1",
-            "isLatest": true,
-            "confirmedByA": true
-          }
-        ],
-        "draft": {
-          "status": "draft",
-          "reviewId": null,
-          "items": [
-            {
-              "key": "po_number",
-              "label": "발주 번호",
-              "value": "PJ-018-PO",
-              "source": {
-                "kind": "file",
-                "file": "발주서.docx",
-                "locator": "1쪽"
-              },
-              "state": "filled"
-            }
-          ],
-          "markdown": "# PJ-018",
-          "questions": [
-            {
-              "id": "question-1",
-              "itemKey": "next_inspection_date",
-              "text": "다음 정기 점검 날짜와 담당은?",
-              "state": "open"
-            }
-          ],
-          "basedOnVersion": null,
-          "canSubmit": false,
-          "missingItems": [
-            "next_inspection_date"
-          ]
-        }
-      },
-      "unfilled": {
-        "status": "ok",
-        "files": [
-          {
-            "id": "file-1",
-            "name": "발주서.docx",
-            "type": "docx",
-            "stage": "extracted",
-            "status": "done"
-          }
-        ],
-        "knowledge": [
-          {
-            "key": "quantity",
-            "label": "장비 수량",
-            "value": "6",
-            "date": "2026-04-05",
-            "source": {
-              "kind": "file",
-              "file": "발주서.docx",
-              "locator": "1쪽"
-            },
-            "previousValue": "5",
-            "reason": "장비 한 식 증설",
-            "id": "k1",
-            "isLatest": true,
-            "confirmedByA": true
-          },
-          {
-            "key": "open_issues",
-            "label": "진행 중 이슈·다음 할 일",
-            "value": null,
-            "date": null,
-            "source": {
-              "kind": "file",
-              "file": "회의록.docx",
-              "locator": "1쪽"
-            },
-            "previousValue": null,
-            "reason": null,
-            "id": "k2",
-            "isLatest": false,
-            "confirmedByA": false
-          }
-        ],
-        "draft": {
-          "status": "draft",
-          "reviewId": null,
-          "items": [
-            {
-              "key": "po_number",
-              "label": "발주 번호",
-              "value": "PJ-018-PO",
-              "source": {
-                "kind": "file",
-                "file": "발주서.docx",
-                "locator": "1쪽"
-              },
-              "state": "filled"
-            },
-            {
-              "key": "open_issues",
-              "label": "진행 중 이슈·다음 할 일",
-              "value": null,
-              "source": null,
-              "state": "empty",
-              "fileValue": null,
-              "candidates": [
-                {
-                  "key": "open_issues",
-                  "label": "진행 중 이슈·다음 할 일",
-                  "value": null,
-                  "date": null,
-                  "source": {
-                    "kind": "file",
-                    "file": "회의록.docx",
-                    "locator": "1쪽"
-                  },
-                  "previousValue": null,
-                  "reason": null,
-                  "id": "k2",
-                  "isLatest": false,
-                  "confirmedByA": false
-                }
-              ]
-            }
-          ],
-          "markdown": "# PJ-018",
-          "questions": [
-            {
-              "id": "question-1",
-              "itemKey": "next_inspection_date",
-              "text": "다음 정기 점검 날짜와 담당은?",
-              "state": "open"
-            }
-          ],
-          "basedOnVersion": null,
-          "canSubmit": false,
-          "missingItems": [
-            "open_issues"
-          ]
-        }
+        ]
       }
     },
     "400": {
@@ -485,16 +352,23 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
         "basedOnVersion": null,
         "canSubmit": false,
         "missingItems": [
-          "next_inspection_date"
-        ]
+          "open_issues"
+        ],
+        "bot_status": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -542,8 +416,14 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
@@ -551,7 +431,8 @@ export default {
         "canSubmit": false,
         "missingItems": [
           "open_issues"
-        ]
+        ],
+        "bot_status": "ok"
       }
     },
     "400": {
@@ -625,16 +506,23 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
         "basedOnVersion": null,
         "canSubmit": false,
         "missingItems": [
-          "next_inspection_date"
-        ]
+          "open_issues"
+        ],
+        "bot_status": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -682,8 +570,14 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
@@ -691,7 +585,47 @@ export default {
         "canSubmit": false,
         "missingItems": [
           "open_issues"
-        ]
+        ],
+        "bot_status": "ok"
+      },
+      "bot_failed": {
+        "status": "draft",
+        "reviewId": null,
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          }
+        ],
+        "markdown": "# PJ-018",
+        "questions": [
+          {
+            "id": "question-1",
+            "itemKey": "extra_next_inspection",
+            "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
+            "state": "open"
+          }
+        ],
+        "basedOnVersion": null,
+        "canSubmit": false,
+        "missingItems": [
+          "open_issues"
+        ],
+        "bot_status": "failed",
+        "bot_reason": "error"
       }
     },
     "400": {
@@ -749,16 +683,23 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
         "basedOnVersion": null,
         "canSubmit": false,
         "missingItems": [
-          "next_inspection_date"
-        ]
+          "open_issues"
+        ],
+        "bot_status": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -806,8 +747,14 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
@@ -815,7 +762,8 @@ export default {
         "canSubmit": false,
         "missingItems": [
           "open_issues"
-        ]
+        ],
+        "bot_status": "ok"
       }
     },
     "400": {
@@ -887,16 +835,23 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
         "basedOnVersion": null,
         "canSubmit": false,
         "missingItems": [
-          "next_inspection_date"
-        ]
+          "open_issues"
+        ],
+        "bot_status": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -944,8 +899,14 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
@@ -953,7 +914,8 @@ export default {
         "canSubmit": false,
         "missingItems": [
           "open_issues"
-        ]
+        ],
+        "bot_status": "ok"
       }
     },
     "400": {
@@ -1019,20 +981,45 @@ export default {
               "locator": "1쪽"
             },
             "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
           }
         ],
         "markdown": "# PJ-018",
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
-            "state": "open"
+            "state": "answered"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
+            "state": "unknown"
           }
         ],
         "basedOnVersion": null,
         "canSubmit": false,
-        "missingItems": []
+        "missingItems": [],
+        "bot_status": "ok"
       }
     },
     "400": {
@@ -1078,7 +1065,10 @@ export default {
         "error": {
           "code": "MISSING_ITEMS",
           "message": "요청을 처리할 수 없습니다"
-        }
+        },
+        "items": [
+          "open_issues"
+        ]
       }
     },
     "default": {
@@ -1108,11 +1098,69 @@ export default {
               "locator": "1쪽"
             },
             "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
           }
         ],
         "indexStatus": "building",
         "packageStatus": "building",
         "packageUrl": null
+      },
+      "replayed": {
+        "version": 1,
+        "approvedAt": "2026-12-10T15:00:00+09:00",
+        "cause": "approval",
+        "markdown": "# PJ-018",
+        "items": [
+          {
+            "key": "po_number",
+            "label": "발주 번호",
+            "value": "PJ-018-PO",
+            "source": {
+              "kind": "file",
+              "file": "발주서.docx",
+              "locator": "1쪽"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
+          }
+        ],
+        "indexStatus": "ready",
+        "packageStatus": "ready",
+        "packageUrl": "/api/cases/case-1/package?version=1"
       }
     },
     "400": {
@@ -1178,17 +1226,24 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
         "basedOnVersion": null,
         "canSubmit": false,
         "missingItems": [
-          "next_inspection_date"
+          "open_issues"
         ],
-        "rejectReason": "추가 확인 필요"
+        "rejectReason": "추가 확인 필요",
+        "bot_status": "ok"
       },
       "unfilled": {
         "status": "draft",
@@ -1236,8 +1291,14 @@ export default {
         "questions": [
           {
             "id": "question-1",
-            "itemKey": "next_inspection_date",
+            "itemKey": "extra_next_inspection",
             "text": "다음 정기 점검 날짜와 담당은?",
+            "state": "open"
+          },
+          {
+            "id": "question-2",
+            "itemKey": "extra_maintenance_contract",
+            "text": "유지보수 계약 체결 여부",
             "state": "open"
           }
         ],
@@ -1246,7 +1307,8 @@ export default {
         "missingItems": [
           "open_issues"
         ],
-        "rejectReason": "추가 확인 필요"
+        "rejectReason": "추가 확인 필요",
+        "bot_status": "ok"
       }
     },
     "400": {
@@ -1308,6 +1370,24 @@ export default {
               "locator": "1쪽"
             },
             "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
           }
         ],
         "indexStatus": "ready",
@@ -1330,6 +1410,24 @@ export default {
               "locator": "1쪽"
             },
             "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
           }
         ],
         "indexStatus": "ready",
@@ -1395,6 +1493,24 @@ export default {
                 "locator": "1쪽"
               },
               "state": "filled"
+            },
+            {
+              "key": "extra_next_inspection",
+              "label": "다음 정기 점검 날짜·담당",
+              "value": "2027-01-15 정기 점검, 담당 C",
+              "source": {
+                "kind": "A"
+              },
+              "state": "filled"
+            },
+            {
+              "key": "extra_maintenance_contract",
+              "label": "유지보수 계약 체결 여부",
+              "value": "모름",
+              "source": {
+                "kind": "A"
+              },
+              "state": "unknown"
             }
           ],
           "indexStatus": "ready",
@@ -1419,11 +1535,73 @@ export default {
                 "locator": "1쪽"
               },
               "state": "filled"
+            },
+            {
+              "key": "extra_next_inspection",
+              "label": "다음 정기 점검 날짜·담당",
+              "value": "2027-01-15 정기 점검, 담당 C",
+              "source": {
+                "kind": "A"
+              },
+              "state": "filled"
+            },
+            {
+              "key": "extra_maintenance_contract",
+              "label": "유지보수 계약 체결 여부",
+              "value": "모름",
+              "source": {
+                "kind": "A"
+              },
+              "state": "unknown"
             }
           ],
           "indexStatus": "ready",
           "packageStatus": "building",
           "packageUrl": null
+        }
+      ],
+      "failed": [
+        {
+          "version": 1,
+          "approvedAt": "2026-12-10T15:00:00+09:00",
+          "cause": "approval",
+          "markdown": "# PJ-018",
+          "items": [
+            {
+              "key": "po_number",
+              "label": "발주 번호",
+              "value": "PJ-018-PO",
+              "source": {
+                "kind": "file",
+                "file": "발주서.docx",
+                "locator": "1쪽"
+              },
+              "state": "filled"
+            },
+            {
+              "key": "extra_next_inspection",
+              "label": "다음 정기 점검 날짜·담당",
+              "value": "2027-01-15 정기 점검, 담당 C",
+              "source": {
+                "kind": "A"
+              },
+              "state": "filled"
+            },
+            {
+              "key": "extra_maintenance_contract",
+              "label": "유지보수 계약 체결 여부",
+              "value": "모름",
+              "source": {
+                "kind": "A"
+              },
+              "state": "unknown"
+            }
+          ],
+          "indexStatus": "failed",
+          "packageStatus": "failed",
+          "packageUrl": null,
+          "indexError": "색인 생성 실패",
+          "packageError": "패키지 생성 실패"
         }
       ]
     },
@@ -1508,7 +1686,7 @@ export default {
           "autorag": {
             "called": true,
             "ok": true,
-            "query": "발주 번호",
+            "query": "유지보수 계약 체결 여부",
             "ms": 20000,
             "hits": 0,
             "toolCalls": 1,
@@ -1629,6 +1807,73 @@ export default {
           }
         },
         "reason": "index_building"
+      },
+      "fallback_non_qa": {
+        "id": "answer-1",
+        "status": "ok",
+        "text": "PJ-018-PO",
+        "evidence": [
+          {
+            "id": "e1",
+            "sourceKind": "file",
+            "file": "발주서.docx",
+            "locator": "1쪽",
+            "snippet": "PJ-018-PO",
+            "date": "2026-04-05"
+          }
+        ],
+        "version": 1,
+        "latestVersion": 1,
+        "trace": {
+          "autorag": {
+            "called": false,
+            "ok": false,
+            "query": "",
+            "ms": 0,
+            "hits": 0,
+            "toolCalls": 0,
+            "evidenceIds": []
+          },
+          "qwen": {
+            "called": true,
+            "model": "qwen3.7-plus",
+            "ms": 1000
+          },
+          "fallback": "alternate_search"
+        }
+      },
+      "answered_v2": {
+        "id": "answer-3",
+        "status": "ok",
+        "text": "유지보수 계약 체결됨",
+        "evidence": [
+          {
+            "id": "e2",
+            "sourceKind": "C",
+            "snippet": "유지보수 계약 체결됨",
+            "itemKey": "extra_maintenance_contract"
+          }
+        ],
+        "version": 2,
+        "latestVersion": 2,
+        "trace": {
+          "autorag": {
+            "called": true,
+            "ok": true,
+            "query": "유지보수 계약 체결 여부",
+            "ms": 20000,
+            "hits": 1,
+            "toolCalls": 1,
+            "evidenceIds": [
+              "e2"
+            ]
+          },
+          "qwen": {
+            "called": true,
+            "model": "qwen3.7-plus",
+            "ms": 1000
+          }
+        }
       }
     },
     "400": {
@@ -1690,8 +1935,8 @@ export default {
     "200": {
       "normal": {
         "id": "inquiry-1",
-        "question": "유지보수 계약 조건은?",
-        "draft": "유지보수 계약 조건을 확인해 주세요.",
+        "question": "유지보수 계약 체결 여부",
+        "draft": "유지보수 계약 체결 여부를 확인해 주세요.",
         "answerId": "answer-2",
         "status": "open"
       }
@@ -1756,10 +2001,22 @@ export default {
       "normal": [
         {
           "id": "inquiry-1",
-          "question": "유지보수 계약 조건은?",
-          "draft": "유지보수 계약 조건을 확인해 주세요.",
+          "question": "유지보수 계약 체결 여부",
+          "draft": "유지보수 계약 체결 여부를 확인해 주세요.",
           "answerId": "answer-2",
           "status": "open"
+        }
+      ],
+      "answered": [
+        {
+          "id": "inquiry-1",
+          "question": "유지보수 계약 체결 여부",
+          "draft": "유지보수 계약 체결 여부를 확인해 주세요.",
+          "answerId": "answer-2",
+          "status": "answered",
+          "answer": "유지보수 계약 체결됨",
+          "answeredAt": "2026-12-10T15:01:00+09:00",
+          "version": 2
         }
       ]
     },
@@ -1801,11 +2058,11 @@ export default {
       "normal": {
         "inquiry": {
           "id": "inquiry-1",
-          "question": "유지보수 계약 조건은?",
-          "draft": "유지보수 계약 조건을 확인해 주세요.",
+          "question": "유지보수 계약 체결 여부",
+          "draft": "유지보수 계약 체결 여부를 확인해 주세요.",
           "answerId": "answer-2",
           "status": "answered",
-          "answer": "조건 확인 완료",
+          "answer": "유지보수 계약 체결됨",
           "answeredAt": "2026-12-10T15:01:00+09:00",
           "version": 2
         },
@@ -1823,6 +2080,24 @@ export default {
                 "kind": "file",
                 "file": "발주서.docx",
                 "locator": "1쪽"
+              },
+              "state": "filled"
+            },
+            {
+              "key": "extra_next_inspection",
+              "label": "다음 정기 점검 날짜·담당",
+              "value": "2027-01-15 정기 점검, 담당 C",
+              "source": {
+                "kind": "A"
+              },
+              "state": "filled"
+            },
+            {
+              "key": "extra_maintenance_contract",
+              "label": "유지보수 계약 체결 여부",
+              "value": "유지보수 계약 체결됨",
+              "source": {
+                "kind": "C"
               },
               "state": "filled"
             }
@@ -2035,6 +2310,24 @@ export default {
               "locator": "1쪽"
             },
             "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
           }
         ],
         "indexStatus": "ready",
@@ -2168,6 +2461,24 @@ export default {
               "locator": "1쪽"
             },
             "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
           }
         ],
         "indexStatus": "building",
@@ -2190,6 +2501,24 @@ export default {
               "locator": "1쪽"
             },
             "state": "filled"
+          },
+          {
+            "key": "extra_next_inspection",
+            "label": "다음 정기 점검 날짜·담당",
+            "value": "2027-01-15 정기 점검, 담당 C",
+            "source": {
+              "kind": "A"
+            },
+            "state": "filled"
+          },
+          {
+            "key": "extra_maintenance_contract",
+            "label": "유지보수 계약 체결 여부",
+            "value": "모름",
+            "source": {
+              "kind": "A"
+            },
+            "state": "unknown"
           }
         ],
         "indexStatus": "building",
