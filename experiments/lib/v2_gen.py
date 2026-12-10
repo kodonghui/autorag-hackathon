@@ -42,6 +42,8 @@ RATE_EPOCH = 0
 CALL_LOG = ROOT/'GEN-calls.jsonl'
 EVENT_LOG = ROOT/'GEN-events.jsonl'
 SLOTS = Path('/home/orca/work/qwen-exp/agent-demo-slots')
+LEASE_TOTAL=100
+WORKERS=100
 CELLS={1:('bm25',),2:('embedding',),3:('kure',),4:('bm25','embedding'),
        5:('bm25','embedding','rerank'),6:('bm25-kiwi',),
        14:('bm25','kg-table'),15:('bm25','kg-graph')}
@@ -70,7 +72,7 @@ def check_budget():
     return cost
 
 def lease_active():
-    return kst(now())<'2026-12-10T17:10:00+09:00' and not (READY/'lease-released').exists()
+    return not (READY/'lease-released').exists()
 
 def note_429():
     global RATE_EPOCH
@@ -79,22 +81,21 @@ def note_429():
 class AdaptiveWindow:
     """Grow only past a stable success wave; halve and exponentially cool on 429."""
     def __init__(self,workers):
-        self.limit=max(8,workers)
-        self.fixed=workers
+        self.limit=WORKERS
         self.epoch=RATE_EPOCH
         self.successes=0
         self.cooldown=0.
         self.backoff=1.
     def current(self):
-        if lease_active(): return self.fixed
-        if RATE_EPOCH!=self.epoch:
+        if RATE_EPOCH-self.epoch>=5:
             self.epoch=RATE_EPOCH
             self.limit=max(2,self.limit//2)
             self.successes=0
             self.cooldown=time.monotonic()+self.backoff
             self.backoff=min(60,self.backoff*2)
+            print('429 wave: reduce concurrency to',self.limit,flush=True)
         if time.monotonic()>=self.cooldown and self.successes>=2*self.limit:
-            self.limit=min(32,self.limit*2)
+            self.limit=min(WORKERS,self.limit*2)
             self.successes=0
             self.backoff=1.
         return self.limit
@@ -105,17 +106,23 @@ def lease():
     slot=None
     while slot is None and lease_active():
         if STOP.exists(): raise RuntimeError('Qwen quota stop')
-        for i in range(8):
+        for i in range(LEASE_TOTAL):
             path=SLOTS/str(i)
             try:
                 fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
             except FileExistsError: continue
             with os.fdopen(fd,'w') as f: json.dump({'pid':os.getpid(),'at':kst(now())},f)
-            slot=path; break
+            slot=path
+            with LOCK,(ROOT/'agent-demo-slot-events.jsonl').open('a') as f:
+                f.write(canonical({'event':'acquire','slot':i,'pid':os.getpid(),'caller':'exp:v2-gen','at':kst(now())})+'\n')
+            break
         if slot is None: time.sleep(.3)
-    try: yield
+    try: yield slot
     finally:
-        if slot is not None: slot.unlink()
+        if slot is not None:
+            with LOCK,(ROOT/'agent-demo-slot-events.jsonl').open('a') as f:
+                f.write(canonical({'event':'release','slot':int(slot.name),'pid':os.getpid(),'caller':'exp:v2-gen','at':kst(now())})+'\n')
+            slot.unlink()
 
 def api(cell,qid,version,endpoint,payload):
     key=hashlib.sha256(canonical([cell,qid,payload,version]).encode()).hexdigest()
@@ -127,7 +134,7 @@ def api(cell,qid,version,endpoint,payload):
         return api_uncached(cell,qid,version,endpoint,payload,path,key)
 
 def api_uncached(cell,qid,version,endpoint,payload,path,key):
-    for a in range(3):
+    for a in range(1):
         check_budget()
         started=time.monotonic()
         try:
@@ -147,10 +154,9 @@ def api_uncached(cell,qid,version,endpoint,payload,path,key):
         except urllib.error.HTTPError as e:
             if detect(e.code,e.read(65536),'v2-gen'): raise RuntimeError('Qwen quota stop') from None
             if e.code==429: note_429()
-            if e.code!=429 and e.code<500 or a==2: raise RuntimeError(f'HTTP {e.code}') from None
+            raise RuntimeError(f'HTTP {e.code}') from None
         except (urllib.error.URLError,TimeoutError):
-            if a==2: raise RuntimeError('connection failure') from None
-        time.sleep(2**a+random.random()*.3)
+            raise RuntimeError('connection failure') from None
 
 def bm25_load(name,chunks):
     meta=json.loads((READY/f'index-{name}.done').read_text())
@@ -269,7 +275,7 @@ def judge(cell,q,row):
     judge_v2.OUT.mkdir(exist_ok=True)
     result=judge_v2.judge_answer(q,row['answer'],arm=f'V2-GEN-{cell}')
     if result.get('judge_err'): raise RuntimeError('judge failed: '+str(result['judge_err']))
-    return dict(id=q['id'],split=q['split'],type=q['type'],**result)
+    return {**result,'id':q['id'],'split':q['split'],'type':q['type']}
 
 def append_phase(cell,phase,questions,fun,workers):
     path=ROOT/str(cell)/(phase+'.jsonl')
@@ -281,27 +287,39 @@ def append_phase(cell,phase,questions,fun,workers):
     adaptive=AdaptiveWindow(workers)
     # Retrieval-only local work need not aggressively compete with API workloads.
     dynamic=phase in ('generated','judged') or (phase=='retrieval' and cell==5)
-    with path.open('a') as f,cf.ThreadPoolExecutor(max_workers=32 if dynamic else workers) as pool:
-        queue=iter(missing)
-        active={}
-        def submit():
-            q=next(queue,None)
-            if q is not None: active[pool.submit(fun,q)]=q
-            return q is not None
-        def refill():
-            limit=adaptive.current() if dynamic else workers
-            while len(active)<limit and submit(): pass
-        refill()
-        while active:
-            done,_=cf.wait(active,return_when=cf.FIRST_COMPLETED)
-            for future in done:
-                active.pop(future)
-                row=future.result()
-                f.write(canonical(row)+'\n'); f.flush()
-                seen.add(row['id'])
-                adaptive.successes+=1
-                if len(seen)%25==0: print(cell,phase,len(seen),'/300',flush=True)
+    fail_path=ROOT/str(cell)/(phase+'-failures.jsonl')
+    for attempt in range(4):
+        if not missing:break
+        if attempt:time.sleep(min(30,2**attempt)+random.random())
+        failures=[]
+        with path.open('a') as f,cf.ThreadPoolExecutor(max_workers=WORKERS if dynamic else workers) as pool:
+            queue=iter(missing); active={}
+            def submit():
+                q=next(queue,None)
+                if q is not None: active[pool.submit(fun,q)]=q
+                return q is not None
+            def refill():
+                limit=adaptive.current() if dynamic else workers
+                while len(active)<limit and submit(): pass
             refill()
+            while active:
+                done,_=cf.wait(active,return_when=cf.FIRST_COMPLETED)
+                for future in done:
+                    q=active.pop(future)
+                    try:row=future.result()
+                    except Exception as exc:
+                        check_budget()
+                        failures.append(q)
+                        with fail_path.open('a') as err:
+                            err.write(canonical({'id':q['id'],'split':q['split'],'round':attempt+1,'error':str(exc),'at':kst(now())})+'\n')
+                        continue
+                    f.write(canonical(row)+'\n'); f.flush()
+                    seen.add(row['id'])
+                    adaptive.successes+=1
+                    if len(seen)%25==0: print(cell,phase,len(seen),'/300',flush=True)
+                refill()
+        missing=failures
+    if missing: raise RuntimeError(f'{len(missing)} IDs remain after four passes')
     target=ROOT/'GEN-status-target.json'
     if target.exists():
         ident=json.loads(target.read_text())
@@ -401,7 +419,19 @@ def main():
         append_phase(cell,'generated',qs,lambda q:generate(cell,q,rows[q['id']],chunks),a.workers)
     elif a.phase=='judge':
         os.environ['JUDGE_PROXY_CALLER']='exp:V2-GEN-judge'
+        os.environ['JUDGE_DEMO_TOTAL']=str(LEASE_TOTAL)
+        os.environ['JUDGE_MAX_WORKERS']=str(WORKERS)
         import judge_v2
+        if hasattr(judge_v2,'ADAPT'):judge_v2.ADAPT.limit=WORKERS
+        def judge_slot():
+            manager=lease()
+            try:manager.__enter__()
+            except RuntimeError:return None
+            return manager
+        def judge_release(manager):
+            if manager is not None:manager.__exit__(None,None,None)
+        judge_v2.acquire_demo_slot=judge_slot
+        judge_v2.release_demo_slot=judge_release
         load_prompts=judge_v2.load_prompts
         prompts=json.loads((ROOT/'GEN-prompt-freeze.json').read_text())
         assert prompts['judge_blocks_sha256']==hashlib.sha256(canonical(load_prompts('JUDGE-v2.4')).encode()).hexdigest()
