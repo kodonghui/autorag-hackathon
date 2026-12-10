@@ -28,8 +28,8 @@
               "type": "string",
               "enum": [
                 "A",
-                "C",
-                "B"
+                "B",
+                "C"
               ]
             }
           }
@@ -229,8 +229,8 @@
               "type": "string",
               "enum": [
                 "A",
-                "C",
-                "B"
+                "B",
+                "C"
               ]
             }
           },
@@ -464,7 +464,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "A"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -675,6 +677,22 @@
                         "message": "요청을 처리할 수 없습니다"
                       }
                     }
+                  },
+                  "collection_closed": {
+                    "value": {
+                      "error": {
+                        "code": "COLLECTION_CLOSED",
+                        "message": "현재 상태에서 실행할 수 없습니다"
+                      }
+                    }
+                  },
+                  "locked": {
+                    "value": {
+                      "error": {
+                        "code": "LOCKED",
+                        "message": "현재 상태에서 실행할 수 없습니다"
+                      }
+                    }
                   }
                 }
               }
@@ -761,6 +779,7 @@
               "type": "string",
               "enum": [
                 "A",
+                "B",
                 "C"
               ]
             }
@@ -977,7 +996,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "A"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -1420,270 +1441,6 @@
         }
       }
     },
-    "/api/cases/{caseId}/knowledge?version=work\\|N": {
-      "get": {
-        "operationId": "api06",
-        "description": "허용 역할: A·C(work), 모두(N)",
-        "x-corthex": {
-          "api": "API-06",
-          "scr": [
-            "SCR-02",
-            "SCR-03",
-            "SCR-05"
-          ],
-          "spec": [
-            "SPEC-03",
-            "SPEC-09"
-          ],
-          "omit": {
-            "401": "로그인 없음"
-          }
-        },
-        "parameters": [
-          {
-            "name": "X-Role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "A",
-                "C",
-                "B"
-              ]
-            }
-          },
-          {
-            "name": "caseId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "version",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "성공",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "key": {
-                        "type": "string"
-                      },
-                      "label": {
-                        "type": "string"
-                      },
-                      "value": {
-                        "type": "string"
-                      },
-                      "date": {
-                        "type": "string"
-                      },
-                      "source": {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string"
-                          },
-                          "file": {
-                            "type": "string"
-                          },
-                          "locator": {
-                            "type": "string"
-                          }
-                        }
-                      },
-                      "previousValue": {
-                        "type": "string"
-                      },
-                      "reason": {
-                        "type": "string"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "isLatest": {
-                        "type": "boolean"
-                      },
-                      "confirmedByA": {
-                        "type": "boolean"
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": [
-                      {
-                        "key": "quantity",
-                        "label": "장비 수량",
-                        "value": "6",
-                        "date": "2026-04-05",
-                        "source": {
-                          "kind": "file",
-                          "file": "발주서.docx",
-                          "locator": "1쪽"
-                        },
-                        "previousValue": "5",
-                        "reason": "장비 한 식 증설",
-                        "id": "k1",
-                        "isLatest": true,
-                        "confirmedByA": true
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "BAD_REQUEST",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "BAD_REQUEST",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "FORBIDDEN_ROLE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "FORBIDDEN_ROLE",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "NOT_FOUND",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "INTERNAL_ERROR",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/cases/{caseId}/draft": {
       "post": {
         "operationId": "api07",
@@ -1710,7 +1467,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "A"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -2067,6 +1826,7 @@
               "type": "string",
               "enum": [
                 "A",
+                "B",
                 "C"
               ]
             }
@@ -2358,7 +2118,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "A"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -2625,6 +2387,14 @@
                         "message": "요청을 처리할 수 없습니다"
                       }
                     }
+                  },
+                  "locked": {
+                    "value": {
+                      "error": {
+                        "code": "LOCKED",
+                        "message": "현재 상태에서 실행할 수 없습니다"
+                      }
+                    }
                   }
                 }
               }
@@ -2730,7 +2500,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "A"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -2997,6 +2769,14 @@
                         "message": "요청을 처리할 수 없습니다"
                       }
                     }
+                  },
+                  "locked": {
+                    "value": {
+                      "error": {
+                        "code": "LOCKED",
+                        "message": "현재 상태에서 실행할 수 없습니다"
+                      }
+                    }
                   }
                 }
               }
@@ -3102,7 +2882,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "A"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -3359,6 +3141,14 @@
                         "message": "요청을 처리할 수 없습니다"
                       }
                     }
+                  },
+                  "locked": {
+                    "value": {
+                      "error": {
+                        "code": "LOCKED",
+                        "message": "현재 상태에서 실행할 수 없습니다"
+                      }
+                    }
                   }
                 }
               }
@@ -3457,6 +3247,8 @@
             "schema": {
               "type": "string",
               "enum": [
+                "A",
+                "B",
                 "C"
               ]
             }
@@ -3738,7 +3530,10 @@
                   "reviewId": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "reviewId"
+                ]
               },
               "examples": {
                 "normal": {
@@ -3776,6 +3571,8 @@
             "schema": {
               "type": "string",
               "enum": [
+                "A",
+                "B",
                 "C"
               ]
             }
@@ -4091,7 +3888,11 @@
                   "reason": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "reviewId",
+                  "reason"
+                ]
               },
               "examples": {
                 "normal": {
@@ -4131,8 +3932,8 @@
               "type": "string",
               "enum": [
                 "A",
-                "C",
-                "B"
+                "B",
+                "C"
               ]
             }
           },
@@ -4300,6 +4101,14 @@
                         "message": "요청을 처리할 수 없습니다"
                       }
                     }
+                  },
+                  "not_approved": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_APPROVED",
+                        "message": "아직 승인된 인수인계서 없음"
+                      }
+                    }
                   }
                 }
               }
@@ -4401,8 +4210,8 @@
               "type": "string",
               "enum": [
                 "A",
-                "C",
-                "B"
+                "B",
+                "C"
               ]
             }
           },
@@ -4674,7 +4483,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "B"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -4841,11 +4652,9 @@
                           "ok": true,
                           "query": "발주 번호",
                           "ms": 20000,
-                          "hits": 1,
+                          "hits": 0,
                           "toolCalls": 1,
-                          "evidenceIds": [
-                            "e1"
-                          ]
+                          "evidenceIds": []
                         },
                         "qwen": {
                           "called": true,
@@ -4865,20 +4674,18 @@
                       "latestVersion": 1,
                       "trace": {
                         "autorag": {
-                          "called": true,
-                          "ok": true,
-                          "query": "발주 번호",
-                          "ms": 20000,
-                          "hits": 1,
-                          "toolCalls": 1,
-                          "evidenceIds": [
-                            "e1"
-                          ]
+                          "called": false,
+                          "ok": false,
+                          "query": "",
+                          "ms": 0,
+                          "hits": 0,
+                          "toolCalls": 0,
+                          "evidenceIds": []
                         },
                         "qwen": {
                           "called": true,
                           "model": "qwen3.7-plus",
-                          "ms": 1000
+                          "ms": 0
                         }
                       }
                     }
@@ -4894,14 +4701,12 @@
                       "trace": {
                         "autorag": {
                           "called": true,
-                          "ok": true,
+                          "ok": false,
                           "query": "발주 번호",
                           "ms": 20000,
-                          "hits": 1,
+                          "hits": 0,
                           "toolCalls": 1,
-                          "evidenceIds": [
-                            "e1"
-                          ]
+                          "evidenceIds": []
                         },
                         "qwen": {
                           "called": true,
@@ -4959,20 +4764,18 @@
                       "latestVersion": 1,
                       "trace": {
                         "autorag": {
-                          "called": true,
-                          "ok": true,
-                          "query": "발주 번호",
-                          "ms": 20000,
-                          "hits": 1,
-                          "toolCalls": 1,
-                          "evidenceIds": [
-                            "e1"
-                          ]
+                          "called": false,
+                          "ok": false,
+                          "query": "",
+                          "ms": 0,
+                          "hits": 0,
+                          "toolCalls": 0,
+                          "evidenceIds": []
                         },
                         "qwen": {
-                          "called": true,
+                          "called": false,
                           "model": "qwen3.7-plus",
-                          "ms": 1000
+                          "ms": 0
                         }
                       },
                       "reason": "index_building"
@@ -5041,6 +4844,14 @@
                       "error": {
                         "code": "FORBIDDEN_ROLE",
                         "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  },
+                  "not_approved": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_APPROVED",
+                        "message": "아직 승인된 인수인계서 없음"
                       }
                     }
                   }
@@ -5191,7 +5002,10 @@
                   "question": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "question"
+                ]
               },
               "examples": {
                 "normal": {
@@ -5229,7 +5043,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "B"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -5340,6 +5156,14 @@
                       "error": {
                         "code": "FORBIDDEN_ROLE",
                         "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  },
+                  "not_approved": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_APPROVED",
+                        "message": "아직 승인된 인수인계서 없음"
                       }
                     }
                   }
@@ -5490,7 +5314,10 @@
                   "answerId": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "answerId"
+                ]
               },
               "examples": {
                 "normal": {
@@ -5502,9 +5329,7 @@
             }
           }
         }
-      }
-    },
-    "/api/cases/{caseId}/inquiries?status=open\\|answered": {
+      },
       "get": {
         "operationId": "api18",
         "description": "허용 역할: C·B",
@@ -5529,8 +5354,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "C",
-                "B"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -5754,6 +5580,8 @@
             "schema": {
               "type": "string",
               "enum": [
+                "A",
+                "B",
                 "C"
               ]
             }
@@ -6128,243 +5956,15 @@
                   "reason": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "answer"
+                ]
               },
               "examples": {
                 "normal": {
                   "value": {
                     "answer": "조건 확인 완료"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/cases/{caseId}/package?version=N": {
-      "get": {
-        "operationId": "api20",
-        "description": "허용 역할: B·C",
-        "x-corthex": {
-          "api": "API-20",
-          "scr": [
-            "SCR-05"
-          ],
-          "spec": [
-            "SPEC-13"
-          ],
-          "omit": {
-            "401": "로그인 없음"
-          }
-        },
-        "parameters": [
-          {
-            "name": "X-Role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "B",
-                "C"
-              ]
-            }
-          },
-          {
-            "name": "caseId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "version",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "성공",
-            "content": {
-              "application/zip": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                },
-                "examples": {
-                  "normal": {
-                    "value": "zip"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "BAD_REQUEST",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "BAD_REQUEST",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "FORBIDDEN_ROLE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "FORBIDDEN_ROLE",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "NOT_FOUND",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "INVALID_STATE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "INVALID_STATE",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "INTERNAL_ERROR",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
                   }
                 }
               }
@@ -6398,7 +5998,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "B"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -6611,7 +6213,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "B"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -6823,237 +6427,6 @@
         }
       }
     },
-    "/api/cases/{caseId}/handover.md?version=N": {
-      "get": {
-        "operationId": "api23",
-        "description": "허용 역할: B·C",
-        "x-corthex": {
-          "api": "API-23",
-          "scr": [
-            "SCR-05"
-          ],
-          "spec": [
-            "SPEC-17"
-          ],
-          "omit": {
-            "401": "로그인 없음"
-          }
-        },
-        "parameters": [
-          {
-            "name": "X-Role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "B",
-                "C"
-              ]
-            }
-          },
-          {
-            "name": "caseId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "version",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "성공",
-            "content": {
-              "text/markdown": {
-                "schema": {
-                  "type": "string",
-                  "format": "text"
-                },
-                "examples": {
-                  "normal": {
-                    "value": "# PJ-018"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "BAD_REQUEST",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "BAD_REQUEST",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "FORBIDDEN_ROLE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "FORBIDDEN_ROLE",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "NOT_FOUND",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "INVALID_STATE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "INVALID_STATE",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "normal": {
-                    "value": {
-                      "error": {
-                        "code": "INTERNAL_ERROR",
-                        "message": "요청을 처리할 수 없습니다"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/cases/{caseId}/audit": {
       "get": {
         "operationId": "api24",
@@ -7078,6 +6451,8 @@
             "schema": {
               "type": "string",
               "enum": [
+                "A",
+                "B",
                 "C"
               ]
             }
@@ -7290,6 +6665,8 @@
             "schema": {
               "type": "string",
               "enum": [
+                "A",
+                "B",
                 "C"
               ]
             }
@@ -7628,7 +7005,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "A"
+                "A",
+                "B",
+                "C"
               ]
             }
           },
@@ -7913,6 +7292,8 @@
             "schema": {
               "type": "string",
               "enum": [
+                "A",
+                "B",
                 "C"
               ]
             }
@@ -8185,6 +7566,758 @@
                     "value": {
                       "error": {
                         "code": "AI_UNAVAILABLE",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/knowledge": {
+      "get": {
+        "operationId": "api06",
+        "description": "허용 역할: A·C(work), 모두(N)",
+        "x-corthex": {
+          "api": "API-06",
+          "scr": [
+            "SCR-02",
+            "SCR-03",
+            "SCR-05"
+          ],
+          "spec": [
+            "SPEC-03",
+            "SPEC-09"
+          ],
+          "omit": {
+            "401": "로그인 없음"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "file": {
+                            "type": "string"
+                          },
+                          "locator": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "previousValue": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "isLatest": {
+                        "type": "boolean"
+                      },
+                      "confirmedByA": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": [
+                      {
+                        "key": "quantity",
+                        "label": "장비 수량",
+                        "value": "6",
+                        "date": "2026-04-05",
+                        "source": {
+                          "kind": "file",
+                          "file": "발주서.docx",
+                          "locator": "1쪽"
+                        },
+                        "previousValue": "5",
+                        "reason": "장비 한 식 증설",
+                        "id": "k1",
+                        "isLatest": true,
+                        "confirmedByA": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN_ROLE",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/package": {
+      "get": {
+        "operationId": "api20",
+        "description": "허용 역할: B·C",
+        "x-corthex": {
+          "api": "API-20",
+          "scr": [
+            "SCR-05"
+          ],
+          "spec": [
+            "SPEC-13"
+          ],
+          "omit": {
+            "401": "로그인 없음"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "examples": {
+                  "normal": {
+                    "value": "zip"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN_ROLE",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  },
+                  "not_approved": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_APPROVED",
+                        "message": "아직 승인된 인수인계서 없음"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_STATE",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  },
+                  "package_not_ready": {
+                    "value": {
+                      "error": {
+                        "code": "PACKAGE_NOT_READY",
+                        "message": "현재 상태에서 실행할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/handover.md": {
+      "get": {
+        "operationId": "api23",
+        "description": "허용 역할: B·C",
+        "x-corthex": {
+          "api": "API-23",
+          "scr": [
+            "SCR-05"
+          ],
+          "spec": [
+            "SPEC-17"
+          ],
+          "omit": {
+            "401": "로그인 없음"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string",
+                  "format": "text"
+                },
+                "examples": {
+                  "normal": {
+                    "value": "# PJ-018"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN_ROLE",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  },
+                  "not_approved": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_APPROVED",
+                        "message": "아직 승인된 인수인계서 없음"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "요청을 처리할 수 없습니다"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "normal": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_STATE",
                         "message": "요청을 처리할 수 없습니다"
                       }
                     }
