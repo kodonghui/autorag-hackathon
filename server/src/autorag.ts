@@ -17,6 +17,26 @@ const COUNTED_TOOLS=new Set(['read','grep','find','ls','semantic_search_local_do
 const INDEX_VERSION = 'masked-rag-v2';
 const SAFE_FILE = /[^\p{L}\p{N}_.()-]+/gu;
 const nameOf = (d: CorpusDocument) => `${d.id.replace(SAFE_FILE, '_')}__${d.file.replace(SAFE_FILE, '_').slice(0, 140)}.md`;
+const canonicalSource=(value:string)=>value.replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
+/** The Agent's evidence may wrap a real source in rendered line/citation
+ * markers. Resolve its scoped document first, then retain only literal content
+ * of that document; never require a larger rendered wrapper to be contained in
+ * the smaller original file. */
+export function groundedSnippet(doc:CorpusDocument,excerpt:string):string|null{
+ const clean=redact(excerpt);
+ const source='# '+doc.file+'\n문서 ID: '+doc.id+'\n\n'+doc.text;
+ const needle=canonicalSource(clean),hay=canonicalSource(source);
+ if(!needle)return null;
+ if(hay.includes(needle))return clean;
+ if(needle.includes(canonicalSource(doc.text)))return doc.text;
+ const matching=doc.text.split(/\r?\n/).filter(line=>line.trim()&&needle.includes(canonicalSource(line)));
+ if(doc.itemKey){
+  // Approved documents have an explicit current-value line; generic
+  // metadata (case/version/source title) alone is not evidence.
+  if(matching.some(line=>line.startsWith('확정 값:')))return matching.join('\n');
+ }else if(matching.some(line=>line.trim().length>=12))return matching.join('\n');
+ return null;
+}
 export const SUPPORTED_EXTENSIONS = new Set(['.xlsx', '.docx', '.pdf', '.eml', '.hwpx', '.pptx']);
 
 const exists = async (path: string) => { try { await access(path); return true; } catch { return false; } };
@@ -142,9 +162,8 @@ export class Librarian {
               if(typeof entry?.source!=='string'||typeof entry?.excerpt!=='string'||!entry.excerpt.trim())continue;
               const doc=scope.files[basename(entry.source)];
               if(!doc)continue;
-              const snippet=redact(entry.excerpt);
-              const canonical=(x:string)=>x.replace(/\s+/g,' ').trim();
-              if(!canonical('# '+doc.file+'\n문서 ID: '+doc.id+'\n\n'+doc.text).includes(canonical(snippet)))continue;
+              const snippet=groundedSnippet(doc,entry.excerpt);
+              if(!snippet)continue;
               if(!budgetHits.some(h=>h.id===doc.id&&h.snippet===snippet))budgetHits.push({id:doc.id,file:doc.file,itemKey:doc.itemKey,locator:doc.locator,snippet});
             }
           }
@@ -199,12 +218,11 @@ export class Librarian {
       if (!doc) continue; // Out-of-scope or unverifiable source: never disclose it.
       for (const evidence of hit.evidence) {
         if (!evidence.excerpt?.trim()) continue;
-        const canonical=(x:string)=>x.replace(/\s+/g,' ').trim();
-        const sourceText='# '+doc.file+'\n문서 ID: '+doc.id+'\n\n'+doc.text;
-        if(!canonical(sourceText).includes(canonical(evidence.excerpt)))continue;
+        const snippet=groundedSnippet(doc,evidence.excerpt);
+        if(!snippet)continue;
         result.push({ id: doc.id, file: doc.file, itemKey: doc.itemKey,
           locator: doc.locator ?? (evidence.lineNumber !== undefined ? `L${evidence.lineNumber}${evidence.lineEnd ? `–${evidence.lineEnd}` : ''}` : evidence.section),
-          snippet: redact(evidence.excerpt).slice(0, 2400) });
+          snippet: snippet.slice(0, 2400) });
       }
     }
     return result.slice(0, 18);

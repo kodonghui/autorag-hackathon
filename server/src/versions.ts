@@ -13,7 +13,10 @@ export function versionDTO(db:Store,version:number){
  const v=versionRow(db,version);
  const idx=db.get('SELECT * FROM rag_indexes WHERE case_id=? AND scope=\'approved\' AND version=?',CASE,version);
  const pkg=db.get('SELECT * FROM packages WHERE case_id=? AND version=?',CASE,version);
- return {version:v.version,approvedAt:v.approved_at,cause:v.cause,markdown:v.markdown,items:JSON.parse(v.items_json),
+ // Old snapshots remain immutable on disk; the published DTO always projects
+ // only the approved item, including versions created before this projection.
+ const publicItems=(JSON.parse(v.items_json) as DraftItem[]).map(({candidates,fileValue,...selected})=>selected);
+ return {version:v.version,approvedAt:v.approved_at,cause:v.cause,markdown:v.markdown,items:publicItems,
   indexStatus:idx?.status??'failed',packageStatus:pkg?.status??'failed',
   ...(idx?.error?{indexError:idx.error}:{}),...(idx?.build_ms!=null?{indexBuildMs:idx.build_ms}:{}),
   ...(pkg?.error?{packageError:pkg.error}:{}),
