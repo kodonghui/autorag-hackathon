@@ -114,7 +114,7 @@ export class AlphaService {
      task:'alpha-questions',inputId:s.traceId+':'+sr.key,json:true,maxTokens:512,
       input:JSON.stringify({key:sr.key,label:old.label,conflict,answer:sr.answer,needsHuman:!!sr.handoffToA,
       evidence:sr.hits.slice(0,5).map(h=>({id:evidenceId(h),text:h.snippet.slice(0,1400)}))}),
-     instruction:'한 항목을 판단해 JSON {"value":null,"evidenceId":null,"question":"A에게 묻는 한 문장"} 형식만 반환. 자료에 명시된 확정 값만 원문 그대로 인용하고 정확한 evidenceId를 선택. 날짜 충돌 또는 needsHuman=true이면 value=null, evidenceId=null으로 두고 A에게 확인할 질문을 작성. 다음 점검은 다음 일정 날짜와 담당자 모두 명시되지 않으면 null. 유지보수 계약은 단순 견적·제안이면 null. 남은 이슈는 명시된 사실만. 불확실하면 value=null, evidenceId=null, 확인 질문을 작성. value가 있는 경우 question은 null 가능.',
+     instruction:'한 항목을 판단해 JSON {"value":null,"evidenceId":null,"question":"A에게 묻는 한 문장"} 형식만 반환. 자료에 명시된 확정 값만 원문 그대로 인용하고 정확한 evidenceId를 선택. 날짜 충돌 또는 needsHuman=true이면 value=null, evidenceId=null으로 두고 A에게 확인할 질문을 작성. 다음 점검은 다음 일정 날짜와 담당자 모두 명시되지 않으면 null. 유지보수 계약은 단순 견적·제안이면 null. 남은 이슈는 명시된 사실만. 불확실하면 value=null, evidenceId=null, 확인 질문을 작성. 확인 질문에는 추정 날짜·이름·후보 값·괄호 속 설명을 넣지 말고 사실 자체만 물어보세요. value가 있는 경우 question은 null 가능.',
      validate:v=>{
       const x=v as any;
       if(!x||!(x.value===null||typeof x.value==='string')||!(x.evidenceId===null||typeof x.evidenceId==='string')||!(x.question===null||typeof x.question==='string'))throw Error('invalid question row');
@@ -134,7 +134,10 @@ export class AlphaService {
     if(sr.key==='extra_next_inspection')verified=verified&&/\d{4}-\d{2}-\d{2}/.test(value??'')&&/담당/.test(value??'')&&/다음|예정/.test(hit?.snippet??'');
     if(sr.key==='extra_maintenance_contract')verified=verified&&/체결(됨|완료|하였|했|되었)|계약\s*완료/.test(value??'');
     if(sr.key==='open_issues')verified=verified&&/이슈|미결|보완|남은|후속/.test(hit?.snippet??'');
-    const question=redact(x.question?.trim()||old.label+'은 무엇입니까?');
+    const generic=sr.key==='extra_next_inspection'?'다음 정기 점검 예정일과 담당자는 누구인가요?':sr.key==='extra_maintenance_contract'?'유지보수 계약이 체결되었나요?':sr.key==='open_issues'?'남은 이슈나 다음 할 일은 무엇인가요?':sr.key==='po_number'?'발주 번호는 무엇인가요?':old.label+'을 확인해 주세요.';
+    const proposed=redact(x.question?.trim()??'');
+    // A question must never imply an unverified date/person/value as fact.
+    const question=(!proposed||/[\d()\[\]]/.test(proposed)||proposed.length>120)?generic:proposed;
     this.db.tx(()=>{
      if(verified){
       const clean=redact(value!),h=hit!;

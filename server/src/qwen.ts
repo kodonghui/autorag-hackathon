@@ -37,7 +37,9 @@ export class QwenClient {
     const start = Date.now();
     const cleanInput = redact(request.input);
     const cleanInstruction = redact(request.instruction);
-    const system = `${PROMPT_PREFIX}\n\n${cleanInstruction}`;
+    // OpenAI-compatible JSON mode requires an explicit JSON instruction in
+    // the messages; some Qwen endpoints reject response_format otherwise.
+    const system = `${PROMPT_PREFIX}\n\n${cleanInstruction}${request.json?'\n응답은 유효한 JSON 객체 하나로 작성하세요.':''}`;
     const hash = sha256(JSON.stringify([QWEN_MODEL, this.config.qwenBaseUrl, PROMPT_VERSION, request.task,
       request.inputId, sha256(cleanInput), sha256(system), request.json ?? false, request.maxTokens ?? 4096]));
     const cacheDir = join(this.config.data, 'cache', 'qwen');

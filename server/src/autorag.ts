@@ -199,6 +199,9 @@ export class Librarian {
       if (!doc) continue; // Out-of-scope or unverifiable source: never disclose it.
       for (const evidence of hit.evidence) {
         if (!evidence.excerpt?.trim()) continue;
+        const canonical=(x:string)=>x.replace(/\s+/g,' ').trim();
+        const sourceText='# '+doc.file+'\n문서 ID: '+doc.id+'\n\n'+doc.text;
+        if(!canonical(sourceText).includes(canonical(evidence.excerpt)))continue;
         result.push({ id: doc.id, file: doc.file, itemKey: doc.itemKey,
           locator: doc.locator ?? (evidence.lineNumber !== undefined ? `L${evidence.lineNumber}${evidence.lineEnd ? `–${evidence.lineEnd}` : ''}` : evidence.section),
           snippet: redact(evidence.excerpt).slice(0, 2400) });

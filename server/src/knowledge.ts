@@ -11,7 +11,7 @@ export const REQUIRED=Object.keys(LABELS).slice(0,8);
 export const sourceDTO=(r:Row)=>({kind:r.source_kind,...(r.source_file?{file:r.source_file}:{}),...(r.source_locator?{locator:r.source_locator}:{})});
 export const knowledgeDTO=(r:Row)=>({key:r.key,label:r.label,value:r.value,date:r.decided_date,source:sourceDTO(r),previousValue:r.previous_value,reason:r.reason,id:r.id,isLatest:!!r.is_latest,confirmedByA:!!r.confirmed_by_a});
 export const norm=(v:string)=>v.normalize('NFKC').replace(/[\s,₩]/g,'').toLowerCase();
-export const unknownValue=(v:unknown)=>typeof v!=='string'||!v.trim()||['모름','미확인','알수없음','unknown','확인필요'].includes(norm(v));
+export const unknownValue=(v:unknown)=>typeof v!=='string'||!v.trim()||/^(모름|미확인|알수없음|unknown|확인필요)(?:[.!?]|\([^)]*\))?$/.test(norm(v));
 export function candidates(rows:Row[]){
  const system=rows.filter(r=>r.author_role==='system'&&r.value!==null);
  const confirmed=system.filter(r=>r.confirmed_by_a);
