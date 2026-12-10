@@ -61,5 +61,5 @@ test('API-17/18/19/21/22: unknown only, no inquiry on failure, concurrent idempo
   const after=await (await call('/notifications')).json();assert.equal(after.length,2);assert.equal(after.find((n:any)=>n.version===3).read,false);assert.equal(after.find((n:any)=>n.version===2).read,true);
   assert.equal(db.all("SELECT * FROM audit_logs WHERE action='answer_inquiry'").length,2);
   const replay=await (await call('/inquiries','B','POST',{answerId:'a1'})).json();assert.equal(replay.id,one.id);assert.equal(replay.status,'answered');
- }finally{await Promise.allSettled(app.versions.indexJobs.values());await new Promise<void>(r=>app.server.close(()=>r()));rmSync(data,{recursive:true,force:true});}
+ }finally{await Promise.allSettled(app.versions.indexJobs.values());await Promise.allSettled(app.packages.jobs.values());await new Promise<void>(r=>app.server.close(()=>r()));rmSync(data,{recursive:true,force:true});}
 });

@@ -51,5 +51,5 @@ test('API-11–15/27: snapshot lock, reject, idempotent approval, ready retry an
   assert.equal(db.case().searchableVersion,1);
   assert.equal((await (await call('/versions/latest','B')).json()).indexStatus,'ready');
   assert.equal(db.all("SELECT * FROM audit_logs WHERE action='approve'").length,1);
- }finally{release();await Promise.allSettled(app.versions.indexJobs.values());await new Promise<void>(r=>server.close(()=>r()));rmSync(data,{recursive:true,force:true});}
+ }finally{release();await Promise.allSettled(app.versions.indexJobs.values());await Promise.allSettled(app.packages.jobs.values());await new Promise<void>(r=>server.close(()=>r()));rmSync(data,{recursive:true,force:true});}
 });
