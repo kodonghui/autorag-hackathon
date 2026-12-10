@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-def run(base, data_dir, out, resume=False):
+def run(base, data_dir, out, resume=False, resume_beta=False):
     if urlsplit(base).hostname not in ("127.0.0.1","localhost"):
         raise ValueError("Use an isolated local integration server.")
     out.mkdir(parents=True, exist_ok=True)
@@ -63,108 +63,115 @@ def run(base, data_dir, out, resume=False):
             expect(last.locator(".answer-text")).to_be_visible(timeout=30000)
             return a,last
         try:
-            if not resume:
-                status,c=get()
-                assert status==200 and c["status"]=="collecting" and get("/files")[1]==[], "Fresh isolated case required"
-                for suffix in ("/versions","/versions/latest","/knowledge?version=1","/inquiries?status=open","/notifications","/package?version=1","/handover.md?version=1"):
-                    r=context.request.get(root+suffix,headers={"X-Role":"B"})
-                    assert r.status==403,(suffix,r.status)
-                log("preapproval_403",count=7)
-                page.goto(base.rstrip("/")+"/?mock=0")
-                expect(page.get_by_role("heading",name="자료 수집",exact=True)).to_be_visible()
-                assert page.get_by_text("모의 응답",exact=True).count()==0
-                role("B");expect(page.get_by_text("아직 승인된 인수인계서가 없습니다.")).to_be_visible()
-                role("A");expect(page.locator("#files")).to_be_enabled()
-                files=sorted(str(x) for x in data_dir.iterdir() if x.is_file())
-                assert files
-                page.locator("#files").set_input_files(files)
-                mark("01-upload-selected",2)
-                s,u,_=post_capture("/files",lambda:page.get_by_role("button",name="업로드",exact=True).click())
-                assert s==200 and u["accepted"] and u["rejected"]
-                log("uploaded",accepted=len(u["accepted"]),rejected=len(u["rejected"]))
-                expect(page.get_by_text("지원하지 않는 파일 형식",exact=False)).to_be_visible()
-                mark("01-uploaded",2)
-                s,_,collect_trace=post_capture("/collect/close",lambda:page.get_by_role("button",name="수집 끝내기").click())
-                assert s==200
-                log("collection_start",requestTraceId=collect_trace)
-                page.wait_for_timeout(3500);mark("01-processing",2)
-                last_count=None
-                def file_finished():
-                    nonlocal last_count
-                    status,files=get("/files");assert status==200
-                    counts=dict(Counter(x["status"] for x in files))
-                    if counts!=last_count:log("file_progress",counts=counts);last_count=counts
-                    return files if all(x["status"] in ("done","failed") for x in files) else False
-                terminal=wait_until(file_finished,900,"file processing")
-                for f in [x for x in terminal if x["status"]=="failed"]:
-                    log("file_failure",file=f["name"],stage=f["stage"],reason=f.get("error"))
-                    page.wait_for_timeout(4000)
-                    s,_,_=post_capture("/files/"+f["id"]+"/retry",lambda:page.locator('[data-act="retry-file:'+f["id"]+'"]').click())
-                    if s!=200:raise RuntimeError("file retry rejected")
-                    wait_until(file_finished,240,"file retry")
-                terminal=get("/files")[1]
-                if any(x["status"]!="done" for x in terminal):raise RuntimeError("files not all processed")
-                log("all_files_done",count=len(terminal))
-            else:
-                status,c=get()
-                assert status==200 and c["status"] in ("processing","draft") and all(f["status"]=="done" for f in get("/files")[1]), "Completed collection required to resume"
-                page.goto(base.rstrip("/")+"/?mock=0")
-                expect(page.get_by_role("heading",name="자료 수집",exact=True)).to_be_visible()
-                log("resume_existing_collection")
-            def draft_done():
-                s,d=get("/draft")
-                return d if s==200 and d.get("botStatus") in ("ok","failed") and get()[1]["status"]=="draft" else False
-            draft=wait_until(draft_done,600,"alpha draft")
-            log("alpha_result",botStatus=draft["botStatus"],botReason=draft.get("botReason"),missing=draft["missingItems"],questions=[{"key":q["itemKey"],"state":q["state"]} for q in draft["questions"]])
-            if draft["botStatus"]=="failed":
-                s,_,retry_trace=post_capture("/draft",lambda:page.locator('[data-act="retry-draft"]').click())
-                assert s==200
-                log("alpha_retry",requestTraceId=retry_trace)
-                draft=wait_until(draft_done,600,"alpha retry")
-                log("alpha_retry_result",botStatus=draft["botStatus"],botReason=draft.get("botReason"))
-            assert draft["botStatus"]=="ok"
-            expect(page.get_by_role("link",name="인수인계 작성으로 이동")).to_be_visible(timeout=15000)
-            mark("01-processed",2)
-            page.get_by_role("link",name="인수인계 작성으로 이동").click()
-            expect(page.get_by_role("heading",name="인수인계 작성",exact=True)).to_be_visible()
-            mark("02-draft",3)
-            by_key={i["key"]:i for i in draft["items"]}
-            quantity=by_key["quantity"]
-            log("quantity_candidate",value=quantity.get("value"),candidates=len(quantity.get("candidates",[])),previous=[c.get("previousValue") for c in quantity.get("candidates",[]) if c.get("previousValue")])
-            card=page.locator(".candidate-card").filter(has_text="장비 수량").first
-            if card.count():
-                b=card.get_by_role("button",name="최신 값으로 확인")
-                if b.count():b.click();page.wait_for_timeout(1000)
-                elif quantity["state"]!="filled":
-                    verified=next((c for c in quantity.get("candidates",[]) if c["value"]=="6" and c.get("previousValue")=="5" and "변경협의_v2" in c["source"].get("file","")),None)
+            if not resume_beta:
+                if not resume:
+                    status,c=get()
+                    assert status==200 and c["status"]=="collecting" and get("/files")[1]==[], "Fresh isolated case required"
+                    for suffix in ("/versions","/versions/latest","/knowledge?version=1","/inquiries?status=open","/notifications","/package?version=1","/handover.md?version=1"):
+                        r=context.request.get(root+suffix,headers={"X-Role":"B"})
+                        assert r.status==403,(suffix,r.status)
+                    log("preapproval_403",count=7)
+                    page.goto(base.rstrip("/")+"/?mock=0")
+                    expect(page.get_by_role("heading",name="자료 수집",exact=True)).to_be_visible()
+                    assert page.get_by_text("모의 응답",exact=True).count()==0
+                    role("B");expect(page.get_by_text("아직 승인된 인수인계서가 없습니다.")).to_be_visible()
+                    role("A");expect(page.locator("#files")).to_be_enabled()
+                    files=sorted(str(x) for x in data_dir.iterdir() if x.is_file())
+                    assert files
+                    page.locator("#files").set_input_files(files)
+                    mark("01-upload-selected",2)
+                    s,u,_=post_capture("/files",lambda:page.get_by_role("button",name="업로드",exact=True).click())
+                    assert s==200 and u["accepted"] and u["rejected"]
+                    log("uploaded",accepted=len(u["accepted"]),rejected=len(u["rejected"]))
+                    expect(page.get_by_text("지원하지 않는 파일 형식",exact=False)).to_be_visible()
+                    mark("01-uploaded",2)
+                    s,_,collect_trace=post_capture("/collect/close",lambda:page.get_by_role("button",name="수집 끝내기").click())
+                    assert s==200
+                    log("collection_start",requestTraceId=collect_trace)
+                    page.wait_for_timeout(3500);mark("01-processing",2)
+                    last_count=None
+                    def file_finished():
+                        nonlocal last_count
+                        status,files=get("/files");assert status==200
+                        counts=dict(Counter(x["status"] for x in files))
+                        if counts!=last_count:log("file_progress",counts=counts);last_count=counts
+                        return files if all(x["status"] in ("done","failed") for x in files) else False
+                    terminal=wait_until(file_finished,900,"file processing")
+                    for f in [x for x in terminal if x["status"]=="failed"]:
+                        log("file_failure",file=f["name"],stage=f["stage"],reason=f.get("error"))
+                        page.wait_for_timeout(4000)
+                        s,_,_=post_capture("/files/"+f["id"]+"/retry",lambda:page.locator('[data-act="retry-file:'+f["id"]+'"]').click())
+                        if s!=200:raise RuntimeError("file retry rejected")
+                        wait_until(file_finished,240,"file retry")
+                    terminal=get("/files")[1]
+                    if any(x["status"]!="done" for x in terminal):raise RuntimeError("files not all processed")
+                    log("all_files_done",count=len(terminal))
+                else:
+                    status,c=get()
+                    assert status==200 and c["status"] in ("processing","draft") and all(f["status"]=="done" for f in get("/files")[1]), "Completed collection required to resume"
+                    page.goto(base.rstrip("/")+"/?mock=0")
+                    expect(page.get_by_role("heading",name="자료 수집",exact=True)).to_be_visible()
+                    log("resume_existing_collection")
+                def draft_done():
+                    s,d=get("/draft")
+                    return d if s==200 and d.get("botStatus") in ("ok","failed") and get()[1]["status"]=="draft" else False
+                draft=wait_until(draft_done,600,"alpha draft")
+                log("alpha_result",botStatus=draft["botStatus"],botReason=draft.get("botReason"),missing=draft["missingItems"],questions=[{"key":q["itemKey"],"state":q["state"]} for q in draft["questions"]])
+                if draft["botStatus"]=="failed":
+                    s,_,retry_trace=post_capture("/draft",lambda:page.locator('[data-act="retry-draft"]').click())
+                    assert s==200
+                    log("alpha_retry",requestTraceId=retry_trace)
+                    draft=wait_until(draft_done,600,"alpha retry")
+                    log("alpha_retry_result",botStatus=draft["botStatus"],botReason=draft.get("botReason"))
+                assert draft["botStatus"]=="ok"
+                expect(page.get_by_role("link",name="인수인계 작성으로 이동")).to_be_visible(timeout=15000)
+                mark("01-processed",2)
+                page.get_by_role("link",name="인수인계 작성으로 이동").click()
+                expect(page.get_by_role("heading",name="인수인계 작성",exact=True)).to_be_visible()
+                mark("02-draft",3)
+                by_key={i["key"]:i for i in draft["items"]}
+                quantity=by_key["quantity"]
+                log("quantity_candidate",value=quantity.get("value"),candidates=len(quantity.get("candidates",[])),previous=[c.get("previousValue") for c in quantity.get("candidates",[]) if c.get("previousValue")])
+                card=page.locator(".candidate-card").filter(has_text="장비 수량").first
+                if card.count():
+                    b=card.get_by_role("button",name="최신 값으로 확인")
+                    if b.count():b.click();page.wait_for_timeout(1000)
+                    elif quantity["state"]!="filled":
+                        verified=next((c for c in quantity.get("candidates",[]) if c["value"]=="6" and c.get("previousValue")=="5" and "변경협의_v2" in c["source"].get("file","")),None)
+                        if verified:
+                            page.locator('[data-act="confirm:quantity:'+verified["id"]+'"]').click();page.wait_for_timeout(1000)
+                            log("quantity_A_confirmation",source="PJ-018_변경협의_v2.eml",previous="5",value="6")
+                spec_item=by_key.get("spec",{})
+                if spec_item.get("state")!="filled":
+                    verified=next((c for c in spec_item.get("candidates",[]) if "CPU 48" in (c.get("value") or "") and "512GB" in (c.get("value") or "") and "총판견적_최종" in c["source"].get("file","")),None)
                     if verified:
-                        page.locator('[data-act="confirm:quantity:'+verified["id"]+'"]').click();page.wait_for_timeout(1000)
-                        log("quantity_A_confirmation",source="PJ-018_변경협의_v2.eml",previous="5",value="6")
-            spec_item=by_key.get("spec",{})
-            if spec_item.get("state")!="filled":
-                verified=next((c for c in spec_item.get("candidates",[]) if "CPU 48" in (c.get("value") or "") and "512GB" in (c.get("value") or "") and "총판견적_최종" in c["source"].get("file","")),None)
-                if verified:
-                    page.locator('[data-act="confirm:spec:'+verified["id"]+'"]').click();page.wait_for_timeout(1000)
-                    log("spec_A_confirmation",source="PJ-018_총판견적_최종.xlsx")
-            # Confirm only the documented PJ-018 answers; never fabricate missing source values.
-            for q in draft["questions"]:
-                if q["itemKey"]=="extra_next_inspection" and q["state"]=="open":
-                    form=page.locator('[data-form="answer:'+q["id"]+'"]')
-                    form.locator("textarea").fill("2027-01-15 정기 점검, 담당 C")
-                    s,_,_=post_capture("/questions/"+q["id"]+"/answer",lambda:form.get_by_role("button",name="답변 저장").click());assert s==200
-                if q["itemKey"]=="extra_maintenance_contract" and q["state"]=="open":
-                    s,_,_=post_capture("/questions/"+q["id"]+"/answer",lambda:page.locator('[data-act="unknown:'+q["id"]+'"]').click());assert s==200
-            s,_,_=post_capture("/draft/items/open_issues",lambda:page.locator("[data-act=no-issues]").click());assert s==200
-            current=get("/draft")[1]
-            log("draft_ready_check",canSubmit=current["canSubmit"],missing=current["missingItems"],po=next((i["value"] for i in current["items"] if i["key"]=="po_number"),None),quantity=next((i["value"] for i in current["items"] if i["key"]=="quantity"),None))
-            mark("02-answered",3)
-            if current["missingItems"]:raise RuntimeError("required items remain; need source-grounded A confirmation")
-            s,pending,_=post_capture("/submit",lambda:page.get_by_role("button",name="승인 요청",exact=True).click());assert s==200
-            role("C");expect(page.get_by_role("button",name="승인",exact=True)).to_be_enabled()
-            mark("03-review",2)
-            s,v1,_=post_capture("/approve",lambda:page.get_by_role("button",name="승인",exact=True).click());assert s==200 and v1["version"]==1
-            log("approved",version=1,index=v1["indexStatus"],package=v1["packageStatus"])
-            role("B");expect(page.get_by_role("heading",name="승인본",exact=True)).to_be_visible();mark("03-approved",2)
+                        page.locator('[data-act="confirm:spec:'+verified["id"]+'"]').click();page.wait_for_timeout(1000)
+                        log("spec_A_confirmation",source="PJ-018_총판견적_최종.xlsx")
+                # Confirm only the documented PJ-018 answers; never fabricate missing source values.
+                for q in draft["questions"]:
+                    if q["itemKey"]=="extra_next_inspection" and q["state"]=="open":
+                        form=page.locator('[data-form="answer:'+q["id"]+'"]')
+                        form.locator("textarea").fill("2027-01-15 정기 점검, 담당 C")
+                        s,_,_=post_capture("/questions/"+q["id"]+"/answer",lambda:form.get_by_role("button",name="답변 저장").click());assert s==200
+                    if q["itemKey"]=="extra_maintenance_contract" and q["state"]=="open":
+                        s,_,_=post_capture("/questions/"+q["id"]+"/answer",lambda:page.locator('[data-act="unknown:'+q["id"]+'"]').click());assert s==200
+                s,_,_=post_capture("/draft/items/open_issues",lambda:page.locator("[data-act=no-issues]").click());assert s==200
+                current=get("/draft")[1]
+                log("draft_ready_check",canSubmit=current["canSubmit"],missing=current["missingItems"],po=next((i["value"] for i in current["items"] if i["key"]=="po_number"),None),quantity=next((i["value"] for i in current["items"] if i["key"]=="quantity"),None))
+                mark("02-answered",3)
+                if current["missingItems"]:raise RuntimeError("required items remain; need source-grounded A confirmation")
+                s,pending,_=post_capture("/submit",lambda:page.get_by_role("button",name="승인 요청",exact=True).click());assert s==200
+                role("C");expect(page.get_by_role("button",name="승인",exact=True)).to_be_enabled()
+                mark("03-review",2)
+                s,v1,_=post_capture("/approve",lambda:page.get_by_role("button",name="승인",exact=True).click());assert s==200 and v1["version"]==1
+                log("approved",version=1,index=v1["indexStatus"],package=v1["packageStatus"])
+                role("B");expect(page.get_by_role("heading",name="승인본",exact=True)).to_be_visible();mark("03-approved",2)
+            else:
+                status,c=get(role="B")
+                assert status==200 and c["latestVersion"]==1, "Existing v1 approval required"
+                page.goto(base.rstrip("/")+"/handover?mock=0")
+                expect(page.get_by_role("heading",name="승인본",exact=True)).to_be_visible()
+                log("resume_v1",searchableVersion=c["searchableVersion"])
             route("/chat")
             wait_until(lambda:get("", "B")[1]["searchableVersion"]==1,240,"v1 ready")
             expect(page.locator("#chat-question")).to_be_enabled(timeout=15000)
@@ -221,4 +228,5 @@ if __name__=="__main__":
     parser.add_argument("--data",type=Path,default=Path("/home/orca/data/bootcamp-dummynator-scale/documents/PJ-018"))
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--resume",action="store_true")
-    args=parser.parse_args();run(args.base,args.data,args.output,args.resume)
+    parser.add_argument("--resume-beta",action="store_true")
+    args=parser.parse_args();run(args.base,args.data,args.output,args.resume,args.resume_beta)
