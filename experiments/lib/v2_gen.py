@@ -43,7 +43,7 @@ CALL_LOG = ROOT/'GEN-calls.jsonl'
 EVENT_LOG = ROOT/'GEN-events.jsonl'
 SLOTS = Path('/home/orca/work/qwen-exp/agent-demo-slots')
 LEASE_TOTAL=100
-WORKERS=60
+WORKERS=40
 LEASE_CONTROL=READY/'lease-control.json'
 GEN_LEASE_LOCK=READY/'lease-GEN.lock'
 CELLS={1:('bm25',),2:('embedding',),3:('kure',),4:('bm25','embedding'),
@@ -57,14 +57,17 @@ def check_budget():
     # Exact same price calculation as report.py, restricted to the assigned callers.
     with BUDGET_LOCK:
         if time.monotonic()-BUDGET_SNAPSHOT[0]>=1:
-            cost=0.; jc=jt=0; rate_errors=0
+            cost=0.; jc=jt=0; rate_errors=0; latest_429=None
             cutoff=now()-dt.timedelta(minutes=1)
             with (USAGE/'usage.jsonl').open() as f:
                 for line in f:
                     try: r=json.loads(line)
                     except ValueError: continue
                     if r.get('http_status')==429:
-                        try:rate_errors+=dt.datetime.fromisoformat(r['time'])>=cutoff
+                        try:
+                            at=dt.datetime.fromisoformat(r['time'])
+                            rate_errors+=at>=cutoff
+                            if latest_429 is None or at>latest_429:latest_429=at
                         except (ValueError,KeyError):pass
                     if r.get('caller') not in CALLERS: continue
                     c,_=calculate_cost(r,PRICES)
@@ -72,7 +75,7 @@ def check_budget():
                     if r.get('model')==JUDGE_MODEL and type(r.get('input_tokens')) is int:
                         jc+=1; jt+=r['input_tokens']
             BUDGET_SNAPSHOT=(time.monotonic(),cost,jc,jt)
-            maybe_reduce_shared(rate_errors)
+            maybe_reduce_shared(rate_errors,latest_429)
         _,cost,jc,jt=BUDGET_SNAPSHOT
     if cost>=LIMIT: raise RuntimeError('assigned caller cost cap')
     if jc>=10 and jt/jc>1000: raise RuntimeError('JUDGE-v2 average input exceeds 1000')
@@ -90,25 +93,35 @@ def send_status(subject,body):
             '--type','status','--subject',subject,'--body',body,
             '--task-id',ident['task'],'--dispatch-id',ident['dispatch']],check=False)
 
-def maybe_reduce_shared(rate_errors):
-    if not LEASE_CONTROL.exists() or rate_errors<=10:return
+def maybe_reduce_shared(rate_errors,latest_429):
+    if not LEASE_CONTROL.exists():return
     change=None
     with (READY/'lease-control.lock').open('a') as f:
         fcntl.flock(f,fcntl.LOCK_EX)
         d=lease_control()
-        if rate_errors<=d.get('limit429_per_minute',10):return
+        threshold=d.get('limit429_per_minute',10)
         last=d.get('last_reduced_kst') or (d.get('updated_kst') if '429' in str(d.get('reason','')) else None)
-        if last and (now()-dt.datetime.fromisoformat(last)).total_seconds()<60:return
-        old=int(d['total']); new=max(int(d['recording_reserved'])+1,old//2)
-        if new>=old:return
+        old=int(d['total'])
+        if rate_errors>threshold:
+            if last and (now()-dt.datetime.fromisoformat(last)).total_seconds()<60:return
+            new=max(int(d['recording_reserved'])+1,old//2)
+            if new>=old:return
+        else:
+            step=d.get('step_up_to')
+            minutes=d.get('step_up_after_clean_minutes')
+            if old!=100 or not step or not minutes:return
+            cut=now()-dt.timedelta(minutes=minutes)
+            updated=dt.datetime.fromisoformat(d['updated_kst'])
+            if updated>cut or (latest_429 is not None and latest_429>cut):return
+            new=int(step)
         stamp=kst(now())
-        d.update(total=new,updated_kst=stamp,last_reduced_kst=stamp,
-                 reason=f'GEN shared relay 429 count={rate_errors}/minute')
+        d.update(total=new,updated_kst=stamp,reason=f'GEN shared relay 429 count={rate_errors}/minute')
+        if new<old:d['last_reduced_kst']=stamp
         atomic_json(LEASE_CONTROL,d)
         change=(stamp,old,new)
     if change:
         stamp,old,new=change
-        send_status('V2 공용 429 감속',f'{stamp} 429 {rate_errors}건/분, total {old}→{new}. 녹화 2개, 성공 캐시 유지.')
+        send_status('V2 공용 lease 조정',f'{stamp} 429 {rate_errors}건/분, total {old}→{new}. 녹화 2개, 성공 캐시 유지.')
 
 def lease_active():
     return not (READY/'lease-released').exists()
@@ -155,7 +168,8 @@ def lease():
                     meta=json.loads(p.read_text())
                     current+=meta.get('worker')=='GEN'
                 except (ValueError,OSError): pass
-            if current<int(control['worker_max']):
+            maximum=min(int(control['worker_max']),40 if control.get('agent_priority') else WORKERS)
+            if current<maximum:
                 for i in range(int(control['recording_reserved']),int(control['total'])):
                     path=SLOTS/str(i)
                     try:

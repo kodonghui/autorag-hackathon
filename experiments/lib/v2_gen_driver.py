@@ -82,7 +82,7 @@ def report(stopped=None):
     except Exception as e: text.append(f'\n- 비용 보고서 실패: {type(e).__name__}')
     text+=['',f'### {kst(now())} · 일반 RAG 실험', '- 완료: 표의 실제 저장 문항 수.',
            '- 검증: 동결 SHA-256 및 청크/문항 ID 확인, 개별 칸 summary.json.',
-           '- 항목 319 댓글 시도: Orca CLI가 봇 전용 권한 오류로 거절.',
+           '- 진행 기록: 최초 Orca CLI 직접 댓글 권한 오류 후 코디네이터 지시에 따라 status로 전달.',
            '- 다음: '+(stopped or '미완료 칸은 준비 신호부터 실행; 완료 칸 재실행 없음.')]
     for cell,error in FAILED.items():text.append(f'- 칸 #{cell} 미완료: {error}; {ROOT/str(cell)/"run.log"}')
     (ROOT/'GEN-REPORT.md').write_text('\n'.join(text)+'\n')
