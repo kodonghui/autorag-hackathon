@@ -1,0 +1,58 @@
+# 공통 shell: PJ-018 제목, A/C/B 역할 전환, 역할별 메뉴, 본문; 외부 화면 없음
+# 루트 / 는 역할 전환 시 C /review, B /handover 로 이동
+- id: SCR-01
+  name: 자료 수집
+  path: /
+  parent: null
+  access: A
+  status: active
+  flows: [FL-01, FL-02]
+  terms: [CTX-004, TERM-002, TERM-003]
+- id: SCR-02
+  name: 인수인계 작성
+  path: /draft
+  parent: SCR-01
+  access: A
+  status: active
+  flows: [FL-01, FL-02]
+  terms: [CTX-003, TERM-008, TERM-009]
+- id: SCR-03
+  name: 검토
+  path: /review
+  parent: SCR-01
+  access: C
+  status: active
+  flows: [FL-01, FL-03]
+  terms: [CTX-003, TERM-013, TERM-014]
+- id: SCR-04
+  name: 문의함
+  path: /inquiries
+  parent: SCR-01
+  access: C
+  status: active
+  flows: [FL-01, FL-05]
+  terms: [CTX-006, TERM-018, TERM-019]
+- id: SCR-05
+  name: 승인본
+  path: /handover
+  parent: SCR-01
+  access: B
+  status: active
+  flows: [FL-01, FL-04, FL-05]
+  terms: [CTX-005, TERM-012, TERM-020]
+- id: SCR-06
+  name: 베타봇
+  path: /chat
+  parent: SCR-01
+  access: B
+  status: active
+  flows: [FL-01, FL-04, FL-05]
+  terms: [CTX-006, TERM-015, TERM-016, TERM-017]
+- id: SCR-07
+  name: 버전 관리
+  path: /versions
+  parent: SCR-01
+  access: C
+  status: active
+  flows: [FL-01, FL-03, FL-05]
+  terms: [CTX-005, TERM-012, TERM-020]
