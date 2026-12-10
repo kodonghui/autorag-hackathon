@@ -10,6 +10,15 @@ export function itemTable(items,{editable=false,missing=[]}={}){
   return rows.length?table(['항목','값','출처',...(editable?['작업']:[])],rows):empty('표시할 항목이 없습니다.');
 }
 export const buildBadge=(state)=>state==='ready'?badge('준비 완료','green'):state==='failed'?badge('실패','red'):badge('준비 중','blue');
+export function downloadBlob(blob,filename){
+  const href=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=href;a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),1000);
+}
+export function downloadVersion(c,kind,version){
+  return c.mutate(r=>kind==='package'?c.api.downloadPackage(r,version):c.api.downloadHandover(r,version),
+    {after:blob=>downloadBlob(blob,kind==='package'?'handover-v'+version+'.zip':'handover-v'+version+'.md'),success:kind==='package'?'워크플로우 패키지를 내려받았습니다.':'인수인계서를 내려받았습니다.',refreshAfter:false});
+}
 // Render server Markdown as text-only structural HTML; no embedded HTML or remote resources.
 export function documentHTML(md){
   return '<div class="markdown-doc">'+String(md||'').split(/\r?\n/).map(line=>{

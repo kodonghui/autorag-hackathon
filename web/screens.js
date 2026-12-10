@@ -3,6 +3,7 @@ import {draftScreen} from './draft.js';
 import {reviewScreen} from './review.js';
 import {inquiryScreen} from './inquiries.js';
 import {handoverScreen,chatScreen} from './beta.js';
+import {versionsScreen} from './versions.js';
 import {reasonText} from './components.js';
 const table=(headers,rows)=>'<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
 const fileStage={uploaded:'업로드',masked:'개인정보 가리기',indexed:'색인',extracted:'값 추출'};
@@ -46,4 +47,4 @@ const files={
     if(action==='retry-draft')c.mutate(r=>c.api.rebuildDraft(r),{success:'초안을 다시 생성했습니다.'});
   }
 };
-export const screens={'/':files,'/draft':draftScreen,'/review':reviewScreen,'/inquiries':inquiryScreen,'/handover':handoverScreen,'/chat':chatScreen};
+export const screens={'/':files,'/draft':draftScreen,'/review':reviewScreen,'/inquiries':inquiryScreen,'/handover':handoverScreen,'/chat':chatScreen,'/versions':versionsScreen};

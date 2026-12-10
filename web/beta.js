@@ -1,13 +1,14 @@
 import {api} from './api.js';
 import {esc,badge,button,empty,section,head,stat,source,ver,fmtDate} from './app.js';
-import {reasonText,routeButton,itemTable,documentHTML,buildBadge} from './components.js';
+import {reasonText,routeButton,itemTable,documentHTML,buildBadge,downloadVersion} from './components.js';
 export function versionStats(info){
-  return '<div class="stats">'+stat('최신 승인본',ver(info.latestVersion),'상급자 승인 버전')+stat('검색 가능 버전',ver(info.searchableVersion),info.searchableVersion==null?'색인 준비 필요':info.latestVersion===info.searchableVersion?'최신 지식 검색 가능':'직전 준비된 색인 사용')+'</div>';
+  return '<div class="stats version-stats">'+stat('최신 승인본',ver(info.latestVersion),'상급자 승인 버전')+stat('검색 가능 버전',ver(info.searchableVersion),info.searchableVersion==null?'색인 준비 필요':info.latestVersion===info.searchableVersion?'최신 지식 검색 가능':'직전 준비된 색인 사용')+'</div>';
 }
-export function updateBanner(info,notices){
+export function updateBanner(info,notices,latest){
   const unread=(notices||[]).filter(n=>!n.read);
   const unreadHTML=unread.length?'<div class="callout update-banner"><div><b>지식이 갱신되었습니다 · '+esc(ver(Math.max(...unread.map(n=>n.version))))+'</b><p>상급자의 새로운 답변이 승인본에 반영되었습니다.</p></div>'+button('갱신 확인','read-notices','primary')+'</div>':'';
-  const stale=info.latestVersion!==info.searchableVersion?'<div class="callout warn update-banner"><div><b>'+esc(info.searchableVersion==null?'검색 색인 준비 중':ver(info.searchableVersion)+' 검색 중 · 최신 '+ver(info.latestVersion))+'</b><p>'+esc(info.searchableVersion==null?'최초 색인이 준비되면 질문할 수 있습니다.':'새 승인본 색인이 준비될 때까지 직전 버전의 지식을 사용합니다.')+'</p></div>'+button('새로고침','refresh')+'</div>':'';
+  const failed=latest?.indexStatus==='failed';
+  const stale=info.latestVersion!==info.searchableVersion?'<div class="callout warn update-banner"><div><b>'+esc(info.searchableVersion==null?(failed?'최초 색인 실패':'검색 색인 준비 중'):ver(info.searchableVersion)+' 검색 중 · 최신 '+ver(info.latestVersion)+(failed?' 색인 실패':''))+'</b><p>'+esc(info.searchableVersion==null?(failed?'상급자가 색인을 다시 만들면 질문할 수 있습니다.':'최초 색인이 준비되면 질문할 수 있습니다.'):(failed?'새 승인본 색인 생성에 실패하여 직전 준비된 버전의 지식을 사용합니다.':'새 승인본 색인이 준비될 때까지 직전 버전의 지식을 사용합니다.'))+'</p></div>'+button('새로고침','refresh')+'</div>':'';
   return unreadHTML+stale;
 }
 export function readNotices(c){
@@ -19,21 +20,30 @@ function lockedPage(title,desc,path=''){
 }
 export const handoverScreen={
   async load(role,info,signal){
-    if(info.latestVersion==null)return {version:null,notices:[]};
-    const [version,notices]=await Promise.all([api.latest(role,signal),api.notifications(role,signal)]);
-    return {version,notices};
+    if(info.latestVersion==null)return {version:null,versions:[],notices:[]};
+    const [version,versions,notices]=await Promise.all([api.latest(role,signal),api.versions(role,signal),api.notifications(role,signal)]);
+    return {version,versions,notices};
   },
-  render({info,data}){
+  render({info,data,ui,busy}){
     if(!info||!data)return head('승인본','승인된 인수인계서를 확인합니다.')+empty('승인본을 조회하지 못했습니다.','연결을 확인해 주세요.',button('다시 조회','refresh','primary'));
     if(info.latestVersion==null)return lockedPage('승인본','승인된 문서만 후임자에게 공개됩니다.');
-    const v=data.version;
+    const v=data.versions.find(x=>x.version===ui.selectedVersion)||data.version;
     if(!v)return empty('승인본을 불러오지 못했습니다.','잠시 후 다시 시도해 주세요.',button('다시 조회','refresh','primary'));
-    return head('승인본','상급자가 승인한 인수인계 지식을 한 곳에서 확인하세요.',routeButton('베타봇에 질문하기','/chat'),'STEP 05 · 후임자')+
-      versionStats(info)+updateBanner(info,data.notices)+
-      '<div class="grid-two"><div>'+section('인수인계서',itemTable(v.items)+documentHTML(v.markdown),badge(ver(v.version),'green'))+'</div><div>'+
-      section('승인본 정보','<div class="field-group"><div class="row"><span class="small">선택 버전</span><strong>'+esc(ver(v.version))+'</strong></div><div class="row"><span class="small">승인 시각</span><strong>'+esc(fmtDate(v.approvedAt))+'</strong></div><div class="row"><span class="small">검색 색인</span>'+buildBadge(v.indexStatus)+'</div><div class="row"><span class="small">워크플로우 패키지</span>'+buildBadge(v.packageStatus)+'</div></div>')+'</div></div>';
+    const choose='<label class="field version-select"><span>승인본 버전</span><select name="version">'+data.versions.slice().sort((a,b)=>b.version-a.version).map(x=>'<option value="'+x.version+'" '+(x.version===v.version?'selected':'')+'>'+esc(ver(x.version)+(x.version===data.version.version?' · 최신':''))+'</option>').join('')+'</select></label>';
+    const packageText=v.packageStatus==='ready'?'승인본과 업무 지침을 ZIP으로 내려받을 수 있습니다.':v.packageStatus==='failed'?'패키지 생성 실패 · '+(v.packageError||'상급자의 재시도가 필요합니다.'):'패키지를 만들고 있습니다. 준비되면 내려받을 수 있습니다.';
+    const packageFiles='<ul class="package-list">'+['agent.md','role.md','reference.md','skill.md','인수인계서.md','install.sh','install.ps1'].map(x=>'<li><span>▤</span> '+esc(x)+'</li>').join('')+'</ul>';
+    return head('승인본','상급자가 승인한 인수인계 지식을 한 곳에서 확인하세요.',choose+routeButton('베타봇에 질문하기','/chat'),'STEP 05 · 후임자')+
+      versionStats(info)+updateBanner(info,data.notices,data.version)+
+      '<div class="grid-two"><div>'+section('인수인계서',itemTable(v.items)+'<details class="doc-details"><summary>인수인계서 본문</summary>'+documentHTML(v.markdown)+'</details>',badge(ver(v.version),'green'))+'</div><div>'+
+      section('승인본 정보','<div class="field-group"><div class="row"><span class="small">선택 버전</span><strong>'+esc(ver(v.version))+'</strong></div><div class="row"><span class="small">승인 시각</span><strong>'+esc(fmtDate(v.approvedAt))+'</strong></div><div class="row"><span class="small">검색 색인</span>'+buildBadge(v.indexStatus)+'</div><div class="row"><span class="small">생성 사유</span><strong>'+esc(v.cause==='inquiry'?'문의 답변 반영':'최초 승인')+'</strong></div>'+button('인수인계서 MD 내려받기','download-md:'+v.version,'secondary',busy)+'</div>')+
+      section('워크플로우 패키지','<p class="muted">'+esc(packageText)+'</p>'+packageFiles+button('ZIP 내려받기','download-package:'+v.version,'primary',busy||v.packageStatus!=='ready'),buildBadge(v.packageStatus))+'</div></div>';
   },
-  action(action,c){if(action==='read-notices')readNotices(c);}
+  action(action,c){
+    if(action==='read-notices')readNotices(c);
+    if(action.startsWith('download-md:'))downloadVersion(c,'md',Number(action.slice(12)));
+    if(action.startsWith('download-package:'))downloadVersion(c,'package',Number(action.slice(17)));
+  },
+  change(e,c){if(e.target.name==='version'){c.ui.selectedVersion=Number(e.target.value);c.paint();}}
 };
 const statusLabel={ok:['근거 확인','green'],unknown:['모름','amber'],out_of_scope:['업무 범위 외','neutral'],failed:['호출 실패','red']};
 function seconds(ms){return typeof ms==='number'?(ms/1000).toLocaleString('ko-KR',{maximumFractionDigits:2})+'초':'미측정';}
@@ -81,7 +91,7 @@ export const chatScreen={
     const waiting=locked?'<div class="callout warn">'+esc(data.version?.indexStatus==='failed'?'최초 승인본 색인에 실패했습니다. 상급자에게 색인 재시도를 요청하세요.':'최초 승인본 색인이 준비 중입니다.')+'</div>':'';
     const form='<form data-form="ask" class="chat-compose"><label class="sr-only" for="chat-question">베타봇 질문</label><textarea name="question" id="chat-question" placeholder="예: 발주 번호는 무엇인가요?" required '+(locked||busy?'disabled':'')+'>'+esc(ui.chatDraft||'')+'</textarea><button class="button primary" '+(locked||busy?'disabled':'')+'>'+(busy?'처리 중…':'질문 보내기')+'</button></form>';
     return head('베타봇','승인된 지식에서 근거를 찾아 후임자의 업무 질문에 답합니다.',routeButton('승인본 보기','/handover','secondary'),'STEP 06 · 후임자')+
-      versionStats(info)+updateBanner(info,data.notices)+waiting+
+      versionStats(info)+updateBanner(info,data.notices,data.version)+waiting+
       '<div class="grid-two chat-grid"><div>'+section('베타봇 대화','<div class="chat-history">'+(messages||pending?messages+pending:empty('어떤 업무가 궁금한가요?','발주 번호, 장비 수량, 정기 점검 일정 등 승인된 지식에 질문하세요.'))+'</div>'+form,badge('검색 '+ver(info.searchableVersion),'blue'))+'</div><div>'+section('내 문의',inquiryHistory(data.inquiries),badge(data.inquiries.length+'건'))+'</div></div>';
   },
   afterRender({ui},oldScroll){

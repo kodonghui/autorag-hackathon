@@ -54,9 +54,9 @@ function render(){
   frame(screen.render(ctx()));
   screen.afterRender?.(ctx(),oldScroll);
 }
-async function refresh({quiet=false}={}){
+async function refresh({quiet=false,completeMutation=false}={}){
   const token=epoch, revision=++serial, r=role, p=path, s=controller.signal;
-  if(!quiet){loading=true;render();}
+  if(!quiet){loading=true;if(data===null)render();}
   try{
     if(routes[p]?.[0]!==r)return;
     const fresh=await api.case(r,s);
@@ -66,11 +66,11 @@ async function refresh({quiet=false}={}){
     const changed=JSON.stringify(info)!==JSON.stringify(fresh)||JSON.stringify(data)!==JSON.stringify(next);
     info=fresh;
     if(quiet && (busy || dialog.open || main.contains(document.activeElement)&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))){renderShell();return;}
-    data=next;loading=false;
+    data=next;loading=false;if(completeMutation)busy=false;
     if(!quiet||changed)render();
   }catch(e){
     if(token!==epoch||revision!==serial||e.name==='AbortError')return;
-    loading=false;
+    loading=false;if(completeMutation)busy=false;
     if(!quiet||!data){setMessage({text:e.message,tone:e.status===403?'permission':'error',items:e.items});render();}
   }finally{if(token===epoch&&revision===serial)loading=false;}
 }
@@ -86,13 +86,13 @@ async function mutate(fn,{success,after,start,onError,refreshAfter=true}={}){
     if(token!==epoch)return;
     if(success)setMessage({tone:'success',text:typeof success==='function'?success(result):success});
     await after?.(result);
-    if(token===epoch&&refreshAfter){busy=false;await refresh();}
+    if(token===epoch&&refreshAfter)await refresh({completeMutation:true});
     return result;
   }catch(e){
     if(token!==epoch)return;
     setMessage({text:e.message,tone:e.status===403?'permission':e.status===409?'warning':'error',items:e.items});
-    busy=false;onError?.(e);
-    if(e.status===409){dialog.close();await refresh();}
+    if(onError){busy=false;onError(e);}
+    if(e.status===409){dialog.close();await refresh({completeMutation:true});}
   }finally{
     if(token===epoch){busy=false;document.querySelectorAll('[data-busy]').forEach(el=>{el.disabled=false;delete el.dataset.busy;});}
   }

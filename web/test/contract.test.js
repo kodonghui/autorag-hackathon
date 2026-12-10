@@ -17,6 +17,9 @@ test('case begins collecting with null approved and searchable versions',async()
   assert.equal(c.status,'collecting');assert.equal(c.latestVersion,null);assert.equal(c.searchableVersion,null);
   await assert.rejects(mockRequest('X','/api/cases/case-1'),{status:400});
   assert.deepEqual(await mockRequest('B','/api/health'),fixture.api01['200'].normal);
+  for(const path of ['/versions','/versions/latest','/knowledge?version=1','/inquiries?status=open','/notifications']){
+    await assert.rejects(mockRequest('B','/api/cases/case-1'+path),e=>e.status===403&&e.code==='NOT_APPROVED');
+  }
 });
 test('upload accepted and rejected, close and poll, failed file retry in place',async()=>{
   resetMock();
@@ -97,9 +100,20 @@ test('C completes one inquiry and creates one immutable approval version',async(
   await mockRequest('A',b+'/files',{method:'POST',form});await post('A','/collect/close');await new Promise(r=>setTimeout(r,2200));
   await mockRequest('A',b+'/draft/items/open_issues',{method:'PATCH',json:{value:'없음'}});
   const d=await mockRequest('A',b+'/draft');
+  await post('A','/questions/'+d.questions.find(q=>q.itemKey==='extra_next_inspection').id+'/answer',{answer:'2027-01-15 정기 점검, 담당 C'});
   await post('A','/questions/'+d.questions.find(q=>q.itemKey==='extra_maintenance_contract').id+'/answer',{unknown:true});
   const submitted=await post('A','/submit');await post('C','/approve',{reviewId:submitted.reviewId});
+  const building=await post('B','/ask',{question:'발주 번호'});
+  assert.equal(building.status,'failed');assert.equal(building.reason,'index_building');assert.equal(building.trace.autorag.called,false);
   await new Promise(r=>setTimeout(r,3100));
+  const po=await post('B','/ask',{question:'발주 번호'});assert.equal(po.status,'ok');assert.equal(po.text,'PJ-018-PO');assert.ok(po.trace.autorag.called);
+  const inspection=await post('B','/ask',{question:'다음 정기 점검 날짜와 담당은?'});assert.equal(inspection.evidence[0].sourceKind,'A');
+  assert.equal((await post('B','/ask',{question:'오늘 날씨'})).status,'out_of_scope');
+  const fail=await post('B','/ask',{question:'검색 실패'});assert.equal(fail.status,'failed');
+  await assert.rejects(post('B','/inquiries',{answerId:fail.id}),{status:400});
+  const unknownFailed=await post('B','/ask',{question:'문의 실패'});
+  assert.equal((await post('B','/inquiries',{answerId:unknownFailed.id})).status,'failed');
+  assert.equal((await mockRequest('C',b+'/inquiries?status=open')).length,0);
   const a=await post('B','/ask',{question:'유지보수 계약 체결 여부'});assert.equal(a.status,'unknown');
   const i=await post('B','/inquiries',{answerId:a.id});
   assert.equal((await post('B','/inquiries',{answerId:a.id})).id,i.id);
@@ -110,4 +124,11 @@ test('C completes one inquiry and creates one immutable approval version',async(
   const vs=await mockRequest('C',b+'/versions');
   assert.equal(vs.length,2);assert.equal(vs.find(v=>v.version===1).items.find(i=>i.key==='extra_maintenance_contract').state,'unknown');
   assert.equal(vs.find(v=>v.version===2).items.find(i=>i.key==='extra_maintenance_contract').source.kind,'C');
+  const stale=await post('B','/ask',{question:'유지보수 계약 체결 여부'});
+  assert.equal(stale.status,'unknown');assert.equal(stale.version,1);assert.equal(stale.latestVersion,2);
+  const notices=await mockRequest('B',b+'/notifications');assert.equal(notices.length,1);assert.equal(notices[0].read,false);
+  await post('B','/notifications/'+notices[0].id+'/read');assert.equal((await mockRequest('B',b+'/notifications'))[0].read,true);
+  await new Promise(r=>setTimeout(r,9000));
+  const ready=await post('B','/ask',{question:'유지보수 계약 체결 여부'});
+  assert.equal(ready.status,'ok');assert.equal(ready.version,2);assert.equal(ready.evidence[0].sourceKind,'C');
 });

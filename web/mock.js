@@ -1,6 +1,7 @@
 // TASK-W01: named OpenAPI examples + a stateful session for the PJ-018 loop.
 import fixture from './fixtures.js';
 import { ApiError } from './api.js';
+import { zipBlob } from './mock-zip.js';
 export const example = (id, code='200', name='normal') => structuredClone(fixture[id]?.[code]?.[name]);
 const initial = () => ({
   case: {...example('api02'), status:'collecting', collectionClosed:false, latestVersion:null, searchableVersion:null},
@@ -8,6 +9,14 @@ const initial = () => ({
 });
 let state = initial();
 export function resetMock() { state=initial(); }
+// Scenario injection is available only from the mock module for regression tests.
+export function failMockBuild(version,kind){
+  const v=state.versions.find(x=>x.version===version);
+  if(!v||!['index','package'].includes(kind))throw Error('Unknown mock build');
+  v[kind+'Status']='failed';v[kind+'Error']=kind==='index'?'색인 생성 실패':'패키지 생성 실패';
+  if(kind==='package')v.packageUrl=null;
+  else state.case.searchableVersion=Math.max(0,...state.versions.filter(x=>x.indexStatus==='ready').map(x=>x.version))||null;
+}
 const fail=(status,code,message,items=[])=>{throw new ApiError(message,status,code,items);};
 const roleCheck=(role,allowed)=>{if(!['A','B','C'].includes(role))fail(400,'BAD_REQUEST','역할을 확인해 주세요.'); if(!allowed.includes(role))fail(403,'FORBIDDEN_ROLE','현재 역할은 이 작업을 할 수 없습니다.');};
 const approved=(role)=>{if(!state.case.latestVersion)fail(role==='B'?403:404,role==='B'?'NOT_APPROVED':'NOT_FOUND','아직 승인된 인수인계서가 없습니다.');};
@@ -54,7 +63,7 @@ async function handle(role,path,method,json,form,q){
     roleCheck(role,'A');const f=state.files.find(x=>x.id===decodeURIComponent(fileRetry[1]));
     if(!f)fail(404,'NOT_FOUND','파일을 찾지 못했습니다.');
     if(f.status!=='failed')fail(409,'INVALID_STATE','실패한 파일만 다시 처리할 수 있습니다.');
-    delete f.error;f.status='processing';state.case.status='processing';processFiles([f],true);return f;
+    delete f.error;f.stage='masked';f.status='processing';state.case.status='processing';processFiles([f],true);return f;
   }
   if(path==='/draft'&&method==='GET'){
     roleCheck(role,'AC');
@@ -130,6 +139,32 @@ async function handle(role,path,method,json,form,q){
   if(path==='/versions'&&method==='GET'){
     if(role==='B')approved(role);
     return [...state.versions].reverse();
+  }
+  if((path==='/package'||path==='/handover.md')&&method==='GET'){
+    roleCheck(role,'BC');approved(role);
+    const v=state.versions.find(x=>x.version===Number(q.get('version')));
+    if(!v)fail(404,'NOT_FOUND','버전을 찾지 못했습니다.');
+    if(path==='/handover.md')return new Blob([v.markdown],{type:'text/markdown;charset=utf-8'});
+    if(v.packageStatus!=='ready')fail(409,'PACKAGE_NOT_READY','패키지가 아직 준비되지 않았습니다.');
+    const doc=v.markdown;
+    return zipBlob([
+      ['agent.md','# 인수인계 에이전트\n승인본 '+v.version+'의 업무 지식을 참조합니다.\n'],
+      ['role.md','# 역할\n후임자 업무 인수인계를 지원합니다.\n'],
+      ['reference.md','# 참조\n인수인계서.md\n'],
+      ['skill.md','# 절차\n승인된 자료의 근거로만 답합니다.\n'],
+      ['인수인계서.md',doc],
+      ['install.sh','#!/bin/sh\nset -eu\nmkdir -p .claude\ncp agent.md CLAUDE.md\ncp role.md reference.md skill.md 인수인계서.md .claude/\n'],
+      ['install.ps1','New-Item -ItemType Directory -Force .claude | Out-Null\nCopy-Item agent.md CLAUDE.md\nCopy-Item role.md,reference.md,skill.md,인수인계서.md .claude\n']
+    ]);
+  }
+  const retryBuild=path.match(/^\/versions\/(\d+)\/(index|package)\/retry$/);
+  if(retryBuild&&method==='POST'){
+    roleCheck(role,'C');
+    const v=state.versions.find(x=>x.version===Number(retryBuild[1])),kind=retryBuild[2];
+    if(!v)fail(404,'NOT_FOUND','버전을 찾지 못했습니다.');
+    if(v[kind+'Status']!=='failed')fail(409,'INVALID_STATE','실패한 작업만 다시 처리할 수 있습니다.');
+    v[kind+'Status']='building';delete v[kind+'Error'];scheduleBuild(v,kind);
+    return v;
   }
   if(path==='/audit'&&method==='GET'){
     roleCheck(role,'C');return [...state.audit].reverse();
@@ -263,5 +298,5 @@ function createVersion(items,cause){
 }
 function scheduleBuild(v,kind){
   const run=state,ms=kind==='index'?(v.version===1?3000:9000):4500;
-  setTimeout(()=>{if(run!==state)return;v[kind+'Status']='ready';delete v[kind+'Error'];if(kind==='index'){state.case.searchableVersion=Math.max(state.case.searchableVersion||0,v.version);}else v.packageUrl='/api/cases/case-1/package?version='+v.version;},ms);
+  setTimeout(()=>{if(run!==state||v[kind+'Status']!=='building')return;v[kind+'Status']='ready';delete v[kind+'Error'];if(kind==='index'){state.case.searchableVersion=Math.max(state.case.searchableVersion||0,v.version);}else v.packageUrl='/api/cases/case-1/package?version='+v.version;},ms);
 }
