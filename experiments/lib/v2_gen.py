@@ -133,6 +133,7 @@ class AdaptiveWindow:
             self.cooldown=time.monotonic()+self.backoff
             self.backoff=min(60,self.backoff*2)
             print('429 wave: reduce concurrency to',self.limit,flush=True)
+            send_status('V2 GEN 429 감속',f'{kst(now())} GEN 429 누적파동, 동시 호출 상한 {self.limit}로 감속. 실패분만 백오프 재시도.')
         if time.monotonic()>=self.cooldown and self.successes>=2*self.limit:
             self.limit=min(WORKERS,self.limit*2)
             self.successes=0
@@ -368,8 +369,9 @@ def append_phase(cell,phase,questions,fun,workers):
                     if len(seen)%25==0: print(cell,phase,len(seen),'/300',flush=True)
                 refill()
         missing=failures
+        if failures:
+            send_status('V2 GEN 오류 재시도',f'{kst(now())} #{cell} {phase} {attempt+1}회차 {len(failures)}건 실패, 성공 결과 보존하고 실패 ID만 백오프 재시도.')
     if missing: raise RuntimeError(f'{len(missing)} IDs remain after four passes')
-    send_status(f'V2 GEN #{cell} {phase}',f'V2 GEN #{cell} {phase}: {len(seen)}/300 저장')
     with EVENT_LOG.open('a') as event:
         event.write(canonical({'timestamp':kst(now()),'activity':'progress_recorded','actor':'worker',
             'target_id':f'V2-GEN-{cell}','evidence':str(path),'result':f'{phase}: {len(seen)}/300 IDs stored',
@@ -424,6 +426,13 @@ def summarize(cell):
                  completed_kst=kst(finish) if complete else None,
                  wall_seconds=(finish-start).total_seconds())
     atomic_json(d/'summary.json',summary)
+    if complete and not previous.get('complete'):
+        m=results['all']
+        def show(k):
+            x=m[k]
+            return f'{x["k"]}/{x["n"]}({100*x["rate"]:.1f}%)' if x["n"] else '—'
+        send_status(f'V2 GEN #{cell} 완료',
+            f'V2 GEN #{cell} 300/300 완료: hit@5 다 {show("hit_all")}, 하나라도 {show("hit_any")}, 값 {show("value")}, 이유까지 {show("value_and_reason")}; 정가 추정 USD {costs:.4f}, summary.json 저장.')
     return summary
 
 def main():
