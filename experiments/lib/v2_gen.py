@@ -34,6 +34,7 @@ PROXY = 'http://127.0.0.1:18765/exp:v2-gen/v1'
 LIMIT = 8.0
 LOCK = threading.Lock()
 CALL_LOG = ROOT/'GEN-calls.jsonl'
+EVENT_LOG = ROOT/'GEN-events.jsonl'
 SLOTS = Path('/home/orca/work/qwen-exp/agent-demo-slots')
 CELLS={1:('bm25',),2:('embedding',),3:('kure',),4:('bm25','embedding'),
        5:('bm25','embedding','rerank'),6:('bm25-kiwi',),
@@ -234,6 +235,10 @@ def append_phase(cell,phase,questions,fun,workers):
                 submit()
     subprocess.run(['orca','bot','item','comment','319','--text',
                     f'V2 GEN #{cell} {phase}: {len(seen)}/300'],check=False)
+    with EVENT_LOG.open('a') as event:
+        event.write(canonical({'timestamp':kst(now()),'activity':'progress_recorded','actor':'worker',
+            'target_id':f'V2-GEN-{cell}','evidence':str(path),'result':f'{phase}: {len(seen)}/300 IDs stored',
+            'version':sha256_file(path)})+'\n')
 
 def vectors(retrieval,judged):
     return {'hit_all':{r['id']:r['hit']==r['need'] for r in retrieval if r['need']},
@@ -275,10 +280,14 @@ def summarize(cell):
         c,_=calculate_cost(dict(model=JUDGE_MODEL,input_tokens=u.get('prompt_tokens'),output_tokens=u.get('completion_tokens'),thinking=False),PRICES)
         costs+=float(c or 0)
     start=dt.datetime.fromtimestamp((d/'freeze.json').stat().st_mtime,dt.timezone.utc)
+    complete=len(r)==len(g)==len(j)==300
+    previous=json.loads((d/'summary.json').read_text()) if (d/'summary.json').exists() else {}
+    finish=dt.datetime.fromisoformat(previous['completed_kst']) if previous.get('completed_kst') else now()
     summary=dict(cell=cell,components=CELLS[cell],retrieved=len(r),generated=len(g),judged=len(j),
-                 complete=len(r)==len(g)==len(j)==300,metrics=results,estimated_usd_list=costs,
+                 complete=complete,metrics=results,estimated_usd_list=costs,
                  freeze=f,updated_kst=kst(now()),started_kst=kst(start),
-                 wall_seconds=(now()-start).total_seconds())
+                 completed_kst=kst(finish) if complete else None,
+                 wall_seconds=(finish-start).total_seconds())
     atomic_json(d/'summary.json',summary)
     return summary
 
