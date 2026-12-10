@@ -54,10 +54,19 @@
 
 ## Step 2 외부 시스템
 
-`Step 1-b 복사 + 이번에 더한 것: 분홍 외부 시스템`
+`Step 1-b 복사 + 이번에 더한 것: 체크포인트 1 통과(동희님 14:11) 표시, L1·L2·L4에 외부 시스템 줄 추가, 외부 시스템(분홍)을 주고받는 이벤트 옆에 붙임, 관계 패턴, 알파봇·베타봇 도구 초안, Step 2 질문`
 
-- Qwen(qwen3.7-plus): '값·날짜·출처 추출하기', '인수인계서 초안 만들기', 베타봇 답 문장·문의 초안 옆 [확실]
-- AutoRAG Agent: '베타봇에게 질문하기' 옆, "승인본 버전에서 근거 검색" [확실]. '승인본 생성됨'·'승인본 새 버전 생성됨' 옆에 "검색 대상 갱신" [추론]
+- 보드에 그림: [Step 2 외부 시스템](https://miro.com/app/board/uXjVEEA7Uew=/?moveToWidget=3458764693017533044)(12/10 14:21, 99개, 프레임 5900×8500, 1-b 오른쪽). 1-b 프레임은 그대로 둠.
+- 레인 L1·L2·L4를 한 줄씩 늘려(높이 788) 분홍을 셋째 줄에 둠. L3는 비어 있던 열(c14·c15·c17)에 둠.
+- 분홍 18개:
+  - L1: AutoRAG Agent 작업본 색인 [추론], 임베딩 [추측], Qwen 값·날짜·출처 추출 [확실], LangSmith 전처리 추적 [확실], LangGraph.js 알파봇 그래프 [확실], Qwen 초안·보완 질문 [확실], AutoRAG Agent 작업본에서 근거 찾기 [추측], LangSmith 알파봇 추적 [확실].
+  - L2: AutoRAG Agent 승인본 버전을 검색 대상으로 [추론], Claude Code(B의 PC) 패키지 [확실].
+  - L3: 임베딩 [추측], AutoRAG Agent 승인본 검색(베타봇 그래프 안) [확실], Qwen 범위 판단·답 [추론], LangGraph.js 베타봇 그래프 [확실], LangSmith 베타봇 추적 [확실], Qwen 문의 초안 [확실].
+  - L4: AutoRAG Agent 새 승인본 버전 [추론], Claude Code 새 패키지 [확실].
+- 관계 패턴: Qwen·AutoRAG Agent는 부패 방지 계층(ACL). LangSmith·LangGraph.js·Claude Code는 순응자. 서버 안이라 외부가 아닌 것: 개인정보 가리기, 최신본 후보 비교, 저장, 감사 기록.
+- 봇 도구 초안(동희님 쪽 에이전트 14:14, 결정 아님): 알파봇 6개(자료 검색, 지식 표 조회, 최신본 후보 비교, 초안 쓰기, 보완 질문 만들기, A 답 반영), 베타봇 6개(범위 판단, AutoRAG Agent 검색, 지식 표 조회, 근거 붙은 답, '모름' 판단, 문의 초안).
+- 임베딩 근거: 실험 색인 도구(`qwen-prep/scripts/index.ts`)는 dense 임베딩 없이(`embedder: none`) 희소 모델 KURE-Sparse-nano와 BM25를 씀.
+- 질문 Q1~Q6: LangGraph를 분홍으로 둘지, 알파봇 검색도 Agent로 할지, 승인본 버전과 색인, 임베딩을 외부에서 부를지, 범위·'모름' 판단 방식, LangSmith 키 위치.
 
 ## Step 3 커맨드
 
