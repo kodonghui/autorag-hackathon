@@ -1,0 +1,15 @@
+{
+  "chunk_size": 4096,
+  "dense_id": "none",
+  "sparse_config_id": "none",
+  "sparse_cursor_id": null,
+  "bm25_enabled": true,
+  "bm25_language": "multilingual",
+  "same_manifest_hash_as_R0": true,
+  "same_chunk_schema": true,
+  "sample_n": 30,
+  "sample_gold_evidence_refs": 61,
+  "sample_gold_refs_absent_from_parsed_staging": 0,
+  "sample_questions_with_absent_gold_refs": 0,
+  "absent_gold_formats": {}
+}

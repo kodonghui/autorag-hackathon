@@ -1,0 +1,12 @@
+{
+  "source": "/home/orca/work/qwen-usage/usage.jsonl",
+  "caller": "exp:R4",
+  "model": "qwen3.8-max",
+  "calls": 30,
+  "http_200": 30,
+  "prompt_tokens": 8949,
+  "completion_tokens": 1329,
+  "missing_usage": 0,
+  "total_tokens": 10278,
+  "matches_judge_usage": true
+}

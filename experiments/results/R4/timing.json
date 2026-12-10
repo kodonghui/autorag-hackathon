@@ -1,0 +1,18 @@
+{
+  "n": 30,
+  "sample": "S30",
+  "start_kst": "2026-12-10T14:29:22+09:00",
+  "index_start_kst": "2026-12-10T14:29:22+09:00",
+  "index_end_kst": "2026-12-10T14:29:53+09:00",
+  "agent_start_kst": "2026-12-10T14:30:21+09:00",
+  "agent_end_kst": "2026-12-10T14:38:26+09:00",
+  "judge_start_kst": "2026-12-10T14:38:38+09:00",
+  "end_kst": "2026-12-10T14:38:54+09:00",
+  "index_wall_seconds": 31.03,
+  "agent_wall_seconds": 485.13,
+  "judge_wall_seconds": 16.57,
+  "elapsed_seconds": 572.900608853,
+  "timing_source": "GNU /usr/bin/time %e; date -u +%s%N and KST timestamps",
+  "judge_endpoint": "local usage proxy (R4 judge)",
+  "elapsed_minutes": 9.548343480883334
+}
