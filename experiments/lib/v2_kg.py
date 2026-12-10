@@ -11,6 +11,7 @@ from collections import defaultdict, Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 import hashlib
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -62,6 +63,7 @@ FIELDS['unified']=FIELDS['graph']+('actor','target','linked_document')
 INPUT_CAP=2500
 LEASE_TOTAL=100
 RECORDING_RESERVED=2
+LEASE_CONFIG=READY/'lease-control.json'
 ALIASES = {
     '수량':'장비수량', '대상수량':'장비수량', '장비수량':'장비수량',
     '규격':'사양', '검수일자':'검수일', '납품일자':'납품일', '납품위치':'납품장소',
@@ -143,7 +145,50 @@ def guard():
         raise Stop('quota/payment/shared stop or local stop')
 
 def lease_active():
-    return time.time()<DEMO_END and not (READY/'lease-released').exists()
+    return not (READY/'lease-released').exists()
+
+def lease_config():
+    try:
+        return json.loads(LEASE_CONFIG.read_text())
+    except (FileNotFoundError,json.JSONDecodeError):
+        # Fail closed to original shared limit until lead supplies config.
+        return {'total':8,'recording_reserved':2,'worker_max':4}
+
+def global_429_guard():
+    """Share one control file, with cooldown to avoid repeated halving."""
+    log=Path('/home/orca/work/qwen-usage/usage.jsonl')
+    now=datetime.now(KST)
+    with log.open('rb') as f:
+        f.seek(max(0,log.stat().st_size-2_000_000))
+        lines=f.read().splitlines()
+    count=0
+    for line in lines:
+        try:
+            r=json.loads(line)
+            if r.get('http_status')==429 and (str(r.get('caller','')).startswith('exp:v2-') or r.get('caller')=='exp:judge-v3'):
+                if 0 <= (now-datetime.fromisoformat(r['time'])).total_seconds() <= 60:
+                    count+=1
+        except (ValueError,KeyError):
+            pass
+    if count<=10:
+        return
+    with (READY/'lease-control.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        cfg=lease_config()
+        stamp=cfg.get('updated_kst') or cfg.get('changed_at')
+        if cfg.get('reason','').startswith('429') and stamp:
+            if (now-datetime.fromisoformat(stamp)).total_seconds()<60:
+                return
+        prev=int(cfg['total'])
+        new=max(int(cfg.get('recording_reserved',2))+1,prev//2)
+        if new==prev:
+            return
+        cfg.update(total=new,updated_kst=now.isoformat(),changed_at=now.isoformat(),
+                   reason=f'429 global last minute: {count}')
+        dump(LEASE_CONFIG,cfg)
+        with (OUT/'lease-adjustments.jsonl').open('a') as f:
+            f.write(json.dumps({'at':now.isoformat(),'previous':prev,'total':new,'429':count})+'\n')
+        print(f'global 429: {count} last minute; lease {prev}->{new} at {now.isoformat()}',flush=True)
 
 @contextmanager
 def lease():
@@ -154,7 +199,8 @@ def lease():
         DEMO.mkdir(mode=0o700, exist_ok=True)
         while lease_active() and path is None:
             guard()
-            for i in range(RECORDING_RESERVED,LEASE_TOTAL):
+            cfg=lease_config()
+            for i in range(int(cfg.get('recording_reserved',2)),int(cfg['total'])):
                 candidate = DEMO / str(i)
                 try:
                     fd = os.open(candidate, os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600)
@@ -253,6 +299,7 @@ def extract_one(mode, chunk):
                 if e.code == 429:
                     with guard_lock:
                         rate_limited += 1
+                    global_429_guard()
                 raise RuntimeError(f'HTTP {e.code}') from None
             except (ValueError,KeyError,IndexError,TimeoutError,urllib.error.URLError) as e:
                 raise RuntimeError('response schema, parsing or transport failed') from None
@@ -272,7 +319,7 @@ def extract(mode, records):
     errors=[]
     # 17:05 user authorization: start directly at 100, shared lease bounds
     # actual concurrent calls; retry only unresolved chunks after first pass.
-    workers=100
+    workers=int(lease_config().get('worker_max',60))
     def consume(ex, batch):
         futures={ex.submit(extract_one, mode, c):c for c in batch}
         for fut in concurrent.futures.as_completed(futures):
@@ -299,7 +346,7 @@ def extract(mode, records):
             if stop.is_set() or SHARED_STOP.exists():
                 break
             protected=lease_active()
-            active=max(workers,1)
+            active=max(1,min(workers,int(lease_config().get('worker_max',60))))
             batch=pending[i:i+active]
             before=rate_limited
             peak_inflight=0
