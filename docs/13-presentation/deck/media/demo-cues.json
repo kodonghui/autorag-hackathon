@@ -1,0 +1,48 @@
+{
+  "scene": "SCENE-006",
+  "duration": 48,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "audio": false,
+  "sourceRevision": "6a7d73b (actual recordings across integration revisions; see QA-real.md)",
+  "cuts": [
+    {
+      "cut": 1,
+      "start": 0,
+      "seconds": 7,
+      "label": "자료 수집 · 개인정보 가리기 · 색인"
+    },
+    {
+      "cut": 2,
+      "start": 7,
+      "seconds": 9,
+      "label": "알파봇 초안 · 변경 후보 · 실제 Qwen 호출"
+    },
+    {
+      "cut": 3,
+      "start": 16,
+      "seconds": 5,
+      "label": "A 제출 · C 승인 · v1"
+    },
+    {
+      "cut": 4,
+      "start": 21,
+      "seconds": 9,
+      "label": "B 수량 질문 · 실제 근거와 Agent trace"
+    },
+    {
+      "cut": 5,
+      "start": 30,
+      "seconds": 12,
+      "label": "모름 · 문의 · C 답변 · v2"
+    },
+    {
+      "cut": 6,
+      "start": 42,
+      "seconds": 6,
+      "label": "승인본 v2 · ZIP 다운로드"
+    }
+  ],
+  "sha256": "f423af1772e0899246ed6f8a666ecad5dd80104917ab3dfbd044ea3853e6aa81"
+}
