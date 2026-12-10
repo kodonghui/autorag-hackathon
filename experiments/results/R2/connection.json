@@ -1,0 +1,24 @@
+{
+  "sample_n": 1,
+  "question_id": "DEV-010",
+  "selected_method": "R2-in (loopback wire-format adapter)",
+  "direct": {
+    "url": "https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-api/v1/rerank",
+    "http": 404,
+    "diagnostic": "rerank-failed",
+    "ms": 36536,
+    "source": "smoke.direct.jsonl, agent-calls.jsonl"
+  },
+  "adapter": {
+    "path": "/rerank",
+    "upstream_url": "https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-api/v1/reranks",
+    "upstream_http": 200,
+    "candidate_count": 8,
+    "requested_top_n": 25,
+    "returned": 8,
+    "diagnostic_rerank_failed": false,
+    "ms": 13610,
+    "source": "smoke.adapter.jsonl, adapter-calls.jsonl, qwen-calls.jsonl",
+    "completed_kst": "2026-12-10T14:21:32.508707+09:00"
+  }
+}

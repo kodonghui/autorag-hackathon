@@ -1,0 +1,19 @@
+{
+  "agent": {
+    "actual_provider_calls": 211,
+    "success": 211
+  },
+  "embedding": {
+    "actual_provider_calls": 0,
+    "success": 0
+  },
+  "rerank_relay_and_reference": {
+    "actual_provider_calls": 60,
+    "success": 60
+  },
+  "s30.judge.timing.json": {
+    "succeeded": 30,
+    "failed": 0,
+    "skipped": 0
+  }
+}

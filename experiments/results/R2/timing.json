@@ -1,0 +1,17 @@
+{
+  "arm_start_marker_kst": "2026-12-10T14:19:55.041003+09:00",
+  "smoke_adapter_completed_kst": "2026-12-10T14:21:32.508707+09:00",
+  "eval_start_kst": "2026-12-10T14:22:01+09:00",
+  "eval_end_kst": "2026-12-10T14:30:08+09:00",
+  "eval_wall_seconds": 487.0,
+  "judge_start_kst": "2026-12-10T14:30:22.282000+09:00",
+  "judge_end_kst": "2026-12-10T14:30:39.623000+09:00",
+  "judge_wall_seconds": 17.340922,
+  "eval_through_judge_elapsed_seconds": 518.623,
+  "reference_start_kst": "2026-12-10T14:31:00+09:00",
+  "reference_end_kst": "2026-12-10T14:31:39+09:00",
+  "reference_wall_seconds": 39.0,
+  "all_phase_elapsed_seconds": 703.958997,
+  "sample_sha256": "eb32304f73e06f506db721df9e8d7661b5144301aee002c18235c697c0a68082",
+  "candidate50_sha256": "ab6807bf46fc038f2fe15cbef31ee49ecbc8811bd0b29089ed3021710d9c5c22"
+}

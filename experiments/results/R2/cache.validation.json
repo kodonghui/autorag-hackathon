@@ -1,0 +1,7 @@
+{
+  "logical_call_entries": 337,
+  "distinct_cache_keys": 301,
+  "missing_cache_keys": [],
+  "actual_qwen_calls": 301,
+  "response_files": 301
+}

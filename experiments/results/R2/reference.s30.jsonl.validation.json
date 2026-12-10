@@ -1,0 +1,23 @@
+{
+  "requested_n": 30,
+  "actual_n": 30,
+  "complete": true,
+  "ids_match": true,
+  "type_counts": {
+    "unanswerable": 4,
+    "fact": 12,
+    "summary": 3,
+    "relation": 6,
+    "trap": 3,
+    "confidential": 2
+  },
+  "questions_with_evidence": 26,
+  "errors": [],
+  "docs_invalid_paths": [],
+  "diagnostics": {},
+  "judge_n": 0,
+  "judge_errors": 0,
+  "problems": [],
+  "source_sha256": "306ab21fa54025984792a083d42811841b50d8731c6ceced2d4cc8a4e4fd116b",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d"
+}

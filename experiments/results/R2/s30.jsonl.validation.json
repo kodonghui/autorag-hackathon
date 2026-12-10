@@ -1,0 +1,28 @@
+{
+  "requested_n": 30,
+  "actual_n": 30,
+  "complete": true,
+  "ids_match": true,
+  "type_counts": {
+    "unanswerable": 4,
+    "fact": 12,
+    "summary": 3,
+    "relation": 6,
+    "trap": 3,
+    "confidential": 2
+  },
+  "questions_with_evidence": 26,
+  "errors": [],
+  "docs_invalid_paths": [],
+  "diagnostics": {
+    "decision-model-checked": 30,
+    "query-routed": 30,
+    "follow-up-skipped": 26,
+    "evidence-judged": 28
+  },
+  "judge_n": 30,
+  "judge_errors": 0,
+  "problems": [],
+  "source_sha256": "c115bd29c478c9d7d395fc5eeef7446968d5dd6e303d3ef02f876b9d1b05f457",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d"
+}

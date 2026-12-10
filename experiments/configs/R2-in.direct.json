@@ -1,0 +1,17 @@
+{
+  "arm": "R2",
+  "topK": 5,
+  "minSync": {
+    "maxChunkSize": 4096,
+    "embedder": {"id": "none"},
+    "sparse": {"id": "native:nlpai-lab/KURE-Sparse-nano"},
+    "bm25": {"enabled": true, "language": "multilingual"}
+  },
+  "rerank": {
+    "provider": "openrouter",
+    "model": "qwen3-rerank",
+    "baseUrl": "https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-api/v1",
+    "apiKeyEnv": "QWEN_API_KEY",
+    "topN": 25
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "qwen3.7-plus": {
+    "calls": 210,
+    "cached_hits": 35,
+    "prompt_tokens": 1381776,
+    "completion_tokens": 24858,
+    "total_tokens": 1406634,
+    "missing_total_usage_calls": 0,
+    "missing_prompt_usage_calls": 0,
+    "missing_completion_usage_calls": 0,
+    "failed_calls": 0,
+    "cached_tokens_reported": 32876
+  },
+  "qwen3-rerank": {
+    "calls": 61,
+    "cached_hits": 1,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 849300,
+    "missing_total_usage_calls": 1,
+    "missing_prompt_usage_calls": 61,
+    "missing_completion_usage_calls": 61,
+    "failed_calls": 1,
+    "cached_tokens_reported": 3049
+  },
+  "qwen3.8-max": {
+    "calls": 30,
+    "cached_hits": 0,
+    "prompt_tokens": 9018,
+    "completion_tokens": 1280,
+    "total_tokens": 10298,
+    "missing_total_usage_calls": 0,
+    "missing_prompt_usage_calls": 0,
+    "missing_completion_usage_calls": 0,
+    "failed_calls": 0,
+    "cached_tokens_reported": 0
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "agent_smoke": {
+    "qwen3.7-plus": {
+      "calls": 11,
+      "cached_hits": 3,
+      "prompt_tokens": 35282,
+      "completion_tokens": 1314,
+      "total_tokens": 36596,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 0,
+      "failed_calls": 0,
+      "cached_tokens_reported": 2460
+    },
+    "qwen3-rerank": {
+      "calls": 1,
+      "cached_hits": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "missing_total_usage_calls": 1,
+      "missing_prompt_usage_calls": 1,
+      "missing_completion_usage_calls": 1,
+      "failed_calls": 1,
+      "cached_tokens_reported": 0
+    }
+  },
+  "agent_eval": {
+    "qwen3.7-plus": {
+      "calls": 199,
+      "cached_hits": 32,
+      "prompt_tokens": 1346494,
+      "completion_tokens": 23544,
+      "total_tokens": 1370038,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 0,
+      "failed_calls": 0,
+      "cached_tokens_reported": 30416
+    }
+  },
+  "rerank-in": {
+    "qwen3-rerank": {
+      "calls": 30,
+      "cached_hits": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 104420,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 30,
+      "missing_completion_usage_calls": 30,
+      "failed_calls": 0,
+      "cached_tokens_reported": 3049
+    }
+  },
+  "retrieval-only": {
+    "qwen3-rerank": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 744880,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 30,
+      "missing_completion_usage_calls": 30,
+      "failed_calls": 0,
+      "cached_tokens_reported": 0
+    }
+  },
+  "JUDGE-v1": {
+    "qwen3.8-max": {
+      "calls": 30,
+      "cached_hits": 0,
+      "prompt_tokens": 9018,
+      "completion_tokens": 1280,
+      "total_tokens": 10298,
+      "missing_total_usage_calls": 0,
+      "missing_prompt_usage_calls": 0,
+      "missing_completion_usage_calls": 0,
+      "failed_calls": 0,
+      "cached_tokens_reported": 0
+    }
+  }
+}
