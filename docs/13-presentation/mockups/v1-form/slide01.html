@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>시안 1 양식지 · 1장</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;
+ background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:1920px;height:1080px;padding:84px 112px}
+.notes{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.video{aspect-ratio:16/9;width:100%;background:#fff;border:2px solid var(--rule);overflow:hidden;display:flex;flex-direction:column}
+.sk-top{height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:2px solid var(--rule)}
+.sk-top i{width:72px;height:26px;border-radius:13px;background:var(--sk)}
+.sk-top i:first-child{background:var(--accent);opacity:.85}
+.sk-top b{margin-left:auto;width:220px;height:26px;border-radius:6px;background:var(--sk)}
+.sk-body{flex:1;display:flex}
+.sk-side{width:220px;border-right:2px solid var(--rule);padding:28px 22px;display:flex;flex-direction:column;gap:18px}
+.sk-side i{height:22px;border-radius:6px;background:var(--sk)}
+.sk-main{flex:1;padding:32px 36px;display:flex;flex-direction:column;gap:18px}
+.sk-row{height:30px;border-radius:6px;background:var(--sk)}
+.sk-row.h{width:46%;height:38px}
+.sk-table{display:flex;flex-direction:column;gap:12px;padding:18px;border:2px solid var(--rule);border-radius:8px}
+.sk-table .sk-row:nth-child(3){background:var(--accent-soft);outline:3px solid var(--accent)}
+.sk-row.q{width:72%;height:54px;background:var(--accent-soft)}
+
+:root{--bg:#f6f3ec;--ink:#1d2433;--sub:#4a5160;--rule:#c8c0ae;--accent:#a63b17;--accent-soft:#f3dccf;--sk:#e7e1d4}
+.head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:4px solid var(--ink);padding-bottom:22px}
+.label{font-size:28px;color:var(--sub);letter-spacing:.02em}
+h1{font-size:76px;font-weight:700;letter-spacing:-.01em;margin-top:6px}
+.brand{font-size:30px;font-weight:700;color:var(--sub)}
+table.form{width:100%;border-collapse:collapse;margin-top:44px;table-layout:fixed}
+.form th,.form td{border:2px solid var(--rule);text-align:left;vertical-align:top}
+.form thead th{background:#ebe5d8;font-size:32px;padding:18px 28px;font-weight:700}
+.form thead th:first-child{width:220px}
+.form tbody th{font-size:28px;color:var(--sub);font-weight:600;padding:26px 28px;background:#efeadf}
+.form td{font-size:34px;line-height:1.4;padding:24px 28px;background:#fbf9f4}
+.chip{display:inline-block;font-size:28px;border:2px solid var(--rule);border-radius:6px;padding:4px 14px;margin:0 8px 10px 0;background:#fff}
+.clash{display:flex;gap:16px;margin-top:6px}
+.clash span{white-space:nowrap;font-size:28px;font-weight:700;color:var(--accent);border:3px solid var(--accent);border-radius:6px;padding:6px 16px;background:#fff}
+.who{font-weight:700}
+.gone{color:var(--sub);text-decoration:line-through;text-decoration-thickness:3px}
+.foot{margin-top:40px;font-size:40px;font-weight:700}
+.foot em{font-style:normal;color:var(--accent)}
+/* 7장 */
+.wf{display:grid;grid-template-columns:600px 1fr;gap:56px;margin-top:44px;align-items:start}
+ol.steps{list-style:none;border-top:2px solid var(--rule)}
+ol.steps li{display:grid;grid-template-columns:64px 1fr;align-items:center;border-bottom:2px solid var(--rule);padding:16px 16px;background:#fbf9f4}
+ol.steps .n{font-size:30px;font-weight:700;color:var(--sub)}
+ol.steps .t{font-size:32px;font-weight:600}
+ol.steps .r{grid-column:2;font-size:26px;color:var(--sub);margin-top:2px}
+ol.steps li.on{background:var(--accent-soft);border-left:10px solid var(--accent);padding-left:6px}
+ol.steps li.on .n,ol.steps li.on .t{color:var(--accent)}
+.prog{margin-top:26px;font-size:30px;color:var(--sub)}
+.prog b{font-size:44px;color:var(--ink)}
+.rightcol{display:flex;flex-direction:column;gap:20px}
+.rightcol .video{flex:none}
+.cap{font-size:34px;line-height:1.4;padding:16px 24px;background:var(--ink);color:#fff}
+</style></head>
+<body>
+<div class="stage">
+ <div class="head"><div><div class="label">01 · 문제의식</div><h1>인수인계는 떠난 뒤에 드러납니다</h1></div><div class="brand">나, 갈게</div></div>
+ <table class="form">
+  <thead><tr><th></th><th>떠나기 전</th><th>떠나는 날</th><th>떠난 뒤</th></tr></thead>
+  <tbody>
+   <tr><th>받은 것</th>
+    <td>인수인계서 두 장<br><span class="chip">엑셀</span><span class="chip">메일</span><span class="chip">계약서</span>
+     <div class="clash"><span>마감 25일</span><span>마감 말일</span></div></td>
+    <td>전임자 퇴사</td>
+    <td>어느 값이 맞는지 모름</td></tr>
+   <tr><th>막히는 곳</th>
+    <td><span class="who">A 전임자</span><br>어디까지 써야 하나</td>
+    <td>물어볼 사람이 사라짐</td>
+    <td><span class="who">B 후임자</span><br>무엇을 물어야 하나</td></tr>
+   <tr><th>남는 것</th>
+    <td>—</td><td>—</td>
+    <td><span class="gone">알아낸 답</span> 내 메모에만<br>다음 사람은 처음부터</td></tr>
+  </tbody>
+ </table>
+ <div class="foot">넘겨주는 방법이 없으면 <em>누가 맡아도 되풀이됩니다</em></div>
+</div>
+<aside class="notes">SCENE-001. 대사: 새 업무를 받은 첫 주를 떠올려 보세요. … 누가 맡아도 같은 일이 생깁니다. 정산 마감 값 두 개는 장면 예시이며 시연 건의 실제 항목으로 바꿈. 규모 단계(통계)는 원 출처 확인 전이라 뺌.</aside>
+</body></html>

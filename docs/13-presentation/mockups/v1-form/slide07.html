@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>시안 1 양식지 · 7장</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;
+ background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:1920px;height:1080px;padding:84px 112px}
+.notes{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.video{aspect-ratio:16/9;width:100%;background:#fff;border:2px solid var(--rule);overflow:hidden;display:flex;flex-direction:column}
+.sk-top{height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:2px solid var(--rule)}
+.sk-top i{width:72px;height:26px;border-radius:13px;background:var(--sk)}
+.sk-top i:first-child{background:var(--accent);opacity:.85}
+.sk-top b{margin-left:auto;width:220px;height:26px;border-radius:6px;background:var(--sk)}
+.sk-body{flex:1;display:flex}
+.sk-side{width:220px;border-right:2px solid var(--rule);padding:28px 22px;display:flex;flex-direction:column;gap:18px}
+.sk-side i{height:22px;border-radius:6px;background:var(--sk)}
+.sk-main{flex:1;padding:32px 36px;display:flex;flex-direction:column;gap:18px}
+.sk-row{height:30px;border-radius:6px;background:var(--sk)}
+.sk-row.h{width:46%;height:38px}
+.sk-table{display:flex;flex-direction:column;gap:12px;padding:18px;border:2px solid var(--rule);border-radius:8px}
+.sk-table .sk-row:nth-child(3){background:var(--accent-soft);outline:3px solid var(--accent)}
+.sk-row.q{width:72%;height:54px;background:var(--accent-soft)}
+
+:root{--bg:#f6f3ec;--ink:#1d2433;--sub:#4a5160;--rule:#c8c0ae;--accent:#a63b17;--accent-soft:#f3dccf;--sk:#e7e1d4}
+.head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:4px solid var(--ink);padding-bottom:22px}
+.label{font-size:28px;color:var(--sub);letter-spacing:.02em}
+h1{font-size:76px;font-weight:700;letter-spacing:-.01em;margin-top:6px}
+.brand{font-size:30px;font-weight:700;color:var(--sub)}
+table.form{width:100%;border-collapse:collapse;margin-top:44px;table-layout:fixed}
+.form th,.form td{border:2px solid var(--rule);text-align:left;vertical-align:top}
+.form thead th{background:#ebe5d8;font-size:32px;padding:18px 28px;font-weight:700}
+.form thead th:first-child{width:220px}
+.form tbody th{font-size:28px;color:var(--sub);font-weight:600;padding:26px 28px;background:#efeadf}
+.form td{font-size:34px;line-height:1.4;padding:24px 28px;background:#fbf9f4}
+.chip{display:inline-block;font-size:28px;border:2px solid var(--rule);border-radius:6px;padding:4px 14px;margin:0 8px 10px 0;background:#fff}
+.clash{display:flex;gap:16px;margin-top:6px}
+.clash span{white-space:nowrap;font-size:28px;font-weight:700;color:var(--accent);border:3px solid var(--accent);border-radius:6px;padding:6px 16px;background:#fff}
+.who{font-weight:700}
+.gone{color:var(--sub);text-decoration:line-through;text-decoration-thickness:3px}
+.foot{margin-top:40px;font-size:40px;font-weight:700}
+.foot em{font-style:normal;color:var(--accent)}
+/* 7장 */
+.wf{display:grid;grid-template-columns:600px 1fr;gap:56px;margin-top:44px;align-items:start}
+ol.steps{list-style:none;border-top:2px solid var(--rule)}
+ol.steps li{display:grid;grid-template-columns:64px 1fr;align-items:center;border-bottom:2px solid var(--rule);padding:16px 16px;background:#fbf9f4}
+ol.steps .n{font-size:30px;font-weight:700;color:var(--sub)}
+ol.steps .t{font-size:32px;font-weight:600}
+ol.steps .r{grid-column:2;font-size:26px;color:var(--sub);margin-top:2px}
+ol.steps li.on{background:var(--accent-soft);border-left:10px solid var(--accent);padding-left:6px}
+ol.steps li.on .n,ol.steps li.on .t{color:var(--accent)}
+.prog{margin-top:26px;font-size:30px;color:var(--sub)}
+.prog b{font-size:44px;color:var(--ink)}
+.rightcol{display:flex;flex-direction:column;gap:20px}
+.rightcol .video{flex:none}
+.cap{font-size:34px;line-height:1.4;padding:16px 24px;background:var(--ink);color:#fff}
+</style></head>
+<body>
+<div class="stage">
+ <div class="head"><div><div class="label">07 · 시연</div><h1>A에서 C를 거쳐 B까지</h1></div><div class="brand">나, 갈게</div></div>
+ <div class="wf">
+  <div><ol class="steps "><li><span class="n">1</span><span class="t">자료 올리기</span><span class="r">A</span></li><li class="on" aria-current="step"><span class="n">2</span><span class="t">알파봇 초안</span><span class="r">A · 알파봇 · Qwen</span></li><li><span class="n">3</span><span class="t">승인</span><span class="r">C</span></li><li><span class="n">4</span><span class="t">질문과 답</span><span class="r">B · 베타봇 · AutoRAG Agent</span></li><li><span class="n">5</span><span class="t">모름 → 문의 → 새 버전</span><span class="r">B · C</span></li><li><span class="n">6</span><span class="t">패키지</span><span class="r">B</span></li></ol><div class="prog"><b>2</b> / 6 · 초안과 보완 질문</div></div>
+  <div class="rightcol">
+<div class="video " role="img" aria-label="서비스 화면">
+  <div class="sk-top"><i></i><i></i><i></i><b></b></div>
+  <div class="sk-body">
+    <div class="sk-side"><i></i><i></i><i></i><i></i></div>
+    <div class="sk-main">
+      <div class="sk-row h"></div>
+      <div class="sk-table"><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div></div>
+      <div class="sk-row q"></div>
+    </div>
+  </div>
+</div><div class="cap">알파봇이 Qwen으로 초안을 쓰고, 자료에 없는 것만 A에게 묻습니다.</div></div>
+ </div>
+</div>
+<aside class="notes">SCENE-007 컷 2. 오른쪽은 실제 서비스 녹화가 들어갈 자리이며 시안에서는 화면 골격만 그림.</aside>
+</body></html>

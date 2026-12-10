@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>시안 3 카드 · 7장</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;
+ background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:1920px;height:1080px;padding:84px 112px}
+.notes{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.video{aspect-ratio:16/9;width:100%;background:#fff;border:2px solid var(--rule);overflow:hidden;display:flex;flex-direction:column}
+.sk-top{height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:2px solid var(--rule)}
+.sk-top i{width:72px;height:26px;border-radius:13px;background:var(--sk)}
+.sk-top i:first-child{background:var(--accent);opacity:.85}
+.sk-top b{margin-left:auto;width:220px;height:26px;border-radius:6px;background:var(--sk)}
+.sk-body{flex:1;display:flex}
+.sk-side{width:220px;border-right:2px solid var(--rule);padding:28px 22px;display:flex;flex-direction:column;gap:18px}
+.sk-side i{height:22px;border-radius:6px;background:var(--sk)}
+.sk-main{flex:1;padding:32px 36px;display:flex;flex-direction:column;gap:18px}
+.sk-row{height:30px;border-radius:6px;background:var(--sk)}
+.sk-row.h{width:46%;height:38px}
+.sk-table{display:flex;flex-direction:column;gap:12px;padding:18px;border:2px solid var(--rule);border-radius:8px}
+.sk-table .sk-row:nth-child(3){background:var(--accent-soft);outline:3px solid var(--accent)}
+.sk-row.q{width:72%;height:54px;background:var(--accent-soft)}
+
+:root{--bg:#eef1f4;--ink:#17202b;--sub:#4a5563;--rule:#d3d9e0;--accent:#0b6e62;--accent-soft:#d6efea;--sk:#e9edf1}
+.head{display:flex;justify-content:space-between;align-items:center}
+.label{display:inline-block;font-size:28px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:8px 22px}
+.brand{font-size:30px;font-weight:800}
+h1{font-size:76px;font-weight:800;margin-top:26px;letter-spacing:-.015em}
+.cols{display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr;margin-top:52px;align-items:stretch}
+.card{min-height:520px;background:#fff;border-radius:24px;padding:40px 36px;box-shadow:0 2px 0 var(--rule)}
+.card h2{font-size:34px;font-weight:800;margin-bottom:22px}
+.card p{font-size:32px;line-height:1.45}
+.card p+p{margin-top:18px}
+.arrow{align-self:center;justify-self:center;width:0;height:0;border-top:18px solid transparent;border-bottom:18px solid transparent;border-left:24px solid var(--sub)}
+.pill{display:inline-block;font-size:26px;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:4px 16px;margin-bottom:8px}
+.vals{display:flex;gap:12px;flex-wrap:wrap}
+.vals span{font-size:28px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:12px;padding:6px 14px}
+.memo{border:3px dashed var(--rule);border-radius:16px;padding:16px 20px;color:var(--sub)}
+.foot{margin-top:56px;font-size:44px;font-weight:800}
+/* 7장 */
+.wf{display:grid;grid-template-columns:580px 1fr;gap:48px;margin-top:40px}
+ol.steps{list-style:none;display:flex;flex-direction:column;gap:12px}
+ol.steps li{display:grid;grid-template-columns:56px 1fr;align-items:center;background:#fff;border-radius:18px;padding:16px 22px}
+ol.steps .n{width:40px;height:40px;border-radius:50%;background:var(--sk);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--sub)}
+ol.steps .t{font-size:32px;font-weight:700}
+ol.steps .r{grid-column:2;font-size:25px;color:var(--sub)}
+ol.steps li.on{background:var(--accent);color:#fff}
+ol.steps li.on .n{background:#fff;color:var(--accent)}
+ol.steps li.on .r{color:#e6f6f3}
+.prog{margin-top:18px;font-size:30px;font-weight:700;color:var(--accent)}
+.rightcol{background:#fff;border-radius:24px;padding:24px}
+.rightcol .video{border-radius:14px}
+.cap{margin-top:18px;font-size:34px;line-height:1.45;font-weight:600}
+</style></head>
+<body>
+<div class="stage">
+ <div class="head"><span class="label">07 · 시연</span><span class="brand">나, 갈게</span></div>
+ <h1>A에서 C를 거쳐 B까지</h1>
+ <div class="wf">
+  <div><ol class="steps "><li><span class="n">1</span><span class="t">자료 올리기</span><span class="r">A</span></li><li class="on" aria-current="step"><span class="n">2</span><span class="t">알파봇 초안</span><span class="r">A · 알파봇 · Qwen</span></li><li><span class="n">3</span><span class="t">승인</span><span class="r">C</span></li><li><span class="n">4</span><span class="t">질문과 답</span><span class="r">B · 베타봇 · AutoRAG Agent</span></li><li><span class="n">5</span><span class="t">모름 → 문의 → 새 버전</span><span class="r">B · C</span></li><li><span class="n">6</span><span class="t">패키지</span><span class="r">B</span></li></ol><div class="prog">2 / 6 · 초안과 보완 질문</div></div>
+  <div class="rightcol">
+<div class="video " role="img" aria-label="서비스 화면">
+  <div class="sk-top"><i></i><i></i><i></i><b></b></div>
+  <div class="sk-body">
+    <div class="sk-side"><i></i><i></i><i></i><i></i></div>
+    <div class="sk-main">
+      <div class="sk-row h"></div>
+      <div class="sk-table"><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div></div>
+      <div class="sk-row q"></div>
+    </div>
+  </div>
+</div><div class="cap">알파봇이 Qwen으로 초안을 쓰고, 자료에 없는 것만 A에게 묻습니다.</div></div>
+ </div>
+</div>
+<aside class="notes">SCENE-007 컷 2. 오른쪽은 실제 서비스 녹화가 들어갈 자리이며 시안에서는 화면 골격만 그림.</aside>
+</body></html>

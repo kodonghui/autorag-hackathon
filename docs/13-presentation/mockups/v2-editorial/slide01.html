@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>시안 2 편집 지면 · 1장</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;
+ background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:1920px;height:1080px;padding:84px 112px}
+.notes{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.video{aspect-ratio:16/9;width:100%;background:#fff;border:2px solid var(--rule);overflow:hidden;display:flex;flex-direction:column}
+.sk-top{height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:2px solid var(--rule)}
+.sk-top i{width:72px;height:26px;border-radius:13px;background:var(--sk)}
+.sk-top i:first-child{background:var(--accent);opacity:.85}
+.sk-top b{margin-left:auto;width:220px;height:26px;border-radius:6px;background:var(--sk)}
+.sk-body{flex:1;display:flex}
+.sk-side{width:220px;border-right:2px solid var(--rule);padding:28px 22px;display:flex;flex-direction:column;gap:18px}
+.sk-side i{height:22px;border-radius:6px;background:var(--sk)}
+.sk-main{flex:1;padding:32px 36px;display:flex;flex-direction:column;gap:18px}
+.sk-row{height:30px;border-radius:6px;background:var(--sk)}
+.sk-row.h{width:46%;height:38px}
+.sk-table{display:flex;flex-direction:column;gap:12px;padding:18px;border:2px solid var(--rule);border-radius:8px}
+.sk-table .sk-row:nth-child(3){background:var(--accent-soft);outline:3px solid var(--accent)}
+.sk-row.q{width:72%;height:54px;background:var(--accent-soft)}
+
+:root{--bg:#ffffff;--ink:#121417;--sub:#4b5260;--rule:#d5d8de;--accent:#1d4ed8;--accent-soft:#e3eaff;--sk:#eceef2}
+.top{display:flex;justify-content:space-between;font-size:28px;color:var(--sub)}
+.top .brand{font-weight:700;color:var(--ink)}
+h1{font-family:"NanumMyeongjo","Nanum Myeongjo","Noto Serif CJK KR",serif;font-weight:800;font-size:96px;line-height:1.15;margin-top:36px;letter-spacing:-.02em}
+.axis{position:relative;margin-top:120px;height:520px}
+.axis .line{position:absolute;left:0;right:0;top:150px;height:4px;background:var(--ink)}
+.axis .col{position:absolute;top:0;width:520px}
+.axis .c1{left:0}.axis .c2{left:640px;width:420px}.axis .c3{left:1160px;width:536px}
+.axis .when{font-size:32px;font-weight:700;height:100px}
+.axis .dot{position:absolute;top:136px;width:32px;height:32px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.axis .c2 .dot{background:var(--accent);border-color:var(--accent)}
+.axis .txt{position:absolute;top:210px;font-size:34px;line-height:1.5}
+.axis .txt p+p{margin-top:18px}
+.mark{color:var(--accent);font-weight:700;border-bottom:4px solid var(--accent)}
+.role{font-size:26px;font-weight:700;color:var(--sub);display:block}
+.dim{color:var(--sub)}
+.foot{position:absolute;left:112px;bottom:84px;font-size:40px;font-family:"NanumMyeongjo","Nanum Myeongjo","Noto Serif CJK KR",serif;font-weight:700}
+/* 7장 */
+h1.s7{font-size:80px;margin-top:28px}
+.wf{display:grid;grid-template-columns:560px 1fr;gap:72px;margin-top:56px}
+ol.steps{list-style:none;position:relative;padding-left:56px}
+ol.steps::before{content:"";position:absolute;left:15px;top:20px;bottom:20px;width:4px;background:var(--rule)}
+ol.steps li{position:relative;padding:14px 0 16px}
+ol.steps li::before{content:"";position:absolute;left:-52px;top:22px;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--rule)}
+ol.steps li.on::before{left:-58px;top:16px;width:36px;height:36px;background:var(--accent);border-color:var(--accent)}
+ol.steps .n{display:none}
+ol.steps .t{display:block;font-size:34px;font-weight:600;color:var(--sub)}
+ol.steps .r{display:block;font-size:26px;color:var(--sub)}
+ol.steps li.on .t{color:var(--ink);font-weight:800;font-size:38px}
+ol.steps li.on .r{color:var(--accent);font-weight:600}
+.prog{margin-top:28px;font-size:30px;color:var(--sub);padding-left:56px}
+.prog b{font-family:"NanumMyeongjo","Nanum Myeongjo","Noto Serif CJK KR",serif;font-size:56px;color:var(--accent)}
+.rightcol .video{border-radius:4px}
+.cap{margin-top:22px;font-size:34px;line-height:1.45;border-left:6px solid var(--accent);padding-left:22px}
+</style></head>
+<body>
+<div class="stage">
+ <div class="top"><span>01 · 문제의식</span><span class="brand">나, 갈게</span></div>
+ <h1>인수인계는 떠난 뒤에 드러납니다</h1>
+ <div class="axis"><div class="line"></div>
+  <div class="col c1"><div class="when">떠나기 전</div><span class="dot" style="left:0"></span>
+   <div class="txt"><p>인수인계서 두 장, 자료는 여기저기</p><p>정산 마감 <span class="mark">25일</span> 또는 <span class="mark">말일</span></p>
+   <p><span class="role">A 전임자</span>어디까지 써야 하나</p></div></div>
+  <div class="col c2"><div class="when">떠나는 날</div><span class="dot" style="left:0"></span>
+   <div class="txt"><p>물어볼 사람이 사라짐</p></div></div>
+  <div class="col c3"><div class="when">떠난 뒤</div><span class="dot" style="left:0"></span>
+   <div class="txt"><p><span class="role">B 후임자</span>무엇을 물어야 하나</p><p class="dim">알아낸 답은 내 메모에만,<br>다음 사람은 처음부터</p></div></div>
+ </div>
+ <div class="foot">누가 맡아도 같은 일이 되풀이됩니다</div>
+</div>
+<aside class="notes">SCENE-001. 대사: 새 업무를 받은 첫 주를 떠올려 보세요. … 누가 맡아도 같은 일이 생깁니다. 정산 마감 값 두 개는 장면 예시이며 시연 건의 실제 항목으로 바꿈. 규모 단계(통계)는 원 출처 확인 전이라 뺌.</aside>
+</body></html>
