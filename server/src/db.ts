@@ -16,9 +16,21 @@ export class Store {
       this.tx(() => {
         this.db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
         this.run('INSERT INTO cases(id,title,member_a,member_c,member_b,created_at) VALUES(?,?,?,?,?,?)', CASE, 'PJ-018 도래온 연구정보 업무 서버 18차 구축', '전임자', '상급자', '후임자', now());
-        this.db.exec('PRAGMA user_version=1');
+        this.db.exec('PRAGMA user_version=2');
       });
     }
+    if(this.db.prepare('PRAGMA user_version').get()?.user_version===1){
+      this.tx(()=>{
+        const ddl=readFileSync(new URL('./schema.sql',import.meta.url),'utf8');
+        const start=ddl.indexOf('CREATE TABLE drafts (');
+        const end=ddl.indexOf('\n);',start)+3;
+        this.db.exec(ddl.slice(start,end).replace('CREATE TABLE drafts (','CREATE TABLE drafts_v2 ('));
+        this.db.exec('INSERT INTO drafts_v2 SELECT * FROM drafts; DROP TABLE drafts; ALTER TABLE drafts_v2 RENAME TO drafts;');
+        this.db.exec('ALTER TABLE answers ADD COLUMN trace_json TEXT; PRAGMA user_version=2;');
+      });
+    }
+    // Process state is never reported as an indefinite running success after a restart.
+    this.db.exec("UPDATE files SET status='failed',error='서버 재시작으로 처리 중단' WHERE status='processing'; UPDATE drafts SET bot_status='failed',bot_reason='error' WHERE bot_status='running'; UPDATE rag_indexes SET status='failed',error='서버 재시작으로 처리 중단' WHERE status='building'; UPDATE packages SET status='failed',error='서버 재시작으로 처리 중단' WHERE status='building';");
   }
   get(sql: string, ...args: SQLInputValue[]): Row | undefined { return this.db.prepare(sql).get(...args); }
   all(sql: string, ...args: SQLInputValue[]): Row[] { return this.db.prepare(sql).all(...args); }

@@ -80,11 +80,12 @@ export class FileService {
   async workScope():Promise<Scope>{
     const row=this.db.get("SELECT * FROM rag_indexes WHERE case_id=? AND scope='work' AND version=0",CASE);
     if(row?.status!=='ready')fail(503,'AI_UNAVAILABLE','작업본 색인이 준비되지 않았습니다.');
-    return this.lib.scope('case-1-work',await this.documents());
+    return this.lib.resume(row!.agent_index_ref,await this.documents());
   }
   close(traceId:string){
     if(this.db.case().collectionClosed)fail(409,'COLLECTION_CLOSED');
     if(!this.rows().length)bad();
+    if(!this.config.qwenKey)fail(503,'AI_UNAVAILABLE','Qwen 설정이 없습니다.');
     this.db.run("UPDATE cases SET collection_closed=1,status='processing' WHERE id=?",CASE);
     this.launch(this.rows().map(r=>r.id),traceId);
     return {status:'processing',files:this.list()};
@@ -93,6 +94,7 @@ export class FileService {
     const row=this.db.get('SELECT * FROM files WHERE case_id=? AND id=?',CASE,id);
     if(!row)return missing();
     if(this.running||row.status!=='failed'||!this.db.case().collectionClosed)fail(409,'INVALID_STATE');
+    if(!this.config.qwenKey)fail(503,'AI_UNAVAILABLE','Qwen 설정이 없습니다.');
     const c=this.db.case();if(c.status==='pending'||c.status==='approved')locked();
     this.db.run("UPDATE cases SET status='processing' WHERE id=?",CASE);
     this.db.run("UPDATE files SET status='processing',error=NULL WHERE id=?",id);

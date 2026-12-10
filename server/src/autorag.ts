@@ -1,5 +1,6 @@
-import { copyFile, mkdir, readFile, writeFile, access, readdir } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile, access, readdir, rm } from 'node:fs/promises';
 import { basename, extname, join, relative, resolve, sep } from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { AutoRAGAgent, type AutoRAGAgentOptions, type SearchDocumentsResponse } from '@autorag/librarian';
 import { ModelError } from './errors.ts';
@@ -22,10 +23,9 @@ const exists = async (path: string) => { try { await access(path); return true; 
 export class Librarian {
   readonly config: Settings;
   readonly builds = new Map<string, Promise<Scope>>();
-  readonly searches = new Map<string, Promise<unknown>>();
   constructor(config: Settings) { this.config = config; }
 
-  options(root: string, withModel: boolean): AutoRAGAgentOptions {
+  options(root: string, withModel: boolean, runDir=root): AutoRAGAgentOptions {
     const cfg = this.config;
     const model: NonNullable<AutoRAGAgentOptions['model']> = {
       id: QWEN_MODEL, name: QWEN_MODEL, api: 'openai-completions', provider: 'qwen-hackathon', baseUrl: cfg.qwenBaseUrl,
@@ -38,8 +38,8 @@ export class Librarian {
     return {
       ...(withModel ? { model, apiKey: cfg.qwenKey, jev: { backend: 'sllm', sllm: { model, apiKey: cfg.qwenKey } },
         queryDecomposition: { model, apiKey: cfg.qwenKey } } : {}),
-      searchPaths: [join(root, 'corpus')], workspacePath: root, memoryPath: join(root, 'memory.json'),
-      piAgentDir: join(root, 'pi-agent'), persistPiSessions: false, languages: ['ko', 'en'],
+      searchPaths: [join(root, 'corpus')], workspacePath: root, memoryPath: join(runDir, 'memory.json'),
+      piAgentDir: join(runDir, 'pi-agent'), persistPiSessions: false, languages: ['ko', 'en'],
       minSync: { binaryPath: cfg.minsync, autoInstall: false, maxChunkSize: 4096,
         embedder: { id: 'none' }, sparse: { id: cfg.retrievalMethod==='bm25_only'?'none':cfg.sparseModel }, bm25: { enabled: true, language: 'multilingual' } },
       memoryEmbedder: false, jikji: false, everything: false, fsearch: false, webSearch: false,
@@ -82,16 +82,13 @@ export class Librarian {
     try { return await build; } finally { this.builds.delete(key); }
   }
 
+  async resume(root:string, documents:CorpusDocument[]):Promise<Scope> {
+    if(!(await exists(join(root,'.handoff-ready'))))throw new ModelError('error','저장된 색인을 읽을 수 없습니다.');
+    return {root,documents, files:Object.fromEntries(documents.map(d=>[nameOf(d),d]))};
+  }
+
   /** Real model-backed AutoRAG Agent, not Lite retrieval or CLI. */
   async search(scope: Scope, question: string): Promise<AgentReply> {
-    // Scope-local counter files are private to one sequential search.
-    const previous=this.searches.get(scope.root);
-    if(previous) throw new ModelError('error','동일 색인 검색 중입니다.');
-    const job=this.searchInner(scope,question);
-    this.searches.set(scope.root,job);
-    try {return await job;} finally{this.searches.delete(scope.root);}
-  }
-  private async searchInner(scope: Scope, question: string): Promise<AgentReply> {
     const start = Date.now();
     const query = redact(question.trim());
     if (!this.config.qwenKey) throw new ModelError('error', 'QWEN_API_KEY가 설정되지 않았습니다.', false);
@@ -101,11 +98,16 @@ export class Librarian {
     for (let attempt = 0; attempt <= this.config.retries; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining < 200) throw new ModelError('timeout', 'AutoRAG Agent 시간 초과');
-      const agent = new AutoRAGAgent(this.options(scope.root, true));
+      const runDir=join(scope.root,'.queries',randomUUID());
+      const extensions=join(runDir,'pi-agent','extensions');
+      await mkdir(extensions,{recursive:true,mode:0o700});
+      const guard=await readFile(fileURLToPath(new URL('./agent-guard.js',import.meta.url)),'utf8');
+      await writeFile(join(extensions,'scope-guard.js'),guard.replace('const RUN_DIR = null;', 'const RUN_DIR = '+JSON.stringify(runDir)+';'),{mode:0o600});
+      const agent = new AutoRAGAgent(this.options(scope.root, true,runDir));
       const signal = AbortSignal.timeout(remaining);
-      await writeFile(join(scope.root,'.tool-budget'),String(Math.max(0,this.config.maxToolCalls-toolCalls)));
-      await writeFile(join(scope.root,'.tool-count'),'0');
-      await writeFile(join(scope.root,'.scope-guard-active'),'inactive');
+      await writeFile(join(runDir,'.tool-budget'),String(Math.max(0,this.config.maxToolCalls-toolCalls)));
+      await writeFile(join(runDir,'.tool-count'),'0');
+      await writeFile(join(runDir,'.scope-guard-active'),'inactive');
       const abort = () => agent.abort();
       signal.addEventListener('abort', abort, { once: true });
       let timer: ReturnType<typeof setTimeout> | undefined; let counted=false;
@@ -115,8 +117,8 @@ export class Librarian {
           timer = setTimeout(() => { abort(); reject(new ModelError('timeout', 'AutoRAG Agent 시간 초과')); }, remaining);
         })]);
         const codes = (response.diagnostics ?? []).map(d => d.code);
-        toolCalls+=Number(await readFile(join(scope.root,'.tool-count'),'utf8')); counted=true;
-        if ((await readFile(join(scope.root, '.scope-guard-active'),'utf8'))!=='active') throw new ModelError('error', 'AutoRAG 검색 범위 보호 확장 미적용', false);
+        toolCalls+=Number(await readFile(join(runDir,'.tool-count'),'utf8')); counted=true;
+        if ((await readFile(join(runDir, '.scope-guard-active'),'utf8'))!=='active') throw new ModelError('error', 'AutoRAG 검색 범위 보호 확장 미적용', false);
         if (!response.answer?.trim() || codes.some(c => ['model-request-failed', 'no-final-answer', 'tool-call-burst', 'minsync-sync-failed', 'retrieval-method-failed', 'embedder-unavailable'].includes(c))) {
           throw new ModelError('error', `AutoRAG Agent 응답 실패 (${codes.filter(c => ['model-request-failed', 'no-final-answer', 'tool-call-burst', 'minsync-sync-failed', 'retrieval-method-failed', 'embedder-unavailable'].includes(c)).join(',') || 'empty'})`);
         }
@@ -124,12 +126,13 @@ export class Librarian {
           query, sessionId: response.sessionId, diagnosticCodes: codes,toolCalls,stopReason:toolCalls>=this.config.maxToolCalls?'limit':undefined };
       } catch (error) {
         // Never echo provider headers, raw diagnostics or model payloads.
-        if(!counted) toolCalls+=Number(await readFile(join(scope.root,'.tool-count'),'utf8').catch(()=>'0'));
+        if(!counted) toolCalls+=Number(await readFile(join(runDir,'.tool-count'),'utf8').catch(()=>'0'));
         last = signal.aborted ? new ModelError('timeout', 'AutoRAG Agent 시간 초과') : error instanceof ModelError ? error : new ModelError('error', 'AutoRAG Agent 호출 오류');
         if (!last.retryable || signal.aborted || toolCalls>=this.config.maxToolCalls) throw last;
       } finally {
         if (timer) clearTimeout(timer);
         signal.removeEventListener('abort', abort);
+        void work.finally(()=>rm(runDir,{recursive:true,force:true})).catch(()=>{});
       }
     }
     throw last;

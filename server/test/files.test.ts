@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,existsSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {makeServer} from '../src/http.ts';import {settings} from '../src/settings.ts';import {FileService} from '../src/files.ts';import {Librarian,type Scope,type CorpusDocument} from '../src/autorag.ts';
 test('API-03/04/05/26 async collection, rejection and retry preserve same file row',async()=>{
- const data=mkdtempSync(join(tmpdir(),'handoff-files-'));const cfg={...settings(),data};
+ const data=mkdtempSync(join(tmpdir(),'handoff-files-'));const cfg={...settings({}),data,qwenKey:'unit-test-no-provider'};
  let svc!:FileService;let failBuild=true;let finishCount=0;
  class StubLib extends Librarian {
   override async scope(_label:string,docs:CorpusDocument[]):Promise<Scope>{

@@ -59,7 +59,7 @@ CREATE TABLE drafts (
   reject_reason    TEXT,
   based_on_version INTEGER,
   review_id        TEXT REFERENCES reviews (id),      -- pending일 때 가장 최근 검토 버전
-  bot_status       TEXT NOT NULL DEFAULT 'ok' CHECK (bot_status IN ('ok','failed')),  -- 알파봇 그래프 결과
+  bot_status       TEXT NOT NULL DEFAULT 'ok' CHECK (bot_status IN ('ok','failed','running')),  -- 알파봇 그래프 결과
   bot_reason       TEXT CHECK (bot_reason IN ('timeout','error')),
   updated_at       TEXT NOT NULL
 );
@@ -121,6 +121,7 @@ CREATE TABLE answers (
   text             TEXT,
   evidence_json    TEXT NOT NULL DEFAULT '[]',        -- Evidence[]
   graph_path_json  TEXT NOT NULL DEFAULT '[]',        -- 지난 LangGraph 노드 이름 순서
+  trace_json       TEXT,                             -- Answer.trace JSON: 가린 검색어, 호출 결과·소요 시간·ID만; 키·원문 없음
   langsmith_run_id TEXT,                              -- 추적이 꺼져 있으면 NULL
   fallback         TEXT,                              -- Agent 대신 다른 검색을 쓴 경로 이름(REQ-026)
   created_at       TEXT NOT NULL,
@@ -208,7 +209,7 @@ CREATE TABLE packages (
 CREATE TABLE ai_calls (
   id               TEXT PRIMARY KEY,
   case_id          TEXT NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
-  request_trace_id TEXT NOT NULL,                     -- 응답의 traceId와 같음
+  request_trace_id TEXT NOT NULL,                     -- 응답 trace.requestTraceId와 같음
   graph            TEXT NOT NULL CHECK (graph IN ('alpha','beta','extract','inquiry_draft')),
   node             TEXT NOT NULL,                     -- LangGraph 노드 이름
   provider         TEXT NOT NULL CHECK (provider IN ('qwen','autorag_agent')),

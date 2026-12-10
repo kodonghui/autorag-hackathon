@@ -1,5 +1,5 @@
 import { settings } from './settings.ts';
-import { makeServer } from './http.ts';
+import { makeApplication } from './app.ts';
 const config=settings();
-const {server}=makeServer(config);
+const {server}=makeApplication(config);
 server.listen(config.port,config.host,()=>console.log('handoff server listening on '+config.port));
