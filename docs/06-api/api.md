@@ -24,7 +24,7 @@
 | API-06 | `GET /api/cases/:caseId/knowledge?version=work\|N` | A·C(work), 모두(N) | - | `KnowledgeItem[]` | 404 | SPEC-03, SPEC-09 |
 | API-07 | `POST /api/cases/:caseId/draft` | A | - | `Draft` (알파봇 초안·보완 질문 다시 만들기, 실패 뒤 다시 하기용) | 409 | SPEC-04, SPEC-05, SPEC-14 |
 | API-08 | `GET /api/cases/:caseId/draft` | A·C | - | `Draft` | 404 | SPEC-04 |
-| API-09 | `PATCH /api/cases/:caseId/draft/items/:key` | A | `{value}` | `Draft` (출처 'A 작성') | 409 `LOCKED` | SPEC-06 |
+| API-09 | `PATCH /api/cases/:caseId/draft/items/:key` | A | `{value}`(직접 고침, 출처 'A 작성') 또는 `{candidateId}`(최신 후보 확인, 출처는 그 자료) | `Draft` | 409 `LOCKED` | SPEC-06 |
 | API-10 | `POST /api/cases/:caseId/questions/:questionId/answer` | A | `{answer}` 또는 `{unknown: true}` | `Draft` | 404, 409 | SPEC-05 |
 | API-11 | `POST /api/cases/:caseId/submit` | A | - | `Draft` (`status: "pending"`) | 422 `MISSING_ITEMS` + `items: [key]`, 409 | SPEC-07 |
 | API-12 | `POST /api/cases/:caseId/approve` | C | `{reviewId}` | `Version` (`packageStatus: "building"`) | 403, 409(대기 중이 아니거나 가장 최근 요청이 아님) | SPEC-08 |
@@ -39,7 +39,7 @@
 | API-21 | `GET /api/cases/:caseId/notifications` | B | - | `[{id, type: "knowledge_updated", version, read}]` | - | SPEC-15 |
 | API-22 | `POST /api/cases/:caseId/notifications/:id/read` | B | - | `{ok: true}` | 404 | SPEC-15 |
 | API-23 | `GET /api/cases/:caseId/handover.md?version=N` | B·C | - | 마크다운 파일 | 403 `NOT_APPROVED` | SPEC-17 |
-| API-24 | `GET /api/cases/:caseId/audit` | C | - | `[{at, role, action, targetId}]` | 403 | SPEC-18 |
+| API-24 | `GET /api/cases/:caseId/audit` | C | - | `[{at, role, action: "edit_item"\|"submit"\|"approve"\|"reject"\|"answer_inquiry", targetId}]` | 403 | SPEC-18 |
 | API-25 | `POST /api/cases/:caseId/versions/:version/package/retry` | C | - | `Version` (`packageStatus: "building"`). 승인본·승인 상태는 그대로 | 403(C가 아님), 404, 409 `INVALID_STATE`(`packageStatus`가 `failed`가 아님) | SPEC-13 |
 
 ## 자료형
@@ -56,7 +56,9 @@ type KnowledgeItem = {
   source: { kind: "file" | "A" | "C"; file?: string; locator?: string };
   previousValue: string | null;
   reason: string | null;  // 변경 이유
+  id: string;
   isLatest: boolean;      // 최신 후보
+  confirmedByA: boolean;  // A가 최신본으로 확인함
 };
 type DraftItem = { key: string; label: string; value: string | null; source: KnowledgeItem["source"] | null; state: "filled" | "empty" | "unknown"; fileValue?: string | null; candidates?: KnowledgeItem[] };  // fileValue: A 값과 다른 자료 값, candidates: 최신 후보 확인용
 type Question = { id: string; itemKey: string; text: string; state: "open" | "answered" | "unknown" };

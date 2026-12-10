@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | TBL-01 | cases | id, title, status(collecting·processing·draft·pending·approved), collection_closed, latest_version, member_a, member_c, member_b | 시연 건 `case-1` 하나 |
 | TBL-02 | files | id, case_id, name, type, stage(uploaded·masked·indexed·extracted), status(queued·processing·done·failed), error, masked_text_path | 색인 성공 뒤 원본 삭제, 가린 텍스트만 둠 |
-| TBL-03 | knowledge_items | id, case_id, version(작업본 0, 승인본 N), key, label, value, date, source_kind(file·A·C), source_file, source_locator, previous_value, reason, is_latest | 승인 때 version 0 행을 N으로 복사 |
+| TBL-03 | knowledge_items | id, case_id, version(작업본 0, 승인본 N), key, label, value, date, source_kind(file·A·C), source_file, source_locator, previous_value, reason, is_latest, confirmed_by_a | 승인 때 version 0 행을 N으로 복사 |
 | TBL-04 | drafts | case_id, status, items_json, markdown, reject_reason, based_on_version, updated_at | 작업본, 건당 1행 |
 | TBL-04b | reviews | id, case_id, items_json, markdown, requested_at, result(pending·approved·rejected), reason | 승인 요청 때 고정한 검토 버전. 가장 최근 것만 승인 가능 |
 | TBL-05 | questions | id, case_id, item_key, text, state(open·answered·unknown), answer | 알파봇 보완 질문 |
@@ -14,7 +14,7 @@
 | TBL-07 | answers | id, case_id, version, question, status(ok·unknown·failed), text, evidence_json, trace_json, created_at | 베타봇 답 기록 |
 | TBL-08 | inquiries | id, case_id, answer_id, question, draft, status(open·answered), answer, answered_at, version | 받는 사람은 언제나 C |
 | TBL-09 | notifications | id, case_id, role(B), type(knowledge_updated), version, read | 앱 안 알림 |
-| TBL-10 | audit_logs | id, case_id, at, role, action(approve·reject·edit_item·answer_inquiry), target_id | 본문·답 내용·키는 넣지 않음 |
+| TBL-10 | audit_logs | id, case_id, at, role, action(edit_item·submit·approve·reject·answer_inquiry), target_id | 본문·답 내용·키는 넣지 않음 |
 
 ```mermaid
 erDiagram
