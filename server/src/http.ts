@@ -15,9 +15,9 @@ export const json = async (req:IncomingMessage):Promise<Record<string,any>> => {
   for await(const chunk of req){ length+=chunk.length; if(length>1024*1024) bad(); chunks.push(chunk); }
   try {const result=JSON.parse(Buffer.concat(chunks).toString()); if(!result||Array.isArray(result)||typeof result!=='object') bad(); return result;} catch {return bad();}
 };
-export function makeServer(config=settings(), additional:Route[]=[], health=()=>({ok:true,qwen:'failed',autorag:'failed'})) {
+export function makeServer(config=settings(), additional:Route[]|((db:Store)=>Route[])=[], health=()=>({ok:true,qwen:'failed',autorag:'failed'})) {
   const db=new Store(config.data);
-  const routes:Route[]=[{method:'GET',path:'/api/health',roles:'ABC',handle:health},{method:'GET',path:'/api/cases/:caseId',roles:'ABC',handle:()=>db.case()},...additional]; 
+  const routes:Route[]=[{method:'GET',path:'/api/health',roles:'ABC',handle:health},{method:'GET',path:'/api/cases/:caseId',roles:'ABC',handle:()=>db.case()},...(typeof additional==='function'?additional(db):additional)]; 
   const server=createServer(async(req,res)=>{
     const traceId=uid(); res.setHeader('X-Trace-Id',traceId);
     try {
