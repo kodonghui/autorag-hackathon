@@ -1,0 +1,268 @@
+"""V2 Agent experiments: one fixed dev/test protocol, no live indexes."""
+import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, time
+from pathlib import Path
+from g_rag_common import DATASET, atomic_json, canonical, read_jsonl, gold_files, sha256_file, kst, now, gen_messages, GEN_MODEL, JUDGE_MODEL
+from qwen_quota_guard import STOP
+from all300_aggregate import wilson, mcnemar
+import v2_gen as gen
+
+ROOT=Path('/home/orca/work/qwen-exp/results/V2')
+READY=ROOT/'_ready'
+LIB=Path(__file__).resolve().parent
+OWN_STOP=ROOT/'AGENT-STOP'
+NODE='/home/orca/.local/opt/node-v24.22.3-linux-x64/bin/node'
+CALLERS={'exp:v2-agent','exp:V2-AGENT-judge'}
+CELLS={7:('bm25',None),8:('kure',None),9:('embedding',None),
+       10:('bm25-kure',None),11:('bm25-embedding',None),12:('bm25-embedding',None),
+       13:('bm25-kiwi',None),16:('bm25','table'),17:('bm25','graph'),
+       18:('bm25-kure','table'),19:('bm25-kure','graph')}
+BASE_CELL={16:7,17:7,18:10,19:10}
+COMBINATION='Agent 내부 결합: interleave, RRF 아님 (기본 prefetch는 primary 한 채널, 리랭킹 후보는 순위 교차); @autorag/librarian dist/index.js:14671–14695, 16407–16415, 16731–16769, 54465–54477'
+KIWI='색인+첫 질문만 Kiwi 적용(Agent가 만든 하위 질의에는 적용 안 됨)'
+# Same cost implementation as standard RAG and report.py.
+gen.CALLERS=CALLERS
+gen.PROXY='http://127.0.0.1:18765/exp:v2-agent/v1'
+gen.LIMIT=10.0
+gen.CALL_LOG=ROOT/'AGENT-calls.jsonl'
+os.environ['JUDGE_PROXY_CALLER']='exp:V2-AGENT-judge'
+import judge_v2 as j
+# Do not write frozen ALL300 paths, including judge log / cache / lease events.
+j.IN=ROOT
+j.OUT=ROOT/'agent-judge'
+j.OUT.mkdir(exist_ok=True)
+# Judge budget covers its own average/limit; Agent+judge caller guard below.
+def guard():
+    if OWN_STOP.exists() or STOP.exists(): raise RuntimeError('Agent or Qwen stop')
+    try: return gen.check_budget()
+    except RuntimeError as e:
+        atomic_json(OWN_STOP,{'reason':str(e),'at_kst':kst(now())})
+        raise
+def bot(text):
+    subprocess.run(['orca','bot','item','comment','319','--text',text],check=False)
+def get(path):
+    return read_jsonl(path) if path.exists() else []
+def emit(path,row):
+    with path.open('a',encoding='utf-8') as f:
+        f.write(canonical(row)+'\n'); f.flush()
+def qrows(split):
+    rows=read_jsonl(DATASET/f'golden-{split}.jsonl')
+    assert len(rows)==(100 if split=='dev' else 200)
+    return rows
+def chunk_id(result):
+    # Virtual source, staged hashed source (resolved by Node), and displayed title.
+    for field in ('source','rawSource','title'):
+        value=str(result.get(field,''))
+        m=re.search(r'chunk-(\d+)(?:\.md)?(?:$|[/?#])',value)
+        if m: return int(m.group(1))
+    raise ValueError('unmapped Agent chunk source: '+str(result.get('source',''))[:180])
+def config(cell):
+    name,kg=CELLS[cell]
+    signal=READY/f'index-agent-{name}.done'
+    if not signal.exists(): return None
+    meta=json.loads(signal.read_text())
+    assert meta['chunks_sha256']==sha256_file(ROOT/'chunks.jsonl')
+    assert meta['verify']['all_passed'] and meta['max_utf8_bytes']<meta['agent_max_chunk_size']
+    if kg:
+        signal2=READY/f'kg-{kg}.done'
+        if not signal2.exists(): return None
+        assert json.loads(signal2.read_text())['chunks_sha256']==meta['chunks_sha256']
+    ws=Path(meta['workspace'])
+    c0=json.loads(Path(meta['config']).read_text())
+    minsync=c0['minSync']
+    # query embeddings use Agent caller; transport URL is not model identity.
+    if 'embedding' in name:
+        minsync['embedder']['baseUrl']='http://127.0.0.1:18765/exp:v2-agent/v1'
+    c={'arm':f'V2-{cell}','topK':5,'searchPaths':c0['searchPaths'],'minSync':minsync,'rerank':False,
+       'limits':{'mergedEvidenceCeiling':5,'minSyncTopK':5,'prefetch':{'minSyncTopK':5,'sectionLimit':5}}}
+    if cell==12:
+        c['rerank']={'provider':'openrouter','model':'qwen3-rerank',
+           'baseUrl':'http://127.0.0.1:18765/exp:v2-agent/compatible-api/v1','apiKeyEnv':'QWEN_API_KEY','topN':25}
+        c['limits']['prefetch']['minSyncTopK']=25
+        c['limits']['minSyncTopK']=25
+    d=ROOT/str(cell);d.mkdir(exist_ok=True)
+    configpath=d/'config.json'
+    atomic_json(configpath,c)
+    freeze={'cell':cell,'components':['Agent',name]+(['qwen3-rerank'] if cell==12 else [])+([f'kg-{kg}'] if kg else []),
+      'agent_version':'2.16.4','config':c,'chunks_sha256':meta['chunks_sha256'],
+      'chunk_max_bytes':meta['max_utf8_bytes'],'agent_chunk_limit':meta['agent_max_chunk_size'],
+      'dataset':{s:sha256_file(DATASET/f'golden-{s}.jsonl') for s in ('dev','test')},
+      'top_k':5,'gen_model':GEN_MODEL,'temperature':0,'judge_model':JUDGE_MODEL,'judge_version':'JUDGE-v2.4',
+      'answer_scope':'Agent native answer, topK=5 and evidence ceiling=5' if not kg else 'GEN-v1 on five externally fused shared chunks',
+      'agent_fusion':COMBINATION if cell in (10,11,12,18,19) else None,
+      'kiwi_scope':KIWI if cell==13 else None,
+      'kg_fusion':'Agent 밖에서 RRF k=60' if kg else None}
+    freeze=json.loads(canonical(freeze)); fp=d/'freeze.json'
+    if fp.exists(): assert json.loads(fp.read_text())==freeze
+    else: atomic_json(fp,freeze)
+    return ws,configpath
+def invoke_agent(cell,split,ws,configpath,qs):
+    d=ROOT/str(cell); raw=d/f'{split}.agent.raw.jsonl'
+    if len(get(raw))==len(qs): return
+    qpath=DATASET/f'golden-{split}.jsonl'; field='question'
+    if cell==13:
+        from g2k_bm25 import KiwiTokenizer
+        tok=KiwiTokenizer()
+        qpath=d/f'{split}.kiwi.jsonl'
+        from g_rag_common import write_jsonl
+        write_jsonl(qpath,[{**q,'question_k':' '.join(tok(q['question']))} for q in qs])
+        field='question_k'
+    env={**os.environ,'AGENT_TOKEN_CAP':'0','AGENT_CONCURRENCY':'2','AGENT_MAX_CONCURRENCY':'8',
+         'AGENT_RETRIES':'0','AGENT_QWEN_BASE_URL':'http://127.0.0.1:18765/exp:v2-agent/compatible-mode/v1',
+         'AGENT_BUDGET_STOP_FILE':str(OWN_STOP),'PYTHONDONTWRITEBYTECODE':'1'}
+    guard()
+    started=time.monotonic()
+    with (d/f'{split}.agent.log').open('a') as log:
+        cmd=['nice','-n','15',NODE,str(LIB/'v2_agent_eval.mjs'),'--config',str(configpath),'--ws',str(ws),
+            '--golden',str(qpath),'--question-field',field,'--sample','all','--out',str(raw)]
+        p=subprocess.Popen(cmd,env=env,stdout=log,stderr=log)
+        try:
+            while p.poll() is None:
+                time.sleep(3); guard()
+        except RuntimeError:
+            # Node observes stop marker before every additional chat call.
+            p.wait(timeout=190)
+            raise
+        if p.returncode: raise RuntimeError(f'Agent runner returned {p.returncode}')
+    atomic_json(d/f'{split}.agent.elapsed.json',{'seconds':time.monotonic()-started})
+    assert len(get(raw))==len(qs)
+def convert(cell,split,qs,chunks):
+    d=ROOT/str(cell)
+    byid={q['id']:q for q in qs}
+    if cell in BASE_CELL:
+        raw=get(ROOT/str(BASE_CELL[cell])/f'{split}.agent.raw.jsonl')
+        from v2_kg import KnowledgeTable,KnowledgeGraph
+        kg=KnowledgeTable() if CELLS[cell][1]=='table' else KnowledgeGraph()
+    else:
+        raw=get(d/f'{split}.agent.raw.jsonl');kg=None
+    assert len(raw)==len(qs)
+    done={r['id'] for r in get(d/'retrieval.jsonl')}
+    generated={r['id'] for r in get(d/'generated.jsonl')}
+    for r in raw:
+        q=byid[r['id']]
+        ids=list(dict.fromkeys(chunk_id(z) for z in r.get('results',[])))[:5]
+        assert all(i in chunks for i in ids)
+        err=r.get('err')
+        details={}
+        if kg:
+            candidates=kg.search(q['question'])
+            assert all(i in chunks for i in candidates)
+            details={'agent_chunk_ids':ids,'kg_chunk_ids':candidates}
+            ids=gen.rrf([ids,candidates])[:5]
+        docs=list(dict.fromkeys(chunks[i]['doc'] for i in ids))
+        gold=gold_files(q); hit=len(set(docs)&set(gold))
+        row=dict(id=q['id'],split=split,type=q['type'],gold=gold,docs=docs,hit=hit,need=len(gold),
+                 chunk_ids=ids,knowledge=[],ms=r['ms'],err=err,**details)
+        if q['id'] not in done: emit(d/'retrieval.jsonl',row)
+        if not kg and q['id'] not in generated:
+            emit(d/'generated.jsonl',dict(id=q['id'],split=split,type=q['type'],answer=r.get('answer',''),
+                 err=err,usage=r.get('usage',{})))
+    bot(f'V2 AGENT #{cell} 검색: {len(get(d/"retrieval.jsonl"))}/300')
+def fill(cell,split,qs,chunks,phase):
+    d=ROOT/str(cell); dest=d/f'{phase}.jsonl'
+    have={r['id'] for r in get(dest)}
+    source={r['id']:r for r in get(d/('retrieval.jsonl' if phase=='generated' else 'generated.jsonl'))}
+    def one(q):
+        guard(); r=source[q['id']]
+        if phase=='generated':
+            return gen.generate(cell,q,r,chunks)
+        # Same prompt, cell-specific response cache. No search or raw text in JUDGE input.
+        if r.get('err'):
+            return {'id':q['id'],'split':split,'type':q['type'],'value':'wrong',
+                    'reason':'wrong' if j.reason_flags(q)[0] else 'na','judge_err':None,'source_failed':True}
+        z=j.judge_answer(q,r['answer'],arm=f'V2-AGENT-{cell}')
+        if z.get('judge_err'): raise RuntimeError('JUDGE error: '+str(z['judge_err']))
+        return {**z,'id':q['id'],'split':split,'type':q['type']}
+    # At most two concurrent questions during recording; lease is acquired inside each API.
+    workers=2 if kst(now())<'2026-12-10T17:10:00+09:00' else 8
+    pending=[q for q in qs if q['id'] not in have]
+    j.OUT=d/'judge-cache';j.OUT.mkdir(exist_ok=True)
+    with cf.ThreadPoolExecutor(max_workers=workers) as pool:
+        for off in range(0,len(pending),workers):
+            for future in cf.as_completed([pool.submit(one,q) for q in pending[off:off+workers]]): 
+                emit(dest,future.result())
+    bot(f'V2 AGENT #{cell} {phase}: {len(get(dest))}/300')
+def summary(cell):
+    d=ROOT/str(cell); fp=d/'freeze.json'
+    if not fp.exists(): return
+    f=json.loads(fp.read_text())
+    r,g,x=(get(d/f'{n}.jsonl') for n in ('retrieval','generated','judged'))
+    metrics={}
+    for split in ('dev','test','all'):
+        def subset(rows): return [z for z in rows if split=='all' or z.get('split')==split]
+        v=gen.vectors(subset(r),subset(x))
+        # Errors cannot be hits; they remain in denominator.
+        for z in subset(r):
+            if z.get('err') and z['need']:
+                v['hit_all'][z['id']]=False;v['hit_any'][z['id']]=False
+        s={k:gen.metric(a) for k,a in v.items()}
+        b=ROOT/'1'
+        if (b/'retrieval.jsonl').exists() and (b/'judged.jsonl').exists():
+            base=gen.vectors(subset(get(b/'retrieval.jsonl')),subset(get(b/'judged.jsonl')))
+            s['mcnemar_vs_1']={k:mcnemar(a,base[k]) for k,a in v.items()}
+        metrics[split]=s
+    costs=0.
+    def add(model,u):
+        z,_=gen.calculate_cost(dict(model=model,input_tokens=u.get('prompt_tokens',u.get('total_tokens')),output_tokens=u.get('completion_tokens',0),thinking=False),gen.PRICES)
+        return float(z or 0)
+    for call in get(d/'agent-calls.jsonl'):
+        if call.get('api_called') and not call.get('cache_hit'): costs+=add(call['model'],call.get('usage') or {})
+    for call in get(gen.CALL_LOG):
+        if call.get('cell')==cell: costs+=add(call['model'],call.get('usage') or {})
+    for z in x:
+        if not z.get('judge_cache_hit'): costs+=add(JUDGE_MODEL,z.get('judge_usage') or {})
+    elapsed=sum(json.loads(p.read_text())['seconds'] for p in d.glob('*.agent.elapsed.json'))
+    s=dict(cell=cell,components=f['components'],retrieved=len(r),generated=len(g),judged=len(x),
+           complete=len(r)==len(g)==len(x)==300,metrics=metrics,estimated_usd_list=costs,agent_elapsed_seconds=elapsed,
+           errors=sum(bool(z.get('err')) for z in r),freeze=f,updated_kst=kst(now()))
+    atomic_json(d/'summary.json',s)
+    return s
+def run_cell(cell,ws,configpath):
+    chunks={z['id']:z for z in read_jsonl(ROOT/'chunks.jsonl')}
+    for split in ('dev','test'):
+        qs=qrows(split)
+        if cell in BASE_CELL:
+            if len(get(ROOT/str(BASE_CELL[cell])/f'{split}.agent.raw.jsonl'))!=len(qs): return False
+        else: invoke_agent(cell,split,ws,configpath,qs)
+        convert(cell,split,qs,chunks)
+        if cell in BASE_CELL: fill(cell,split,qs,chunks,'generated')
+        fill(cell,split,qs,chunks,'judged')
+        summary(cell)
+    return True
+def report():
+    text=['# AutoRAG Agent 검색 실험 (V2)','',f'측정 기록: {kst(now())}','',
+      '| 칸 | 구성 | 완료 n/300 | hit@5 모두 | hit@5 하나 이상 | 값 | 값+이유 | 추정 USD | Agent 초 |',
+      '|---|---|---:|---:|---:|---:|---:|---:|---:|']
+    def fmt(z): return f"{z['k']}/{z['n']}"
+    for c,(name,kg) in CELLS.items():
+        s=summary(c)
+        desc=name+(' + '+kg+'(Agent 밖 RRF)' if kg else '')
+        if c in (10,11,12,18,19):desc+=' (내부 interleave)'
+        if c==13:desc+=' (색인+첫 질문 Kiwi)'
+        if s:
+            m=s['metrics']['all']
+            text.append(f"| {c} | {desc} | {s['judged']}/300 | {fmt(m['hit_all'])} | {fmt(m['hit_any'])} | {fmt(m['value'])} | {fmt(m['value_and_reason'])} | {s['estimated_usd_list']:.4f} | {s['agent_elapsed_seconds']:.1f} |")
+        else: text.append(f'| {c} | {desc} | 0/300 | — | — | — | — | — | — |')
+    text+=['',COMBINATION,KIWI,
+      '공통 청크: 1,000자, 겹침 150자. PREP 검증에서 최대 UTF-8 1,704바이트 < Agent 상한 4,096. 1428 청크/976문서.',
+      'Wilson 95%와 #1 대응 McNemar는 각 summary.json의 dev/test/all에 기록. #1 준비 후 다시 계산.',
+      '결정: 12/10 16:44 코디네이터 전달, Agent 고유의 결합 방식이 시험 대상; 16:46 동희님 “그냥 계속해.”']
+    (ROOT/'AGENT-REPORT.md').write_text('\n'.join(text)+'\n')
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--prep',action='store_true');p.add_argument('--cells',nargs='+',type=int,default=list(CELLS));a=p.parse_args()
+    if a.prep:
+        for c in a.cells: config(c)
+        report();return
+    left=set(a.cells)
+    try:
+        while left:
+            guard();progress=False
+            for c in a.cells:
+                if c not in left: continue
+                data=config(c)
+                if data is None: continue
+                if run_cell(c,*data): 
+                    left.remove(c);progress=True;summary(c);report()
+                    bot(f'V2 AGENT #{c}: 300/300 완료')
+            if not progress:time.sleep(30)
+    finally:report()
+if __name__=='__main__':main()
