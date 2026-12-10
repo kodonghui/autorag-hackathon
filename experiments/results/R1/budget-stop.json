@@ -1,0 +1,22 @@
+{
+  "cap_tokens": 3000000,
+  "requested_n": 30,
+  "attempted_n": 29,
+  "budget_aborted_ids": [
+    "DEV-081",
+    "DEV-083"
+  ],
+  "unexecuted_ids": [
+    "DEV-092"
+  ],
+  "other_agent_errors": [
+    {
+      "id": "DEV-005",
+      "err": "tool-call-burst,no-final-answer"
+    }
+  ],
+  "agent_denied_before_api": 12,
+  "actual_spent_before_judge": 2927051,
+  "actual_spent_after_judge": 2937673,
+  "conservative_judge_reservation": 30000
+}

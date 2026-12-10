@@ -1,0 +1,14 @@
+{
+  "sparse": {
+    "returncode": 0,
+    "results": 5,
+    "ms": 1905,
+    "json_shape": "list"
+  },
+  "bm25": {
+    "returncode": 0,
+    "results": 5,
+    "ms": 178,
+    "json_shape": "list"
+  }
+}

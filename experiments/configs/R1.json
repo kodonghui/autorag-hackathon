@@ -1,0 +1,16 @@
+{
+  "arm": "R1",
+  "topK": 5,
+  "minSync": {
+    "maxChunkSize": 4096,
+    "embedder": {
+      "id": "openai:text-embedding-v4",
+      "baseUrl": "http://127.0.0.1:46245/v1",
+      "apiKeyEnv": "QWEN_API_KEY",
+      "dimension": 1024
+    },
+    "sparse": {"id": "native:nlpai-lab/KURE-Sparse-nano"},
+    "bm25": {"enabled": true, "language": "multilingual"}
+  },
+  "rerank": false
+}

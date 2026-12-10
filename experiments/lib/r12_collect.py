@@ -55,6 +55,9 @@ def collect_usage(arm):
     index_end = None
     if (d / 'index-result.json').exists():
         index_end = dt.datetime.fromisoformat(json.loads((d / 'index-result.json').read_text())['ended']).timestamp()
+    eval_start = None
+    if (d / 's30.eval.start-kst.txt').exists():
+        eval_start = dt.datetime.fromisoformat((d / 's30.eval.start-kst.txt').read_text().strip()).timestamp()
 
     def bump(phase, model, **kwargs):
         add(summary, model, **kwargs)
@@ -65,7 +68,10 @@ def collect_usage(arm):
              actual=r.get('api_called', False), cached=int(r.get('cache_hit', False)), usage=r.get('usage'),
              error=bool(r.get('error') or (r.get('http') or 0) >= 400))
     for r in rows(d / 'embedding-calls.jsonl'):
-        bump('reindex' if index_end is None or r['time'] <= index_end else 'query_embedding', r['model'],
+        phase = ('reindex' if index_end is None or r['time'] <= index_end else
+                 'query_embedding_smoke' if eval_start is not None and r['time'] < eval_start else
+                 'query_embedding_eval')
+        bump(phase, r['model'],
              actual=not r['cache_hit'], cached=int(r['cache_hit']), usage=r.get('usage'),
              error=bool(r.get('error') or (r.get('http') or 0) >= 400))
     for r in rows(d / 'qwen-calls.jsonl'):

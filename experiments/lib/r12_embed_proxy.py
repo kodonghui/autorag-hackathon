@@ -6,6 +6,7 @@ numeric counts, hashes and model metadata (no corpus/question/response text).
 """
 import argparse
 import concurrent.futures
+import datetime as dt
 import hashlib
 import json
 import os
@@ -14,12 +15,13 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from lstrace import trace_llm
 
 MODEL = "text-embedding-v4"
-BASE = "https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+BASE = os.environ.get("QWEN_BASE_URL", "https://ws-xy0x6eo72e8uuer8.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1").rstrip("/")
 CACHE = pathlib.Path("/home/orca/work/qwen-exp/cache/emb")
 LIMIT = 3_000_000
 LOCK = threading.RLock()
@@ -54,6 +56,74 @@ def spent_tokens():
                    for row in [json.loads(line)] if not row["cache_hit"])
 
 
+def shared_budget(action):
+    """During evaluation, share agent_eval.mjs's reservation file and lock."""
+    budget = ARGS.out / "agent-budget.json"
+    if not budget.exists():
+        return action(None)
+    lock = budget.with_name(budget.name + ".lock")
+    deadline = time.monotonic() + 15
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            break
+        except FileExistsError:
+            if time.monotonic() > deadline:
+                raise RuntimeError("shared budget lock unavailable")
+            time.sleep(.04)
+    try:
+        state = json.loads(budget.read_text())
+        value = action(state)
+        save_atomic(budget, state)
+        return value
+    finally:
+        os.close(fd)
+        lock.unlink()
+
+
+def reserve_request(texts):
+    estimate = sum(len(t.encode("utf-8")) for t in texts) + 1024
+    rid = "embedding-" + uuid.uuid4().hex
+    def reserve(budget):
+        if budget is None:
+            if spent_tokens() + estimate >= LIMIT:
+                raise RuntimeError("R1 token limit")
+            return None
+        if budget["spent"] + budget["unknown_reserved"] + sum(budget["inflight"].values()) + estimate >= LIMIT:
+            raise RuntimeError("R1 token limit")
+        budget["inflight"][rid] = estimate
+        return rid
+    return shared_budget(reserve)
+
+
+def settle_request(rid, usage):
+    if rid is None:
+        return
+    def settle(budget):
+        if budget is None:
+            return
+        reserved = budget["inflight"].pop(rid, 0)
+        if isinstance(usage.get("total_tokens"), (int, float)):
+            budget["spent"] += usage["total_tokens"]
+        else:
+            budget["unknown_reserved"] += reserved
+    shared_budget(settle)
+
+
+def text_cache(text):
+    # Same key and format as the G1 runner's g_rag_common.Qwen.embed method.
+    return CACHE / (hashlib.sha256((MODEL + "\nemb-v1\n" + text).encode()).hexdigest() + ".json")
+
+
+def read_vector(path):
+    if not path.exists():
+        return None
+    value = json.loads(path.read_text())
+    response = value.get("response", value)
+    vector = response.get("embedding") or response.get("data", [{}])[0].get("embedding")
+    return vector if isinstance(vector, list) and len(vector) == 1024 else None
+
+
 def embed(texts):
     payload = {"model": MODEL, "input": texts, "dimensions": 1024, "encoding_format": "float"}
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
@@ -68,9 +138,28 @@ def embed(texts):
             if isinstance(cached, dict) and isinstance(cached.get("data"), list):
                 add_counts(cached.get("usage", {}), cached=True, http=200, text_count=len(texts), chars=chars)
                 return cached
-        # Conservative character-based bound before each request; actual usage is logged.
-        if spent_tokens() + sum(len(t.encode("utf-8")) for t in texts) >= LIMIT:
-            raise RuntimeError("R1 token limit")
+        # The first (indexing) process also has batch-response caches. Reuse
+        # identical query text from G1, where available, during evaluation.
+        vectors = [read_vector(text_cache(t)) for t in texts]
+        if all(vector is not None for vector in vectors):
+            add_counts({}, cached=True, http=200, text_count=len(texts), chars=chars)
+            return {"object": "list", "model": MODEL, "data": [
+                {"index": i, "object": "embedding", "embedding": v} for i, v in enumerate(vectors)],
+                "usage": {"prompt_tokens": 0, "total_tokens": 0}}
+        if any(vector is not None for vector in vectors):
+            # Do not resend text whose per-text cache already exists. Batch
+            # responses can mix cached and fresh vectors in original order.
+            missing = [i for i, v in enumerate(vectors) if v is None]
+            cached_indexes = [i for i, v in enumerate(vectors) if v is not None]
+            add_counts({}, cached=True, http=200, text_count=len(cached_indexes),
+                       chars=sum(len(texts[i]) for i in cached_indexes))
+            response = embed([texts[i] for i in missing])
+            for index, item in zip(missing, sorted(response['data'], key=lambda it: it.get('index', 0))):
+                vectors[index] = item['embedding']
+            return {"object": "list", "model": MODEL, "data": [
+                {"index": i, "object": "embedding", "embedding": v} for i, v in enumerate(vectors)],
+                "usage": response.get("usage", {})}
+        rid = reserve_request(texts)
         req = urllib.request.Request(BASE + "/embeddings", data=raw.encode(), method="POST", headers={
             "Authorization": "Bearer " + os.environ["QWEN_API_KEY"], "Content-Type": "application/json"})
         started = time.time()
@@ -82,18 +171,25 @@ def embed(texts):
                 raise ValueError("invalid embedding shape")
             usage = response.get("usage", {})
             save_atomic(path, response)
+            for text, item in zip(texts, sorted(response["data"], key=lambda it: it.get("index", 0))):
+                save_atomic(text_cache(text), {"model": MODEL, "prompt_version": "emb-v1", "batch_cache": digest,
+                    "response": {"model": MODEL, "data": [{"index": 0, "object": "embedding", "embedding": item["embedding"]}]}, "usage": usage})
+            settle_request(rid, usage)
             add_counts(usage, http=status, text_count=len(texts), chars=chars)
-            trace_id = trace_llm("R1", "MinSync embedding", MODEL,
+            trace_id = trace_llm(ARGS.arm, "MinSync embedding", MODEL,
                                  {"request_sha256": digest, "input_count": len(texts), "characters": chars},
                                  {"vector_count": len(texts), "dimensions": 1024, "http": status}, usage,
-                                 metadata={"relay": "loopback", "elapsed_s": time.time() - started}, extra_tags=("embedding",))
+                                 start=dt.datetime.fromtimestamp(started, dt.timezone.utc), end=dt.datetime.now(dt.timezone.utc),
+                                 run_type="embedding", metadata={"relay": "loopback", "elapsed_s": time.time() - started}, extra_tags=("embedding",))
             with LOCK, open(ARGS.out / "embedding-traces.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps({"request_sha256": digest, "trace_ok": bool(trace_id)}) + "\n")
             return response
         except urllib.error.HTTPError as e:
+            settle_request(rid, {})
             add_counts({}, http=e.code, text_count=len(texts), chars=chars, err="http-error")
             raise RuntimeError(f"embedding upstream HTTP {e.code}") from None
         except Exception as e:
+            settle_request(rid, {})
             add_counts({}, text_count=len(texts), chars=chars, err=type(e).__name__)
             raise RuntimeError(f"embedding upstream {type(e).__name__}") from None
 
@@ -146,6 +242,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=pathlib.Path, required=True)
     p.add_argument("--port", type=int, default=0)
+    p.add_argument("--arm", default="R1")
     ARGS = p.parse_args()
     if not os.getenv("QWEN_API_KEY"):
         raise SystemExit("QWEN_API_KEY missing")
@@ -153,5 +250,5 @@ if __name__ == "__main__":
     LEDGER = ARGS.out / "embedding-calls.jsonl"
     server = ThreadingHTTPServer(("127.0.0.1", ARGS.port), Handler)
     save_atomic(ARGS.out / "embedding-relay.json", {"baseUrl": f"http://127.0.0.1:{server.server_port}/v1", "pid": os.getpid()})
-    print(f"R1 embedding relay listening on loopback:{server.server_port}", flush=True)
+    print(f"{ARGS.arm} embedding relay listening on loopback:{server.server_port}", flush=True)
     server.serve_forever()

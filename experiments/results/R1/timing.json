@@ -1,0 +1,16 @@
+{
+  "index_start_kst": "2026-12-10T14:17:18.583000+09:00",
+  "index_end_kst": "2026-12-10T14:46:37.200000+09:00",
+  "index_wall_seconds": 1758.617,
+  "smoke_start_kst": "2026-12-10T14:47:29+09:00",
+  "smoke_end_kst": "2026-12-10T14:48:02+09:00",
+  "eval_start_kst": "2026-12-10T14:48:13+09:00",
+  "eval_end_kst": "2026-12-10T14:57:10+09:00",
+  "eval_wall_seconds": 537.0,
+  "judge_start_kst": "2026-12-10T14:57:44.809000+09:00",
+  "judge_end_kst": "2026-12-10T14:58:00.736000+09:00",
+  "judge_wall_seconds": 15.926821,
+  "eval_through_judge_elapsed_seconds": 587.736,
+  "all_phase_elapsed_seconds": 2442.153,
+  "sample_sha256": "eb32304f73e06f506db721df9e8d7661b5144301aee002c18235c697c0a68082"
+}

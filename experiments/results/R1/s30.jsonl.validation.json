@@ -1,0 +1,45 @@
+{
+  "requested_n": 30,
+  "actual_n": 29,
+  "complete": false,
+  "ids_match": false,
+  "type_counts": {
+    "unanswerable": 4,
+    "fact": 12,
+    "summary": 3,
+    "relation": 6,
+    "trap": 2,
+    "confidential": 2
+  },
+  "questions_with_evidence": 25,
+  "errors": [
+    {
+      "id": "DEV-005",
+      "err": "tool-call-burst,no-final-answer"
+    },
+    {
+      "id": "DEV-081",
+      "err": "TOKEN_BUDGET_LIMIT"
+    },
+    {
+      "id": "DEV-083",
+      "err": "TOKEN_BUDGET_LIMIT"
+    }
+  ],
+  "docs_invalid_paths": [],
+  "diagnostics": {
+    "decision-model-checked": 29,
+    "query-routed": 29,
+    "tool-call-burst": 1,
+    "no-final-answer": 3,
+    "follow-up-skipped": 17,
+    "evidence-judged": 25,
+    "citation-irrelevant": 1,
+    "model-request-failed": 2
+  },
+  "judge_n": 29,
+  "judge_errors": 0,
+  "problems": [],
+  "source_sha256": "73d9879a3dae068c194a37b4038b4381944b8300c2cb2db8832eb3f76f73226d",
+  "golden_sha256": "f527de0810e0302d99200a80706644b10976ea7e5807b4a507bd9dbac5832e7d"
+}

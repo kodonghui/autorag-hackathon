@@ -1,0 +1,38 @@
+{
+  "qwen3.7-plus": {
+    "calls": 242,
+    "cached_hits": 34,
+    "prompt_tokens": 2180032,
+    "completion_tokens": 30478,
+    "total_tokens": 2210510,
+    "missing_total_usage_calls": 0,
+    "missing_prompt_usage_calls": 0,
+    "missing_completion_usage_calls": 0,
+    "failed_calls": 0,
+    "cached_tokens_reported": 32539
+  },
+  "text-embedding-v4": {
+    "calls": 218,
+    "cached_hits": 31,
+    "prompt_tokens": 716541,
+    "completion_tokens": 0,
+    "total_tokens": 716541,
+    "missing_total_usage_calls": 0,
+    "missing_prompt_usage_calls": 0,
+    "missing_completion_usage_calls": 218,
+    "failed_calls": 0,
+    "cached_tokens_reported": 26
+  },
+  "qwen3.8-max": {
+    "calls": 29,
+    "cached_hits": 0,
+    "prompt_tokens": 9274,
+    "completion_tokens": 1348,
+    "total_tokens": 10622,
+    "missing_total_usage_calls": 0,
+    "missing_prompt_usage_calls": 0,
+    "missing_completion_usage_calls": 0,
+    "failed_calls": 0,
+    "cached_tokens_reported": 0
+  }
+}

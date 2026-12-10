@@ -1,0 +1,6 @@
+{
+  "reserved_tokens": 30000,
+  "basis": "R2 S30 measured judge total 10298 tokens; reserve additional request overhead for sequential JUDGE-v1",
+  "before_spent": 2055343,
+  "timestamp": 1796881983.099091
+}

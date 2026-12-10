@@ -1,0 +1,56 @@
+{
+  "selected_method": "R1 (MinSync dense + SPLADE + BM25; Agent inside)",
+  "embedder_id": "openai:text-embedding-v4",
+  "dimension": 1024,
+  "index_workspace": "/home/orca/work/qwen-exp/ws/R1",
+  "source_files": 1062,
+  "sync_success": true,
+  "synced_files": 986,
+  "index_ms": 1758617,
+  "embedding_index_inputs": 1966,
+  "embedding_index_api_calls": 214,
+  "embedding_index_cache_hits": 1,
+  "embedding_index_tokens": 716495,
+  "verify_all_passed": true,
+  "index_state": {
+    "ann_indexed": true,
+    "unindexed_rows": 0,
+    "sparse_indexed": false,
+    "bm25_indexed": true
+  },
+  "channel_checks": {
+    "sparse": {
+      "returncode": 0,
+      "results": 5,
+      "ms": 1905,
+      "json_shape": "list"
+    },
+    "bm25": {
+      "returncode": 0,
+      "results": 5,
+      "ms": 178,
+      "json_shape": "list"
+    }
+  },
+  "smoke": {
+    "sample_n": 1,
+    "question_id": "DEV-010",
+    "ms": 29962,
+    "hit": 1,
+    "need": 1,
+    "err": null,
+    "diagnostics": [
+      "decision-model-checked",
+      "query-routed",
+      "follow-up-skipped",
+      "evidence-judged"
+    ],
+    "embedding_requests": 2,
+    "actual_embedding_calls": 2,
+    "embedding_cache_hits": 0,
+    "embedding_http": [
+      200,
+      200
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "source": "/home/orca/data/bootcamp-dummynator-scale/documents",
+  "workspace": "/home/orca/work/qwen-exp/ws/R1",
+  "started": "2026-12-10T05:17:18.583Z",
+  "ended": "2026-12-10T05:46:37.200Z",
+  "index_ms": 1758617,
+  "error": null,
+  "result": {
+    "scanned": 986,
+    "written": 986,
+    "deleted": 0,
+    "skipped": 0,
+    "indexPath": "/home/orca/work/qwen-exp/ws/R1/.autorag/parsed/stage",
+    "diagnostics": [
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-002/PJ-002_구축계획_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-006/PJ-006_구축계획_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-008/PJ-008_검수확인_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-022/PJ-022_검수확인_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-025/PJ-025_구축계획_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-035/PJ-035_구축계획_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-038/PJ-038_검수확인_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-045/PJ-045_구축계획_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-046/PJ-046_구축계획_최종.pdf"
+      },
+      {
+        "code": "parser-warning",
+        "severity": "warning",
+        "message": "NEEDS_OCR: 이미지 기반 PDF (1페이지, 텍스트 0자) — 텍스트 레이어가 없어 OCR이 필요합니다. ocr: true (CLI --ocr-mode on) 로 다시 파싱하면 읽습니다",
+        "source": "/documents/PJ-049/PJ-049_구축계획_최종.pdf"
+      },
+      {
+        "code": "fsearch-binary-missing",
+        "severity": "warning",
+        "message": "fsearch-cli is not installed; file-name search uses a slow filesystem walk: fsearch-cli --version exit null: fsearch-cli: spawn fsearch-cli ENOENT",
+        "source": "fsearch"
+      },
+      {
+        "code": "jikji-unavailable",
+        "severity": "warning",
+        "message": "Jikji indexing is degraded: the Jikji binary could not be started (missing or not executable).",
+        "source": "jikji"
+      }
+    ],
+    "minsync": {
+      "ok": true,
+      "synced": 986
+    },
+    "datasources": [],
+    "fsearch": {
+      "ok": false,
+      "reason": "binary-missing",
+      "message": "fsearch-cli --version exit null: fsearch-cli: spawn fsearch-cli ENOENT"
+    }
+  }
+}

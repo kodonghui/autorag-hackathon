@@ -1,0 +1,10 @@
+{
+  "source_id": "fa5788a7-6af5-41f7-b3a7-dd2aac25d22d",
+  "collection": "minsync_fa5788a7",
+  "chunker": "line-cdc",
+  "embedder": "openai:text-embedding-v4",
+  "vectorstore": "lancedb",
+  "last_synced_at": "2026-12-10T05:46:36.506296261+00:00",
+  "state": "UpToDate",
+  "manifest_hash": "sha256:1aaa09d4bd5fb5d3d43bf4b1b6bc76392e15d86583991c2f377cb0ddae1c311d"
+}

@@ -1,0 +1,10 @@
+{
+  "actual_agent_calls": 242,
+  "agent_and_judge_cache_keys": 271,
+  "actual_embedding_calls": 218,
+  "embedding_response_cache_keys": 218,
+  "actual_judge_calls": 29,
+  "missing_own_cache_keys": [],
+  "missing_embedding_cache_keys": [],
+  "budget_denied_before_api": 12
+}
