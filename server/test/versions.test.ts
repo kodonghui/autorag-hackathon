@@ -41,6 +41,16 @@ test('API-11–15/27: snapshot lock, reject, idempotent approval, ready retry an
   assert.equal(db.all('SELECT * FROM versions').length,1);
   assert.equal((await call('/versions/latest','B')).status,200);
   const versions=await (await call('/versions','B')).json();assert.equal(versions[0].items.length,10);
+  // Regression for pre-projection snapshots: the saved row remains intact,
+  // but both public read APIs discard draft-only candidate data.
+  const legacy=JSON.parse(db.get('SELECT items_json FROM versions WHERE case_id=? AND version=1',CASE)!.items_json);
+  legacy[0].fileValue='draft only';legacy[0].candidates=[{id:'draft-only'}];
+  db.run('UPDATE versions SET items_json=? WHERE case_id=? AND version=1',JSON.stringify(legacy),CASE);
+  for(const p of ['/versions/latest','/versions']){
+   const response=await (await call(p,'B')).json();const result=Array.isArray(response)?response[0]:response;
+   assert(result.items.every((i:any)=>!('candidates' in i)&&!('fileValue' in i)));
+  }
+  assert(db.get('SELECT items_json FROM versions WHERE case_id=? AND version=1',CASE)!.items_json.includes('draft-only'));
   const docs=approvedDocuments(db,1);assert(docs.some(d=>d.itemKey==='extra_next_inspection'));assert(!docs.some(d=>d.itemKey==='extra_maintenance_contract'));
   release();await app.versions.indexJobs.get(1);
   assert.equal((await (await call('/versions/latest','B')).json()).indexStatus,'failed');

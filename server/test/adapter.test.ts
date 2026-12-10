@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {redact} from '../src/privacy.ts';
 import {settings} from '../src/settings.ts';
-import {Librarian} from '../src/autorag.ts';
+import {Librarian,groundedSnippet} from '../src/autorag.ts';
 // @ts-expect-error the Pi extension is intentionally plain JavaScript
 import register from '../src/agent-guard.js';
 test('SPEC-02 masks all four classes and preserves ordinary business IDs',()=>{
@@ -32,4 +32,11 @@ test('SPEC-14 actual Agent configuration uses Qwen proxy and method switch',()=>
  const o=lib.options('/test',true);
  assert.equal(o.model?.baseUrl,cfg.qwenBaseUrl);assert.equal(o.minSync?.sparse?.id,'none');assert.equal(cfg.maxToolCalls,3);
  const sparse=new Librarian(settings({})).options('/test',false);assert.notEqual(sparse.minSync?.sparse?.id,'none');
+});
+test('SPEC-26 Agent rendered evidence wrapper preserves actual approved source lines only',()=>{
+ const doc={id:'approved-1',file:'approved.md',itemKey:'quantity',text:'업무: PJ-018\n승인본: v1\n항목: 장비 수량\n확정 값: 6\n출처: A 작성'};
+ const rendered='[e1] cited document, lines 1-5\nL1 업무: PJ-018\nL2 승인본: v1\nL3 항목: 장비 수량\nL4 확정 값: 6\nL5 출처: A 작성\n(Agent wrapper metadata)';
+ const actual=groundedSnippet(doc,rendered);
+ assert(actual?.includes('확정 값: 6'));assert(!actual?.includes('Agent wrapper metadata'));
+ assert.equal(groundedSnippet(doc,'[e1] 업무: PJ-018\n승인본: v1\n항목: 장비 수량\n확정 값: 7'),null);
 });
