@@ -2,14 +2,15 @@ import {api} from './api.js';
 import {esc,badge,button,empty,section,head,source} from './app.js';
 import {table,routeButton,fixedLabels,labelFor,reasonText,itemTable} from './components.js';
 function candidateCards(d,knowledge,locked){
-  const byKey=new Map(d.items.filter(i=>i.candidates?.length).map(i=>[i.key,i.candidates]));
+  const meaningful=(rows,item)=>rows.length>0&&(item?.state==='empty'||rows.some(r=>r.previousValue!=null)||new Set(rows.map(r=>r.value).filter(v=>v!=null)).size>1);
+  const byKey=new Map(d.items.filter(i=>meaningful(i.candidates||[],i)).map(i=>[i.key,i.candidates]));
   for(const row of knowledge){
     if(byKey.has(row.key))continue;
     const variants=knowledge.filter(x=>x.key===row.key);
-    if(variants.length>1||row.previousValue!=null)byKey.set(row.key,variants);
+    if(meaningful(variants,d.items.find(i=>i.key===row.key)))byKey.set(row.key,variants);
   }
   if(!byKey.size)return '';
-  return '<div class="candidate-deck">'+[...byKey].map(([key,cands])=>{
+  return '<div class="candidate-deck">'+[...byKey].sort(([a],[b])=>Number(b==='quantity')-Number(a==='quantity')).map(([key,cands])=>{
     const latests=cands.filter(x=>x.isLatest&&x.value!=null);
     const latest=latests[0]||cands[0], previous=latest.previousValue??cands.find(x=>x.id!==latest.id)?.value;
     const disputed=new Set(latests.map(x=>x.value)).size!==1||cands.some(c=>c.id!==latest.id&&c.value!==latest.value&&latest.date&&latest.date===c.date);
