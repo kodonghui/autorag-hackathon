@@ -53,6 +53,9 @@ export class BetaService {
    const result=await this.ai.search(this.meta(s,'search_approved'),scope,s.question);
    Object.assign(s.trace.autorag,{ok:true,query:result.query,hits:result.hits.length,toolCalls:result.toolCalls,ms:result.ms});
    return {...s,hits:result.hits,answer:result.answer};
+  }catch(e){
+   if(e instanceof ModelError&&e.agentStats)s.trace.autorag.toolCalls=e.agentStats.toolCalls;
+   throw e;
   }finally{if(!s.trace.autorag.ok)s.trace.autorag.ms=Date.now()-start;}
  }
  read(s:BetaState){

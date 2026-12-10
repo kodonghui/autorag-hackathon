@@ -18,6 +18,7 @@ export function settings(env: NodeJS.ProcessEnv = process.env) {
     qwenKey: env.QWEN_API_KEY ?? '',
     qwenBaseUrl: (env.QWEN_BASE_URL || QWEN_BASE_URL).replace(/\/$/, ''),
     langsmithKey: env.LANGSMITH_API_KEY ?? '',
+    langsmithEnabled: env.LANGSMITH_TRACING === 'true' || env.LANGSMITH_TRACING === '1',
     timeoutMs: Number(env.QWEN_TIMEOUT_MS ?? 30_000),
     agentTimeoutMs: Number(env.RAG_AGENT_TIMEOUT_MS ?? 45_000),
     indexTimeoutMs: Number(env.INDEX_TIMEOUT_MS ?? 120_000),

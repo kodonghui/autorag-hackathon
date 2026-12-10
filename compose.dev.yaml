@@ -9,6 +9,7 @@ services:
       PORT: 8080
       QWEN_API_KEY: ${QWEN_API_KEY:-}
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
       QWEN_BASE_URL: ${QWEN_BASE_URL:-http://127.0.0.1:18765/service/compatible-mode/v1}
       LANGSMITH_PROJECT: autorag-hackathon
       WEB_DIR: /app/web
