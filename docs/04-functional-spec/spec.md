@@ -1,85 +1,142 @@
-# 기능 명세 (오늘 범위)
+# 08 통합 기능 명세
 
-상태: 초안(2026-12-10). 체크포인트 대기. 범위: 「해커톤_본선 디벨롭 버전 논의」 3. 구현 범위 표(12/10 12:58)의 '포함'과 '줄여서'(줄인 형태)만. 흐름: [FL-01](../03-user-flow/flows.md). 요구사항: [requirements.md](../02-prd/requirements.md)의 REQ ID(표 아래 대응표).
+> 상태: 초안 · 체크포인트 대기 (2026-12-10)
 
-## 공통 전제
+입력: [요구사항](../02-prd/requirements.md) · [정책](../02-prd/policies.md) · [도메인](../01-domain/domain.md) 및 [도구 초안](../01-domain/miro-seed.md#step-2-외부-시스템) · [04 흐름](../03-user-flow/flows.md) · [05 화면](../05-wireframe/README.md) · [06 ERD](../05-erd/erd.md) · [07 API](../06-api/api.md) 및 [OpenAPI](../06-api/openapi.json). 기존 SPEC-01~18 ID 유지, 도구 명세 SPEC-19~30 추가. 08은 이 프로젝트의 개발 분기점이며, 아래 변경 요청은 승인된 요구사항을 변경하지 않는다.
 
-- 인수인계 건 1건 = 프로젝트 폴더 1개 분량(예: PJ-018, 파일 약 20개). 자료는 부트캠프 더미 1,062건 중에서 고름.
-- 역할은 화면 위 역할 전환(A·C·B)으로 정하고, 요청마다 `X-Role` 헤더로 서버에 보냄. 서버가 역할·상태를 검사함.
-- 모델: 생성은 Qwen(qwen3.7-plus, OpenAI 호환), 검색은 AutoRAG Agent(@autorag/librarian 2.16.4). 키는 서버 환경 변수로만 읽음.
-- 외부 호출은 모두 시간 제한 60초, 재시도 1회. 실패는 `failed`, 근거 없음은 `unknown`으로 구분함.
+## 공통 규칙
+
+- PJ-018 = `case-1`. 고정 양식 v1, 역할 A(전임자)·C(상급자)·B(후임자)는 서로 다른 사람이다. 로그인 대신 모든 요청에 `X-Role`을 보낸다. 역할 전환은 인증이 아니며 운영 보안 구현이라고 주장하지 않는다.
+- 전 API 공통: 헤더 누락/잘못된 값, 빈 값·잘못된 자료형 → 400 BAD_REQUEST; 역할·공개 경계 위반 → 403 FORBIDDEN_ROLE/NOT_APPROVED; 존재하지 않거나 다른 건에 속하는 ID → 404 NOT_FOUND; 상태 충돌 → 409 INVALID_STATE/LOCKED 등 해당 오류. 필수 항목 미충족만 422 MISSING_ITEMS. 오류 형식은 07의 `{error:{code,message}}`를 사용한다. 입력의 원문·키·SDK 내부 오류는 반환하지 않는다.
+- 폼의 필수 입력은 공백 제거 후 검사하고, 허용한 대안 입력 중 정확히 하나만 받는다. 파일 형식은 서버에서도 검사한다. 입력 제한 수치가 정해지지 않은 부분은 아래 열린 질문 참조. 화면에서 비활성화하더라도 서버가 독립 검사한다.
+- 화면의 조회는 loading → normal/empty/error, 403은 permission, 409 및 버전 충돌은 stale 후 재조회. 역할 전환 시 이전 역할의 요청·응답은 폐기한다. 전송 중 버튼 중복 실행 방지, 승인·문의 완료 중복은 서버에서 트랜잭션과 고유 제약으로 멱등 보장. API-05 처리 중 API-04를 조회하며 완료 후 API-08을 조회한다.
+- 작업본 지식 표는 `version=0`, 색인 scope=work. B와 베타봇은 접근 불가. 승인본은 해당 건·버전의 스냅샷과 색인 scope=approved만 쓴다. 요청 시작 때 검색 가능 버전을 고정하고 중간에 버전을 바꾸지 않는다. C 승인 및 C 답변 완료만 새 승인본을 만든다. 색인·패키지는 별개 작업으로 진행하며 최신 승인본 공개를 막지 않는다.
+- Qwen(qwen3.7-plus, 주최 측 OpenAI 호환 API를 사용량 프록시를 통해 호출), AutoRAG Agent(@autorag/librarian 2.16.4), LangGraph.js(@langchain/langgraph, 서버 내부). 모든 외부 호출에는 가린 데이터만 전달한다. 키는 서버 환경 변수에서만 읽는다. 모델과 경로를 실제 실행 기록과 다르게 표시하지 않는다.
 
 ## 고정 양식(필수 항목 8개)
 
-| 키 | 항목 | 주로 나오는 자료 |
+| 키 | 항목 | 자료 |
 | --- | --- | --- |
 | customer | 고객사·사업명 | 발주서, 구축계획 |
-| po_number | 발주번호 | 발주서 |
+| po_number | 발주 번호 | 발주서 |
 | spec | 장비 사양 | 총판견적, 검수확인 |
 | quantity | 장비 수량 | 발주서, 변경협의 |
 | delivery_date | 납품일 | 납품확인, 검수확인 |
 | delivery_site | 납품 장소 | 납품요청 |
-| unit_cost | 매입 단가 | 총판견적 |
+| unit_cost | 매입 단가 | 총판견적(매출 단가와 구분) |
 | open_issues | 진행 중 이슈·다음 할 일 | 변경협의, 회의록, 정기점검 |
 
-## SPEC 표
+- 다음 정기 점검 날짜·담당은 보완 질문에서 드러나는 공백이며 관련 기존 항목 또는 추가 키로 보존한다(예: next_inspection_date). 고정 8개 이외에 제안된 키가 양식의 필수 항목 수 자체를 바꾸지는 않는다. 자료에서 못 찾으면 A에게 묻고, A 답은 출처 'A 작성'으로 기록한다. 필수 항목의 '모름'은 승인 불가, '없음'으로 확인한 남은 이슈는 채워진 값이다.
 
-| ID | 기능 | 액터 | 동작 | 예외 | 인수 조건 | 범위 |
+## SPEC-01~18 기능
+
+각 행의 예외와 인수 조건에는 위 공통 규칙도 적용한다. API 번호는 접두어를 유지해 추적하며 내부 동작은 호출하는 API로 연결한다.
+
+| ID | 기능·액터 | From (REQ·POL·CTX·FL) | SCR·TBL·API | 전제·요청 → 응답 / 동작 | 예외 | 인수 조건(Given → When → Then) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SPEC-01 | 자료 올리기·수집 끝내기 / A | REQ-002, REQ-003, REQ-004, REQ-006, REQ-024; POL-KNW-04, POL-KNW-08, POL-DATA-06, POL-DATA-08; CTX-004; FL-01, FL-02 | SCR-01; TBL-01, TBL-02, TBL-11; API-03, API-04, API-05, API-26 | 수집 중 A가 multipart files[] → accepted/rejected; xlsx·docx·pdf·eml·hwpx·pptx만 허용. 수집 끝내기 → 처리 가리기·색인·추출·지식 표·알파봇 순, File 상태 조회. 성공한 색인의 원본만 삭제하고 가린 자료·출처 유지. 실패 파일 단위 재시도 | 형식 미지원은 파일별 rejected; 빈 요청 400; 닫힌 뒤 업로드 409 COLLECTION_CLOSED; 실패 후에만 A 재시도, 원본 보존(색인 실패 시) | 수집 중 PJ-018 파일과 미지원 파일 업로드 → 닫기 → 미지원 파일은 거절, 지원 파일의 단계·결과 표시, 성공 원본만 삭제; 색인 실패 후 A가 다시 시도하면 동일 파일 처리 재개 |
+| SPEC-02 | 개인정보 가리기 / 시스템 | REQ-005, REQ-032; POL-DATA-02, POL-DATA-04, POL-DEV-06; CTX-004; FL-02 | SCR-01; TBL-02, TBL-13; API-05, API-26 | 파싱 텍스트의 전화번호·이메일·계좌번호·주민등록번호를 마스킹 토큰으로 대체 후 색인·Qwen 추출·추적. 질문, A/C 입력, AI 출력도 외부 전송/저장 전 검사 | 마스킹·파싱 실패 시 외부 호출 없이 실패; 이름·주소는 정규식 한계로 README에 명시; 예외 메시지도 가림 | 원문에 지정 개인정보 포함 → 처리 → 색인·지식 표·답·LangSmith·로그에 가리기 전 값 없음 |
+| SPEC-03 | 값·날짜·출처 추출, 최신 후보 / 시스템·Qwen | REQ-004, REQ-007; POL-KNW-01, POL-KNW-02, POL-KNW-08; CTX-004, CTX-005; FL-02 | SCR-01, SCR-02; TBL-02, TBL-03, TBL-13; API-05, API-06, API-26 | 가린 자료와 파일/위치 → KnowledgeItem[] (값·결정 날짜·출처·이전 값·이유). 같은 항목은 결정 날짜 내림차순 비교. 후보 확인은 초안 이후 A가 수행 | 날짜 없거나 같은 날짜에 값 충돌하면 임의 결정 금지/보완 질문. 업로드일·납품일은 결정일 아님. 추출 오류는 파일 실패, 재시도 시 같은 행 중복 금지. 매출 단가를 매입 단가로 쓰지 않음 | 수량 5(4/2)·6(4/5) → 6 후보와 이전 값/변경 근거 표시, 동률이면 A 질문 |
+| SPEC-04 | 알파봇 초안 / 시스템 | REQ-008, REQ-031, REQ-032; POL-FORM-02, POL-KNW-08; CTX-002, CTX-003, CTX-005; FL-02 | SCR-02; TBL-03, TBL-04, TBL-05, TBL-11, TBL-13; API-05, API-07, API-08 | 작업본 지식 표와 양식 → Draft(items, markdown, questions, missingItems, canSubmit). LangGraph alpha 그래프 SPEC-19~24. 채운 항목 출처 표시 | 근거 없음은 빈칸; 오류는 실패. 승인 대기/완료 이후 다시 작성 거절. 재생성 시 A가 작성한 값 보존 | 작업본에 알려진 값 → 초안 생성 → 값·출처가 표시되고 근거 없는 값은 비어 있음 |
+| SPEC-05 | 알파봇 보완 질문 / A·알파봇 | REQ-008, REQ-009, REQ-031; POL-KNW-02, POL-KNW-07, POL-KNW-11; CTX-003, CTX-005; FL-02 | SCR-02; TBL-03, TBL-04, TBL-05, TBL-11, TBL-13; API-07, API-08, API-10 | 빈 필수 항목 또는 결정 날짜 충돌 → 작업본 AutoRAG 근거 검색, 유효 근거로 채우거나 A에게 하나씩 질문. 답변 {answer} 또는 {unknown:true} → Draft, 답과 출처(A 작성)·질문 상태 반영 | 검색 실패는 다시 하기, 근거 없음과 구분. 모름이면 확인 필요, 빈 답 400. 반려 뒤 미충족 질문 다시 생성, 동일 항목 질문 중복 금지 | 발주 번호는 자료에서 채워지고, 다음 정기 점검 날짜·담당은 A 질문으로 표시 → A 답이면 저장; 남은 이슈 ‘없음’이면 채움 |
+| SPEC-06 | 값 수정·최신 후보 확인 / A | REQ-007, REQ-009, REQ-027; POL-KNW-01, POL-KNW-09, POL-KNW-10, POL-DATA-05; CTX-003, CTX-005; FL-02 | SCR-02; TBL-03, TBL-04, TBL-10; API-06, API-09 | 작성 중 {value} 또는 {candidateId} → Draft. 값 직접 작성은 출처 A 작성, 후보 확인은 자료 출처 유지 및 확인 여부 저장. 이전 값·자료 값을 보관하고 다르면 함께 표시 | 후보가 그 항목·건 소속 아니면 404; 승인 대기/완료 잠금 409. 빈 값은 필수 미충족으로 표시 | 수량 후보 6 확인 후 직접 값 수정 → A 작성 값과 자료 후보 모두 표시, 감사 기록 1건 |
+| SPEC-07 | 승인 요청 / A | REQ-010, REQ-011, REQ-027; POL-CASE-02, POL-CASE-03, POL-CASE-04, POL-DEV-02; CTX-003; FL-02 | SCR-02, SCR-03; TBL-01, TBL-04, TBL-04b, TBL-10; API-08, API-11 | 작성 중 서버가 필수 항목 검사, 검토 버전 스냅샷을 고정해 C에 넘김 → Draft(status=pending,reviewId). 같은 요청으로 수정 잠금 | 비어 있거나 모름 422 및 missing items; 이미 pending/approved 409; 중복 검토 버전 만들지 않음 | 하나 비었음 → 승인 요청 거절; 필수 값 모두 채움 → 요청 시 pending 및 A 수정 불가 |
+| SPEC-08 | 승인·반려 / C | REQ-001, REQ-012, REQ-013, REQ-025, REQ-027; POL-ROLE-07, POL-CASE-04, POL-CASE-05, POL-CASE-07, POL-DEV-01, POL-DEV-02; CTX-003, CTX-005; FL-03 | SCR-03, SCR-05, SCR-07; TBL-01, TBL-04, TBL-04b, TBL-06, TBL-10, TBL-11, TBL-12; API-12, API-13, API-14, API-15 | 최신 pending reviewId 승인 → Version(v1), 확정·B 공개 트랜잭션; 색인·패키지 독립 작업 시작. 반려 {reviewId,reason} → Draft, 반려 이력 보존 및 잠금 해제 | 사유 공백 400; 오래된/처리한 검토 409(동일 승인 재전송은 기존 Version 반환). 패키지·색인 실패해도 승인 유지; C만 실패 재시도 | C 반려 → A에 사유; 다시 승인 요청 후 C 승인 → B에 v1 즉시 공개, 동일 승인 재전송해도 v1 하나 |
+| SPEC-09 | 권한·작업본/승인본 버전 분리 / 시스템 | REQ-001, REQ-014, REQ-028; POL-CASE-01, POL-CASE-13, POL-DATA-01, POL-DEV-01, POL-DEV-02; CTX-003, CTX-005, CTX-006; FL-01, FL-03, FL-04, FL-05 | SCR-01, SCR-02, SCR-03, SCR-04, SCR-05, SCR-06, SCR-07; TBL-01, TBL-03, TBL-04, TBL-06, TBL-11; API-02, API-06, API-08, API-14, API-15, API-16, API-17, API-20, API-23 | 요청마다 역할·건·상태 검사; B는 공개 버전만 읽고 API-06 work 금지. 모든 색인 분리. 최신 승인본 공개와 최신 ready 검색 버전을 구분 | 승인 전 B 열람·질문·문의·다운로드 403 및 화면 잠금. 다른 건 404. 초기 색인 미준비 시 질문 failed; 직전 ready 버전 있으면 그 버전으로만 답 | 승인 전 B 호출 네 종류 → 모두 차단; v2 building 동안 v1 근거와 버전만 검색, 작업본/다른 건 검색 0건 |
+| SPEC-10 | 베타봇 질문 / B·베타봇 | REQ-016, REQ-017, REQ-018, REQ-024, REQ-026, REQ-028, REQ-031, REQ-032; POL-BOT-01, POL-BOT-02, POL-BOT-03, POL-BOT-05, POL-BOT-06, POL-DEV-05, POL-DEV-06; CTX-006, CTX-005; FL-04, FL-05 | SCR-06; TBL-06, TBL-07, TBL-11, TBL-13; API-16 | 승인 이후 {question} → Answer(status, text, evidence, version, latestVersion, trace). LangGraph beta SPEC-25~29. Qwen 범위 판단 → AutoRAG 검색 → 지식 표 조회 → 모름 판단 → 근거 답. 실제 버전과 최신 버전 표시 | 빈 질문 400. 업무 외 out_of_scope(정해진 안내·검색 안 함), 근거 부족 unknown(문의 선택), 실패 failed(reason·다시 하기·문의 없음). 검색 지연은 loading; 상한 및 시간 제한은 아래 설정 | PJ-018 수량 질문 → 6과 출처·실제 버전·Agent/Qwen 호출 기록; 같은 화면에서 업무 외/모름/실패를 구분 |
+| SPEC-11 | 모름 뒤 C 문의 / B | REQ-018, REQ-019, REQ-025, REQ-031, REQ-032; POL-BOT-02, POL-KNW-05, POL-DEV-03; CTX-006; FL-04 | SCR-04, SCR-06; TBL-07, TBL-08, TBL-13; API-17, API-18 | unknown answerId에 문의하기 선택 → Qwen 문의 초안과 고정 수신자 C로 Inquiry 등록(SPEC-30). 안 함이면 호출/문의 없음 | ok/out_of_scope/failed answerId 400; 다른 건 404. 동일 answerId 재전송은 열린/완료 포함 기존 Inquiry 반환; 초안 생성 실패 시 미등록, B 다시 하기 | 모름 → 문의 선택 → C 문의함에 하나, 중복 전송에도 하나; 안 함/실패 응답에는 문의 없음 |
+| SPEC-12 | C 답변 완료 = 새 버전 / C | REQ-019, REQ-020, REQ-021, REQ-025, REQ-027; POL-KNW-06, POL-CASE-01, POL-CASE-08, POL-DEV-03; CTX-006, CTX-005, CTX-008; FL-05 | SCR-04, SCR-05, SCR-06, SCR-07; TBL-01, TBL-03, TBL-06, TBL-08, TBL-09, TBL-10, TBL-11, TBL-12; API-19, API-14, API-15 | open inquiryId의 {answer,itemKey?,reason?} → {inquiry,version}; 최신 승인본 복제, 기존 항목이면 이전 값·변경 이유, 새 질문이면 질문·답·C·시각/출처 C 답변. 완료·새 버전·갱신 표시를 건 단위 트랜잭션으로 저장, 추가 승인 없음. 색인과 패키지 비동기 생성 | 공백 답변·기존 항목 변경 이유 누락 400; 유효하지 않은 항목 ID 404. 이미 answered면 첫 Version 반환. 동시에 다른 문의 완료 시 건 단위 직렬화로 v2/v3 유실 금지 | v1에 문의 답변 완료 두 번 → v2 하나; v2 building일 때 B는 v1 검색, ready 뒤 같은 질문에 v2 C 답변 근거 |
+| SPEC-13 | 버전별 워크플로우 패키지 / 시스템·B·C | REQ-012, REQ-023, REQ-024, REQ-025; POL-PKG-01, POL-PKG-02, POL-PKG-03, POL-PKG-04, POL-PKG-05, POL-PKG-06, POL-PKG-08, POL-KNW-03, POL-CASE-07; CTX-005; FL-03, FL-04, FL-05 | SCR-05, SCR-07; TBL-06, TBL-12; API-15, API-20, API-25 | 승인본 N에 zip 7개: agent.md, role.md, reference.md, skill.md, 인수인계서.md, install.sh, install.ps1. 지침을 Claude Code 프로젝트 .claude로 복사, agent.md → CLAUDE.md. B/C 다운로드, C만 failed → building 재시도. 원문 조각·지식 표·키 없음 | 승인 전 403; building/failed 다운로드 409 PACKAGE_NOT_READY; 실패 사유 요약, 승인 유지, B 생성/재시도 금지. zip 내 경로는 정해진 파일명만 | v1 zip 7개와 문서 내용 일치; 실패시키고 C 재시도 → 같은 버전 ready, v2는 별도 zip |
+| SPEC-14 | 오류·재시도·색인 수명·추적 / 시스템·해당 역할 | REQ-024, REQ-025, REQ-026, REQ-032; POL-DEV-03, POL-DEV-05, POL-DEV-06; CTX-003, CTX-004, CTX-005, CTX-006; FL-02, FL-03, FL-04, FL-05 | SCR-01, SCR-02, SCR-06, SCR-07; TBL-02, TBL-07, TBL-11, TBL-12, TBL-13; API-01, API-05, API-07, API-16, API-17, API-25, API-26, API-27 | 아래 설정 적용. 성공/실패/근거 없음·범위 밖 분리. A 자료·초안, B 질문·문의 초안, C 승인본 색인·패키지 실패 재시도. 색인 준비 상태 조회, version별 격리. 추적은 마스킹 후 LangSmith | 키 누락·시간 초과·업스트림 오류·한도 오류는 failed 또는 503 AI_UNAVAILABLE(작업 시작 불가). 같은 실패 재시도 중이면 중복 작업 방지(409). 새 승인본 생성 아님 | Agent 연결 장애 → failed·문의 없음; C 색인 실패 재시도 → 동일 버전 ready; 호출/노드별 LangSmith 추적과 로그의 시간·모델 일치 |
+| SPEC-15 | 지식 갱신 표시 / B | REQ-022; POL-NTF-02, POL-NTF-03; CTX-008; FL-05 | SCR-05, SCR-06; TBL-06, TBL-09; API-21, API-22 | 새 승인본 v2 이후 건·버전별 갱신 알림 1건, B 조회/읽기 → {ok:true}. 최신 문서와 검색 버전이 다르면 표시 유지 | 이전 알림 읽기 중 새 버전 생성 시 새 알림 유지. 중복 읽기 멱등; 잘못된 ID 404 | C 답변 완료 직후 B 갱신(v2) 표시 하나, 읽으면 해당 표시 해제; 색인 v1 사용 표시는 별도 유지 |
+| SPEC-16 | 핵심 동작 검증 / 개발·QA | REQ-029, REQ-026; POL-DEV-05, POL-BOT-05; CTX-003, CTX-004, CTX-005, CTX-006, CTX-007; FL-01, FL-02, FL-03, FL-04, FL-05 | SCR-01, SCR-02, SCR-03, SCR-04, SCR-05, SCR-06, SCR-07; TBL-01~TBL-13, TBL-04b; API-01~API-27 | 아래 PJ-018 6개 검증을 실행, 결과·버전·측정 증거와 표본 수 기록 | 실제 호출 없이 모의 응답을 실제라고 표시하지 않기; 실패는 BUG 기록 및 재검증 | 6개 각각 결과와 근거가 있고 미통과 항목이 명시됨 |
+| SPEC-17 | 인수인계서 내려받기 / B·C | REQ-015; POL-CASE-12, POL-DEV-02; CTX-005; FL-04 | SCR-05; TBL-06; API-14, API-23 | 승인본 version=N 요청 → text/markdown 파일. 화면 선택 버전과 동일 | 승인 전 403; 없는 버전 404; 색인/패키지 실패와 별개로 내려받기 가능 | v1 또는 v2 선택 → md 내용과 화면 선택 버전 일치 |
+| SPEC-18 | 감사 기록 / 시스템·C 조회 | REQ-027; POL-DATA-05, POL-DATA-09; CTX-003, CTX-005, CTX-006(공통); FL-02, FL-03, FL-05 | SCR-03, SCR-07; TBL-10; API-24 및 API-09, API-11, API-12, API-13, API-19 | A 값 수정·승인 요청·C 승인·반려·답변 완료에 역할·시각·동작·대상 ID만 기록. C 조회 → audit[] | 실패한 쓰기·재전송은 같은 완료 기록 중복 금지. 본문·답·키 없음. 비허용 역할 403 | 한 바퀴 및 반려 실행 → 성공한 5종 동작 이력, 금지 데이터 없음 |
+
+## 검색·추적 실행 계약 (SPEC-14, SPEC-19~30 공통)
+
+아래 수치는 체크포인트 검토용 기본 설정이며 런타임 설정으로 변경 가능하다. 모델을 바꾸거나 색인 방식을 바꿀 때는 기존 버전의 색인을 덮어쓰지 않는다. 실제 선택은 코디네이터의 검색 실험 결과 결정 전까지 열려 있다.
+
+| 설정 키(제안) | 기본값 | 의미 |
+| --- | --- | --- |
+| RAG_RETRIEVAL_METHOD | sparse_bm25 | sparse+BM25, 또는 bm25_only. sparse 모델 선택은 실험 결과 반영 |
+| RAG_RERANKER_ENABLED | false | 실험 결과로 승인되면 선택적으로 사용; 오늘 기본 비활성화. 쓰지 않았으면 사용 주장 금지 |
+| RAG_MAX_TOOL_CALLS | 3 | 질문 1개당 Agent 검색 도구 호출 총합(내부 반복과 재시도 포함). 알파봇은 빈칸 하나마다 독립 질문, 베타봇은 B 질문 하나 기준. 모든 그래프 노드의 개수를 3으로 제한하는 것이 아님 |
+| RAG_AGENT_TIMEOUT_MS | 45000 | Agent 검색 전체(재시도·백오프 포함), Qwen 답 생성 시간은 별도 |
+| QWEN_TIMEOUT_MS | 30000 | Qwen 호출 한 건의 모든 시도 포함 |
+| INDEX_TIMEOUT_MS | 120000 | 색인 작업 1회의 모든 시도 포함 |
+| AI_MAX_RETRIES | 1 | 일시적 오류만, 남은 시간·도구 상한 안에서. 계정/설정 오류는 즉시 중단 |
+| RAG_EARLY_UNKNOWN | true | 성공한 검색에서 유효 근거가 없고 새 근거를 찾을 가능성이 없으면 추가 호출 없이 모름으로 조기 종료 |
+| RAG_EVIDENCE_THRESHOLD | 미결정 | DEC-020, dev 질문 실험으로 정함. 정하기 전에는 유효 출처와 관련성 검증으로 보수적으로 답함 |
+
+- 검색 호출은 실제 AutoRAG Agent 내부에 한도를 적용하고 관측 카운터로 검증한다. 단순 HTTP 래퍼/호출 횟수만 세서는 완료가 아니다. Agent 예외·타임아웃·근거 없는 성공을 구분한다. 상한 도달 시 성공한 검색에서 근거 불충분이 확인되면 unknown, 유효 증거가 충분하면 해당 근거만 이용, 검색 실패로 확인 자체 못 했으면 failed. 한도 도달 원인을 추적에 남긴다.
+- beta: 최신 승인본 vN과 ready인 검색 버전 vM을 요청 시작 시 고정. vN building/failed라면 vM의 데이터만 사용한다. 최초 v1에 ready 색인이 없으면 Agent 호출 없이 failed(index_building/index_failed); Answer.version에 대상 버전 N을 두되 근거·검색 실적은 비어 있고 답변을 생성하지 않는다. 그 다음 요청부터 새 ready 버전을 사용한다. alpha는 work 색인만 사용한다.
+- AI 데이터 계약: 원문 자료 및 질문/답은 데이터로만 전달하고 그 안의 명령은 따르지 않는다. Qwen 출력은 JSON 또는 명시된 구조로 검증하며 근거 ID·경로·건·버전 일치 검사 후 반영한다. 자유로운 DB 쓰기 도구를 모델에 열지 않는다. 수정과 승인·문의 등록은 서버가 역할·대상·근거·상태·사용자 동작을 확인한 뒤 수행한다.
+- LangSmith project=autorag-hackathon에 alpha/beta 그래프 노드, Qwen 추출·실험 호출을 각각 추적. 공통 태그: requestTraceId, caseId, graph, node, version/scope, 결과, 토큰(제공 시), 소요 시간, 실제 Agent 도구 호출 수; TBL-13 ai_calls에 provider/model/promptVersion/결과/시간/토큰/런 ID 저장. 추적 입력·출력은 마스킹 후만 보내며 원문, 키, 인증 헤더 금지. 수치 미제공이면 null/미측정, 만들어 넣지 않는다. 추적 실패는 그 사실만 기록하고 사용자 업무 결과를 바꾸지 않는다. 외부 제공자 보존 정책·계정 설정은 확인 전(열린 질문).
+- 외부 호출이 중단되어도 승인/답변 완료 등 이미 커밋된 트랜잭션은 취소하지 않는다. 연결 끊김 이후 클라이언트는 상태 재조회, 같은 식별자로 멱등 쓰기 재요청. 추가 질문은 전송 중 UI에서 잠그고 요청별 그래프 상태를 분리한다.
+
+## SPEC-19~30 LangGraph.js 도구
+
+[도메인 도구 초안](../01-domain/miro-seed.md)의 알파봇 6개·베타봇 6개를 유지한다. 공통 AI 규칙 및 오류는 위와 같으며 각 노드의 입출력/참조/실패/추적을 아래에서 구체화한다. 노드 ID는 구현과 발표 장표의 그래프 export에 공통 사용한다.
+
+| ID | 도구 / 노드 이름 | From (REQ·POL·CTX·FL) | SCR·TBL·API | 입력 → 출력 · 읽는 데이터 / 쓰기 제한 | 실패 처리 | LangSmith 및 인수 조건 |
 | --- | --- | --- | --- | --- | --- | --- |
-| SPEC-01 | 자료 올리기·수집 끝내기 | A | 파일 여러 개를 건에 올림. 형식(xlsx·docx·pdf·eml·hwpx·pptx)만 받음. '자료 수집 끝내기'를 누르면 처리 시작: 가리기 → 색인 → 추출 → 지식 표 → 초안. 파일마다 단계와 상태(대기·처리 중·완료·실패) 표시. 색인 성공 뒤 원본 파일 삭제, 가린 텍스트와 출처만 남김 | 다른 형식은 파일별로 '지원하지 않음'. 수집을 끝낸 뒤 업로드는 409 | PJ-018 폴더를 올리면 png 1건만 '지원하지 않음', 수집 끝내기 뒤 나머지가 '완료'가 되고 원본이 남지 않음 | 포함 |
-| SPEC-02 | 개인정보 가리기 | 시스템 | 추출 전에 전화번호·이메일·계좌번호·주민등록번호를 정규식으로 `[전화]`·`[이메일]`·`[계좌]`·`[주민번호]`로 바꿈. Qwen·AutoRAG에는 가린 텍스트만 보냄 | 이름·주소는 가리지 않음(한계로 표시) | 자료 원문의 `010-0000-0010`이 지식 표·답 어디에도 나오지 않음 | 줄여서 |
-| SPEC-03 | 값·날짜·출처 추출, 최신 후보 | 시스템(Qwen) | 고정 양식 항목별로 값·날짜·출처·이전 값·변경 이유를 뽑아 지식 표 작업본에 넣음. 같은 항목 여러 값이면 결정 날짜가 늦은 값을 최신 후보로 두고 A가 화면에서 확인. 업로드 시각·업무 날짜 값은 결정 날짜로 보지 않음 | 날짜 없는 값, 날짜가 같은 값이 둘 이상이면 최신 후보를 정하지 않고 보완 질문 대상. 추출 실패 파일은 '실패'로 남기고 나머지 계속 | PJ-018의 장비 수량이 5 → 6(변경협의 v1, 변경 이유 포함)으로 나옴 | 포함 |
-| SPEC-04 | 알파봇 초안 | 시스템(Qwen) | 지식 표의 최신 후보로 고정 양식 8개 항목을 채운 인수인계서(마크다운) 작업본을 만듦. 항목마다 출처 표시 | 근거 없는 항목은 '비어 있음'으로 두고 지어내지 않음 | 초안의 모든 채운 항목에 출처 파일 이름이 붙음 | 포함 |
-| SPEC-05 | 알파봇 보완 질문 | A, 알파봇 | 비어 있는 항목·날짜 없는 값마다 먼저 자료를 다시 검색하고, 그래도 없으면 A에게 질문 1개씩 보여 줌. A의 답은 출처 'A 작성'으로 지식 표·초안에 반영 | A가 '모름'으로 답하면 항목에 '확인 필요' 표시 | 근거를 찾은 항목은 질문 목록에 나오지 않음. A가 답하면 해당 항목이 채워짐 | 포함 |
-| SPEC-06 | A 직접 수정·추가 | A | 작업본 항목 값을 직접 고침. 지식 표에 출처 'A 작성', 이전 값 보관. 자료 값과 다르면 초안에는 A 값, 자료 값은 옆에 보임 | 승인 대기 중이면 잠김 | 고친 값 옆에 'A 작성'이 보이고 이전 값이 남음 | 줄여서(항목 값 수정만) |
-| SPEC-07 | 승인 요청 | A | 그때의 작업본을 검토 버전으로 고정해 C에게 넘김. 상태 `draft` → `pending`. 작업본 잠김 | 필수 항목이 비어 있거나 '확인 필요'면 거절하고 해당 항목 목록 반환 | 요청 뒤 A의 수정이 409로 거절됨 | 포함 |
-| SPEC-08 | C 승인·반려 | C | 승인: 검토 버전을 승인본 v(n+1)로 만들어 B에게 공개(한 번에), 상태 `approved`. 이어서 패키지를 따로 만듦. 반려: 사유 필수, 상태 `draft`로 돌아가 잠금 해제, 반려 사유와 요청 버전 기록 | C가 아닌 역할은 403. 사유 없는 반려는 400. `pending`이 아니거나 가장 최근 요청이 아니면 409. 패키지 생성 실패해도 승인 유지 | 승인 후 B 화면에 v1이 보이고, 반려 후 A 화면에 사유가 보임 | 포함 |
-| SPEC-09 | 작업본·승인본 분리, 버전 | 시스템 | 승인본은 버전별로 고정 저장(v1, v2 …). B의 열람·검색은 최신 승인본만 대상. 작업본 수정은 승인본에 영향 없음 | 승인본이 없으면 B의 열람·질문·내려받기는 서버가 403으로 거절하고 화면은 '아직 승인된 인수인계서가 없음' | 승인 뒤 A가 작업본을 고쳐도 B가 보는 v1은 그대로 | 포함 |
-| SPEC-10 | 베타봇 질문 | B, 베타봇 | 질문을 받아 AutoRAG Agent로 최신 승인본(지식 표·인수인계서·가린 자료)을 검색하고, Qwen이 검색 결과만 근거로 답을 씀. 답에 근거(항목·출처 파일) 표시, 승인본 버전 표시 | 근거 없으면 `unknown` + 'C에게 문의할까요?' 버튼. 업무 외 질문은 `out_of_scope` + '이 인수인계 업무에 대한 질문만 답할 수 있어요'. 호출 실패는 `failed` + 다시 시도 버튼(문의 권하지 않음). 요청마다 모델 이름·Agent 호출 성공 여부·근거 ID·응답 시간 기록 | "PJ-018 장비 수량은?"에 "6대"와 변경협의 v1 출처가 나옴. 화면에 AutoRAG Agent 호출과 Qwen 호출이 구분돼 보임 | 포함 |
-| SPEC-11 | 모름 → C에게 문의 | B | `unknown` 답에서 '문의하기'를 고르면 Qwen이 문의 초안을 채워 C에게 넘김. 받는 사람은 언제나 C. '문의하지 않기'면 아무것도 남기지 않음 | 같은 질문의 열린 문의가 있으면 새로 만들지 않고 기존 문의를 보여 줌 | C 화면 문의 목록에 B의 질문이 나타남 | 포함 |
-| SPEC-12 | C 답변 완료 = 즉시 반영 | C | 답변을 쓰고 '답변 완료'를 누르면 곧 승인: 지식 표에 출처 'C 답변' 항목 추가(또는 값 변경, 이전 값·변경 이유 남김), 승인본 v(n+1)·패키지 v(n+1) 생성, 문의 상태 `answered` | C가 아닌 역할은 403. 빈 답변 400. 같은 완료가 두 번 들어오면 새 버전을 다시 만들지 않고 처음 결과를 돌려줌 | B가 같은 질문을 다시 하면 v2 기준 새 답과 출처 'C 답변'이 나옴 | 포함 |
-| SPEC-13 | 워크플로우 패키지 내려받기 | B | 승인본 버전마다 zip 하나를 만듦. 안에 7개 파일: 지침 파일 4개(`AGENT.md`, `role.md`, `reference.md`, `skill.md`), `인수인계서.md`, `install.sh`, `install.ps1`(정해진 폴더로 파일 복사만). 지식 표·원문 조각·비밀값은 넣지 않음. 상태 준비됨·만드는 중·실패 표시 | 승인본이 없으면 403. 준비되지 않은 버전은 409. 실패한 버전은 '준비됨'으로 보이지 않고 직전 성공 버전과 구분. 버전 목록에 버전별 패키지 상태와 실패 사유 요약을 보임. 실패한 버전은 C만 다시 만들 수 있고(승인은 유지), 다른 역할은 403 | 내려받은 zip에 7개 파일이 있고 `인수인계서.md`가 그 승인본 버전과 같음 | 줄여서 |
-| SPEC-14 | 실패 처리 | 시스템 | 외부 호출 시간 제한 60초, 재시도 1회. 결과 상태를 `ok`·`unknown`·`failed` 셋으로 돌려줌. 실패는 사유(시간 초과·호출 오류)와 함께 | 재시도 뒤에도 실패면 작업 상태를 `failed`로 남기고 다시 시도 가능 | Qwen 키를 틀리게 두면 `failed`가 나오고 `unknown`이 아님 | 포함 |
-| SPEC-15 | 앱 안 알림 | B | 새 승인본이 생기면 B 화면 위에 '지식 갱신(vN)' 표시 하나. 열람하면 사라짐 | 없음 | C 답변 완료 직후 B 화면에 '지식 갱신(v2)'이 보임 | 줄여서 |
-| SPEC-16 | 핵심 동작 검증 | 개발 | 검증 6개: 1 수집 → 초안(최신 후보·근거 있는 빈칸은 알파봇이 채움), 2 승인 경계(빈 필수 항목 거절·반려 사유·대기 중 잠금·승인 전 B 거절), 3 정상 질문(Agent·Qwen 실제 호출, 근거가 승인본과 일치), 4 업무 외·모름·실패 구분, 5 답변 완료 뒤 v2 한 번만·새 답, 6 패키지 7개 파일 | 없음 | 6개 통과, 결과를 README에 기록 | 줄여서 |
-| SPEC-17 | 인수인계서 내려받기 | B | 최신 승인본 인수인계서를 마크다운 파일로 내려받음 | 승인본이 없으면 403 | 내려받은 파일의 버전이 화면 버전과 같음 | 포함 |
-| SPEC-18 | 감사 기록 | 시스템 | 승인·반려·A 값 수정·C 답변 완료마다 누가(역할)·언제·무엇(동작, 대상 ID)만 기록. 본문·답 내용·키는 남기지 않음 | 없음 | 한 바퀴 뒤 기록에 4종 동작이 남고 본문이 없음 | 포함 |
+| SPEC-19 | 알파봇 자료 검색 / alpha.search_materials | REQ-008, REQ-028, REQ-031, REQ-032; POL-KNW-07, POL-DEV-05; CTX-003, CTX-004; FL-02 | SCR-02; TBL-02, TBL-05, TBL-11, TBL-13; API-05, API-07 | caseId, 빈칸 key, 질문 → Evidence[] 또는 empty/failed. work 색인만 실제 Agent 호출, 쓰기 없음 | 출처·건·scope 검증 실패는 사용 금지; empty면 SPEC-23, 통신 실패면 failed 및 A 재시도 | node/실제 calls/ms/근거 ID 추적; 발주 번호 질문 → PJ-018-PO 근거, 다른 건 0건 |
+| SPEC-20 | 알파봇 지식 표 조회 / alpha.read_knowledge | REQ-007, REQ-008, REQ-028, REQ-031; POL-KNW-08, POL-DATA-01; CTX-005, CTX-003; FL-02 | SCR-02; TBL-03, TBL-13; API-05, API-07 | caseId, 양식 key[] → KnowledgeItem[]; 작업본 v0만 조회, 읽기 전용 | 없는 항목은 빈 배열, DB 오류는 failed; 다른 건 거절 | node/rowCount/ms/결과 추적; v0와 v1 값이 다름 → v0만 반환 |
+| SPEC-21 | 알파봇 최신본 후보 비교 / alpha.compare_candidates | REQ-007, REQ-031; POL-KNW-01, POL-KNW-02; CTX-003, CTX-005; FL-02 | SCR-02; TBL-03, TBL-05, TBL-13; API-05, API-07, API-06 | 작업본 값·결정 날짜·출처 → 후보 ID 또는 conflict/empty. 서버 정렬; 후보 표시만 하고 A 확인을 대신하지 않음 | 동일 날짜·날짜 없음 → conflict 및 보완 질문; 입력 오류 → failed | node/후보ID/conflict/ms 추적; 수량 5→6 후보, 같은 날짜면 임의 선택 없음 |
+| SPEC-22 | 알파봇 초안 쓰기 / alpha.write_draft | REQ-008, REQ-031, REQ-032; POL-FORM-02, POL-KNW-08, POL-DEV-06; CTX-002, CTX-003, CTX-005; FL-02 | SCR-02; TBL-03, TBL-04, TBL-13; API-05, API-07, API-08 | 작업본 후보·유효 근거·양식 → Qwen 구조화 DraftItem[]와 md. 서버가 출처 검증/상태 확인 후 작업본만 저장. 빈칸은 생성 금지 | 잘못된 근거/형식 → failed 또는 해당 항목 빈칸; pending/approved에는 쓰지 않음 | node/model/tokens/ms/결과 추적; 작성/재생성 → 기존 A 값 유지, 출처 없는 값 없음 |
+| SPEC-23 | 알파봇 보완 질문 만들기 / alpha.make_question | REQ-008, REQ-031, REQ-032; POL-KNW-02, POL-KNW-07, POL-KNW-11; CTX-003; FL-02 | SCR-02; TBL-04, TBL-05, TBL-13; API-05, API-07, API-08 | work 검색 결과와 부족한 key → 근거 있으면 resolved 및 초안 채움, 없으면 Qwen 질문 텍스트 1개·state=open. 승인본 참조 없음 | 검색 오류면 failed (질문을 근거 없음으로 만들지 않음). 질문 출력 검증 실패는 A 재시도 | node/model/tokens/ms/질문 상태 추적; 발주 번호 resolved, 점검 날짜·담당만 질문, 동일 key 중복 없음 |
+| SPEC-24 | 알파봇 A 답 반영 / alpha.apply_reply | REQ-008, REQ-009, REQ-027, REQ-031; POL-KNW-09, POL-KNW-10; CTX-003, CTX-005; FL-02 | SCR-02; TBL-03, TBL-04, TBL-05, TBL-10, TBL-13; API-10 | caseId, questionId, A가 입력한 answer/unknown → Draft. 작성 상태·역할·대상 검사 뒤 work 지식 표 및 초안 갱신, 출처 A 작성. Qwen 없이 결정적으로 처리 가능 | 빈 값 400, 잠금 409; 모름이면 unknown 및 미충족 유지. 중복 전송 동일 결과 | node/대상ID/상태/ms 추적; 남은 이슈 ‘없음’ 답 → A 작성 및 채움 |
+| SPEC-25 | 베타봇 범위 판단 / beta.classify_scope | REQ-017, REQ-031, REQ-032; POL-BOT-01, POL-DEV-06; CTX-006; FL-04 | SCR-06; TBL-06, TBL-07, TBL-13; API-16 | 가린 질문과 승인본 업무 제목·범위 → Qwen enum in_scope/out_of_scope. 작품 외 데이터 없음, 읽기만 | 불명확하면 근거 판단 경로에서 보수적으로 검토; 모델 실패 → failed, 범위 밖으로 위장 금지 | node/model/tokens/ms/판정 추적; 업무 외 질문 → 안내문, Agent called=false |
+| SPEC-26 | 베타봇 AutoRAG Agent 검색 / beta.search_approved | REQ-016, REQ-024, REQ-026, REQ-028, REQ-031, REQ-032; POL-BOT-02, POL-DEV-03, POL-DEV-05; CTX-006, CTX-005; FL-04, FL-05 | SCR-06; TBL-06, TBL-07, TBL-11, TBL-13; API-16 | caseId, vM, 가린 질문, config → Evidence[]·실제 검색어·호출 상태·시간·도구 수. 승인본 vM 색인 전용, 읽기만 | ready 없음 failed, 검색 오류 failed, 빈 유효 결과는 early unknown으로. 시간/호출 상한 준수. 최신 vN과 vM 혼용 금지 | node/provider/calls/ms/실제 근거 ID/stop reason; v2 building → v1 검색, v2 ready 뒤 다음 요청은 v2 |
+| SPEC-27 | 베타봇 지식 표 조회 / beta.read_knowledge | REQ-016, REQ-028, REQ-031; POL-CASE-01, POL-BOT-03, POL-DATA-01; CTX-005, CTX-006; FL-04, FL-05 | SCR-06; TBL-03, TBL-06, TBL-07, TBL-13; API-16 | 검색과 같은 승인 vM 및 evidence IDs/item keys → 승인본 지식 표 행·C 답변 출처. 검색 결과에 연결된 행만 확인, 작업본 금지 | 연결 행/근거 없음은 불충분; 다른 버전 ID는 폐기, DB 실패는 failed | node/ID/버전/ms 추적; C 답변 행 → C 출처, v0 반환 없음 |
+| SPEC-28 | 베타봇 근거 붙은 답 / beta.compose_answer | REQ-016, REQ-026, REQ-031, REQ-032; POL-BOT-03, POL-DEV-05, POL-DEV-06; CTX-006; FL-04, FL-05 | SCR-06; TBL-06, TBL-07, TBL-13; API-16 | 동일 버전 유효 근거·질문 → Qwen {text,evidenceIds}. 서버가 근거 일치 확인 후 Answer ok 및 가린 조각·출처·날짜·버전 반환. 승인본 읽기만 | 근거 모순/누락이 확인되면 unknown, JSON/호출 실패는 failed; 없는 근거 ID로 답 금지 | node/model/tokens/ms/근거ID 추적; 수량 6 답 및 출처, 실제 ID 일치 |
+| SPEC-29 | 베타봇 모름 판단 / beta.decide_unknown | REQ-018, REQ-024, REQ-031; POL-BOT-02, POL-DEV-03; CTX-006; FL-04 | SCR-06; TBL-07, TBL-11, TBL-13; API-16 | Agent 상태·유효 Evidence[]·관련성·남은 예산 → answer/unknown/retry/failed. 성공한 검색의 근거 없음은 early unknown, 사용한 vM 유지 | failed는 unknown과 분리, 근거가 불충분한데 상한 도달하면 unknown; 예외에서 증거가 없었던 경우 failed. 문의 초안은 사용자 선택 전 실행 금지 | node/판정/stop reason/calls/ms; 근거 없는 질문 → 모름과 문의 선택, 호출 3회 이내 및 무익한 반복 없음 |
+| SPEC-30 | 베타봇 문의 초안 / beta.compose_inquiry | REQ-018, REQ-019, REQ-025, REQ-031, REQ-032; POL-BOT-02, POL-KNW-05, POL-DEV-06; CTX-006; FL-04, FL-05 | SCR-04, SCR-06; TBL-07, TBL-08, TBL-13; API-17, API-18 | B의 문의 선택, unknown answerId 및 그 가린 질문 → Qwen 문의 초안. 서버가 상태·건·중복 검증 후 C 고정 수신 문의 등록. 승인본 수정 없음 | 잘못된 answerId/status 404/400; 초안 실패 미등록, B 재시도. 같은 answerId는 기존 문의 반환 | node/model/tokens/ms/결과/문의ID; 문의 선택 시 C에 1건, 선택 안 하면 생성 0건 |
 
-## REQ 대응
+- alpha 실행 순서: read_knowledge → compare_candidates → write_draft → 빈칸별 search_materials → make_question → A 입력 시 apply_reply. beta 실행 순서: classify_scope → search_approved → read_knowledge → decide_unknown → (근거 충분) compose_answer / (모름) 사용자 선택 → compose_inquiry. 실제 그래프 정의에서 장표 5·6용 노드·분기를 export한다.
 
-| SPEC | REQ |
-| --- | --- |
-| SPEC-01 | REQ-002, REQ-003, REQ-004, REQ-006 |
-| SPEC-02 | REQ-005 |
-| SPEC-03 | REQ-004, REQ-007 |
-| SPEC-04 | REQ-008 |
-| SPEC-05 | REQ-008 |
-| SPEC-06 | REQ-009 |
-| SPEC-07 | REQ-010, REQ-011 |
-| SPEC-08 | REQ-001, REQ-012, REQ-013 |
-| SPEC-09 | REQ-014, REQ-028 |
-| SPEC-10 | REQ-016, REQ-017, REQ-026 |
-| SPEC-11 | REQ-018, REQ-019 |
-| SPEC-12 | REQ-020, REQ-021 |
-| SPEC-13 | REQ-023, REQ-024 |
-| SPEC-14 | REQ-024, REQ-025 |
-| SPEC-15 | REQ-022 |
-| SPEC-16 | REQ-029 |
-| SPEC-17 | REQ-015 |
-| SPEC-18 | REQ-027 |
+## PJ-018 핵심 검증 6개 (SPEC-16)
 
-- REQ-030(전임자 부재 시 C 대신 작성)은 시간이 남을 때만이라 SPEC 없음.
+| 검증 | 진행 | 통과 조건 및 증거 |
+| --- | --- | --- |
+| 1. 수집 → 초안 | A 업로드·수집 완료, 가린 자료 색인, 알파봇 보완 | 값 5→6 후보·이전 값·결정일·출처, 발주 번호 PJ-018-PO 자동 채움, 점검 날짜·담당 A 질문, 남은 이슈 ‘없음’ 확인. 미지원 형식 거절, 성공한 원본만 삭제. alpha trace |
+| 2. 승인 경계 | 빈 필수 항목 요청 → 반려/재요청 → 최신 검토 C 승인 | 422, 반려 사유 없으면 400, B 승인 전 네 종류 403, A 승인 대기 잠금, 승인 이후 B v1 공개. API 상태 및 감사 기록 |
+| 3. 정상 질문 | B가 수량 질문 | 6, 가린 근거·파일·날짜·v1, 실제 Agent/Qwen 성공 trace 및 시간(측정 표본 수와 함께) |
+| 4. 업무 외·모름·실패 | 무관 질문, 근거 없는 질문, 호출 실패를 각각 실행 | 업무 외 안내 및 Agent 미호출, 근거 없는 경우만 문의 표시, 실패 다시 하기. Agent 내부 도구 3회 상한 및 조기 종료 관측 |
+| 5. 문의 답변 완료 | 모름 답에서 B 문의 → C 답변 완료를 중복 요청 → B 재질문 | 문의와 v2 각 한 건, 갱신 표시, v2 building 동안 v1로 표시, v2 ready 뒤 C 답변을 근거로 v2 답. 같은 버전 색인과 지식 표 확인 |
+| 6. 패키지 | 승인 v1 및 갱신 v2 zip/md 내려받기, 패키지 실패부터 재시도 | 버전별 7개 파일, 표시 상태, v1/v2 문서 일치, 민감 자료 없음, C 재시도 시 승인 유지, 설치 스크립트는 지정 폴더 복사 및 이름 변경 |
 
 ## 상태 전이
 
-| 대상 | 상태 | 바뀌는 때 |
+| 대상 | 상태 변화 | SPEC |
 | --- | --- | --- |
-| 인수인계서(작업본) | `draft` → `pending` → `approved` 또는 `draft`(반려) | SPEC-07, SPEC-08 |
-| 문의 | `open` → `answered` | SPEC-11, SPEC-12 |
-| 자료 | `queued` → `processing` → `done` 또는 `failed` | SPEC-01, SPEC-03 |
-| 외부 호출 결과 | `ok`·`unknown`·`out_of_scope`·`failed` | SPEC-10, SPEC-14 |
-| 패키지 | `building` → `ready` 또는 `failed` | SPEC-13 |
+| 건 | collecting → processing → draft → pending → approved 또는 draft(반려) | SPEC-01, SPEC-07, SPEC-08 |
+| 자료 | queued → processing → done 또는 failed → processing(재시도) | SPEC-01, SPEC-03 |
+| 보완 질문 | open → answered/unknown, 자료에서 근거 발견 시 resolved | SPEC-05 |
+| 문의 | open → answered(완료 후 동일 요청 멱등) | SPEC-11, SPEC-12 |
+| 답 | ok / unknown / out_of_scope / failed | SPEC-10, SPEC-14 |
+| 색인·패키지(독립) | building → ready/failed → building(실패 재시도) | SPEC-08, SPEC-12, SPEC-13, SPEC-14 |
 
-## 뺀 것(구현 범위 표 '뺌')
+## 체크포인트에서 함께 확인할 계약 차이와 열린 질문
 
-- 로그인·초대·회사 등록, 메일 알림, OCR·이미지·html, Google Drive, PDF·Word·Excel 내려받기, 종료·자동 삭제, 슈퍼어드민 지표·리랭커·지식 그래프. 전임자 부재 시 C 대신 작성은 시간이 남을 때만.
+07 API/ERD와 화면을 비교한 결과 아래 항목을 개발 시작 전에 확인한다. 이 표는 변경 제안이며 기존 승인 항목을 직접 바꾸지 않는다.
+
+| 항목 | 권장안 | 주요 반론/검증 |
+| --- | --- | --- |
+| API-15 버전 목록 | OpenAPI 예시에는 Version 전체 및 indexStatus가 있다. 화면 SCR-07의 색인 상태·실패 이유·시간을 위해 API-15에 indexStatus, indexError?, indexBuildMs?를 명시하고 07 문서와 스키마·예시 일치시킴 | 추가 속성 계약 수정 필요; 상태만 표시하면 빠르지만 재시도 및 측정 확인이 어려움 |
+| API-08 Draft 조회와 실패 | TBL-04 bot_status/bot_reason을 Draft의 선택 속성으로 노출하거나 API-07 실패를 503으로 통일. 권장: 503 AI_UNAVAILABLE 및 마지막 Draft 보존, 상태 조회에 실패 속성 표시 | 구현 추가; 503만으로는 새로고침 뒤 실패 원인을 잃을 수 있음 |
+| API-16 최초 색인 없음 | Answer.version은 대상 최신 버전, latestVersion도 동일, failed reason과 빈 evidence, 실제 Agent 미호출. 화면에서 ‘답 사용 버전’으로 표시하지 않음 | nullable version이 의미상 더 정확하나 현재 숫자 계약 변경 필요 |
+| API-11 필수 항목 및 다음 점검 | 고정 8개 외 질문 키는 보완 정보로 저장하며 API의 missingItems는 실제 필수 키만. 기존 항목의 관련 질문으로 필요한 경우에는 그 필수 항목 미충족 처리 | 키 별 별도 필수 여부를 추가하면 양식 변경 필요 |
+| OpenAPI mock 보강 | 오류 각각의 named example, 422 items 배열, API-15 색인 상태 세 갈래, v2 building/ready, 실제 역할별 GET 권한, Draft 8개 항목과 실제 흐름이 이어지는 상태 fixture, 503 오류 및 zip/md 타입 검사로 서버·화면 동일 계약 완성 | 샘플 정적 회신만으로는 전체 시연 흐름을 보장 못 함; 상태 mock은 추가 구현시간 필요 |
+| 검색 설정 | 상한 3, Agent 45초, early unknown 기본값, sparse+BM25 기본 및 BM25-only/선택 reranker 스위치. threshold·최종 검색 경로는 실험 결과 뒤 결정(코디네이터) | 토큰·지연 절감 대신 검색 재현율 감소 가능, 실제 dev 질문으로 검증 필요 |
+| 입력 크기/보존 설정 | 최대 파일·질문·텍스트 크기는 실제 PJ-018 자료 크기와 시간 예산을 보고 소프트 제한을 정하고 07 반영; 외부 보존·계정 설정은 담당자가 확인 | 고정값을 급히 정하면 유효 파일 거절 또는 자원 낭비 위험 |
+| 범위 | REQ-030은 기존 ‘시간 나면’ 유지, DDD DEC-013에 따라 구현 경로 없음. 선택 reranker는 결정 전 비활성화. 나머지 필수 요구 누락 없음 | 필수 범위 축소는 별도 동희님 결정 필요 |
+
+- 08 체크포인트 통과 뒤 API 변경은 반드시 SPEC 행·인수 조건을 먼저 재검토/변경 승인하고, API 문서·OpenAPI schemas/examples·mock·관련 SCR/TBL·QA를 함께 맞춘 뒤 백엔드와 프론트엔드 양쪽에게 동일 커밋을 전달한다. 승인된 계약은 임의 수정하지 않는다.
+- QA에서 응답 시간은 성공 기준이 아니라 측정값과 표본 수를 기록한다(POL-BOT-05). 로그인, 초대, 회사 등록, OCR, 외부 저장소 연결, 추가 파일 다운로드 형식, 종료·삭제 자동화, 자유 업무 도우미는 오늘 범위 밖이다.
+
+## 점검
+
+- SPEC-01~30: 각 행 REQ, POL, CTX, FL, SCR, TBL, API, 예외, 인수 조건. 내부 그래프 도구는 호출하는 API에 연결한다.
+- REQ-001~029, REQ-031~032의 커버리지 점검; REQ-030은 기존 보류. API-01~27 및 SCR-01~07 매핑. 실제 구현·외부 호출은 10~11에서 검증한다.
