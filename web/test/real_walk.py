@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-def run(base, data_dir, out, resume=False, resume_beta=False):
+def run(base, data_dir, out, resume=False, resume_beta=False, resume_v2=False):
     if urlsplit(base).hostname not in ("127.0.0.1","localhost"):
         raise ValueError("Use an isolated local integration server.")
     out.mkdir(parents=True, exist_ok=True)
@@ -63,7 +63,7 @@ def run(base, data_dir, out, resume=False, resume_beta=False):
             expect(last.locator(".answer-text")).to_be_visible(timeout=30000)
             return a,last
         try:
-            if not resume_beta:
+            if not resume_beta and not resume_v2:
                 if not resume:
                     status,c=get()
                     assert status==200 and c["status"]=="collecting" and get("/files")[1]==[], "Fresh isolated case required"
@@ -168,33 +168,34 @@ def run(base, data_dir, out, resume=False, resume_beta=False):
                 role("B");expect(page.get_by_role("heading",name="승인본",exact=True)).to_be_visible();mark("03-approved",2)
             else:
                 status,c=get(role="B")
-                assert status==200 and c["latestVersion"]==1, "Existing v1 approval required"
+                assert status==200 and c["latestVersion"]==(2 if resume_v2 else 1), "Existing requested approval required"
                 page.goto(base.rstrip("/")+"/handover?mock=0")
                 expect(page.get_by_role("heading",name="승인본",exact=True)).to_be_visible()
-                log("resume_v1",searchableVersion=c["searchableVersion"])
+                log("resume_v2" if resume_v2 else "resume_v1",searchableVersion=c["searchableVersion"])
             route("/chat")
-            wait_until(lambda:get("", "B")[1]["searchableVersion"]==1,240,"v1 ready")
-            expect(page.locator("#chat-question")).to_be_enabled(timeout=15000)
-            normal,last=ask("장비 수량은?","quantity_answer")
-            mark("04-answer",4)
-            if not normal or normal["status"]!="ok" or "6" not in (normal.get("text") or "") or not normal["trace"]["autorag"]["called"] or not normal["trace"]["qwen"]["called"]:raise RuntimeError("normal Agent/Qwen answer did not pass")
-            unknown,last=ask("유지보수 계약 체결 여부","maintenance_unknown")
-            mark("05-unknown",2)
-            if not unknown or unknown["status"]!="unknown" or not unknown["trace"]["autorag"]["called"]:raise RuntimeError("unknown Agent answer did not pass")
-            s,iq,_=post_capture("/inquiries",lambda:last.get_by_role("button",name="문의하기").click());assert s==200
-            if iq.get("status")=="failed":
-                s,iq,_=post_capture("/inquiries",lambda:last.get_by_role("button",name="문의 다시 하기").click());assert s==200 and iq["status"]=="open"
-            mark("05-inquired",2)
-            role("C");route("/inquiries");expect(page.locator(".inquiry-details h2")).to_be_visible()
-            form=page.locator('[data-form^="inquiry:"]');form.locator('textarea[name="answer"]').fill("유지보수 계약 체결됨")
-            if form.locator('select option[value="extra_maintenance_contract"]').count():
-                form.locator("select").select_option("extra_maintenance_contract");form.locator('textarea[name="reason"]').fill("계약 체결 확인")
-            mark("05-c-answer",2)
-            s,updated,_=post_capture("/inquiries/"+iq["id"]+"/answer",lambda:form.get_by_role("button",name="답변 완료").click());assert s==200 and updated["version"]["version"]==2
-            role("B");route("/chat")
-            if get("","B")[1]["searchableVersion"]==1:
-                old,_=ask("유지보수 계약 체결 여부","v2_building_v1_answer")
-                mark("05-stale",1)
+            if not resume_v2:
+                wait_until(lambda:get("", "B")[1]["searchableVersion"]==1,240,"v1 ready")
+                expect(page.locator("#chat-question")).to_be_enabled(timeout=15000)
+                normal,last=ask("장비 수량은?","quantity_answer")
+                mark("04-answer",4)
+                if not normal or normal["status"]!="ok" or "6" not in (normal.get("text") or "") or not normal["trace"]["autorag"]["called"] or not normal["trace"]["qwen"]["called"]:raise RuntimeError("normal Agent/Qwen answer did not pass")
+                unknown,last=ask("유지보수 계약 체결 여부","maintenance_unknown")
+                mark("05-unknown",2)
+                if not unknown or unknown["status"]!="unknown" or not unknown["trace"]["autorag"]["called"]:raise RuntimeError("unknown Agent answer did not pass")
+                s,iq,_=post_capture("/inquiries",lambda:last.get_by_role("button",name="문의하기").click());assert s==200
+                if iq.get("status")=="failed":
+                    s,iq,_=post_capture("/inquiries",lambda:last.get_by_role("button",name="문의 다시 하기").click());assert s==200 and iq["status"]=="open"
+                mark("05-inquired",2)
+                role("C");route("/inquiries");expect(page.locator(".inquiry-details h2")).to_be_visible()
+                form=page.locator('[data-form^="inquiry:"]');form.locator('textarea[name="answer"]').fill("유지보수 계약 체결됨")
+                if form.locator('select option[value="extra_maintenance_contract"]').count():
+                    form.locator("select").select_option("extra_maintenance_contract");form.locator('textarea[name="reason"]').fill("계약 체결 확인")
+                mark("05-c-answer",2)
+                s,updated,_=post_capture("/inquiries/"+iq["id"]+"/answer",lambda:form.get_by_role("button",name="답변 완료").click());assert s==200 and updated["version"]["version"]==2
+                role("B");route("/chat")
+                if get("","B")[1]["searchableVersion"]==1:
+                    old,_=ask("유지보수 계약 체결 여부","v2_building_v1_answer")
+                    mark("05-stale",1)
             wait_until(lambda:get("","B")[1]["searchableVersion"]==2,240,"v2 ready")
             new,last=ask("유지보수 계약 체결 여부","v2_answer")
             mark("05-v2",3)
@@ -229,4 +230,5 @@ if __name__=="__main__":
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--resume",action="store_true")
     parser.add_argument("--resume-beta",action="store_true")
-    args=parser.parse_args();run(args.base,args.data,args.output,args.resume,args.resume_beta)
+    parser.add_argument("--resume-v2",action="store_true")
+    args=parser.parse_args();run(args.base,args.data,args.output,args.resume,args.resume_beta,args.resume_v2)
