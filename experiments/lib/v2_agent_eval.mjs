@@ -400,7 +400,7 @@ async function main() {
       }));
       const docs = results.map(r => r.source);
       const g = gold(q);
-      const diag = (response.diagnostics ?? []).map(d => ({ code: d.code, severity: d.severity, reason: d.reason ? clean(d.reason) : undefined }));
+      const diag = (response.diagnostics ?? []).map(d => ({ code: d.code, severity: d.severity, source: d.source ? clean(d.source) : undefined, message: d.message ? clean(d.message) : undefined, reason: d.reason ? clean(d.reason) : undefined }));
       const bad = diag.filter(d => d.severity === 'error' || ['model-request-failed', 'no-final-answer', 'tool-call-burst', 'retrieval-method-failed'].includes(d.code));
       row = { id: q.id, type: q.type, gold: g, docs, hit: g.filter(d => docs.includes(d)).length, need: g.length,
         ms: Date.now() - started, err: bad.length ? bad.map(d => d.code).join(',') : null,
