@@ -1,0 +1,21 @@
+{
+  "calls": 2,
+  "successful_calls": 2,
+  "questions_with_successful_lookup": [
+    "DEV-062",
+    "DEV-075"
+  ],
+  "questions_with_lookup_and_final_answer": [
+    "DEV-075"
+  ],
+  "questions_with_lookup_and_agent_error": [
+    "DEV-062"
+  ],
+  "kg_tool_latency_ms_median": 178.5,
+  "judgements_for_called_questions": {
+    "DEV-062": null,
+    "DEV-075": "correct"
+  },
+  "n": 30,
+  "input_kt_sha256": "7ce8a9d30b2b33a7a5887f47e476ea62bea637d79e9d336963d916cbcee64fe9"
+}

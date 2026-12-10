@@ -1,0 +1,72 @@
+{
+  "sample": "S30",
+  "n": 30,
+  "checks": {
+    "fixed_S30_ids_in_order": true,
+    "gold_type_and_hit": true,
+    "top5_agent_returned_sources": true,
+    "question_usage_matches_ledger": true,
+    "agent_usage_matches_ledger": true,
+    "judge_cache_matches_fixed_prompt": true,
+    "judge_summary_matches_raw": true,
+    "search_summary_matches_raw": true,
+    "kg_calls_return_valid_rows_and_sources": true,
+    "kg_call_ids_found_in_agent_responses": true,
+    "all_completed_agent_responses_cached": true,
+    "combined_usage_matches_agent_plus_judge": true,
+    "budget_guard_and_combined_known_tokens_below_cap": true,
+    "completed_agent_trace_posts_match_readback": true,
+    "judge_trace_readback": true,
+    "no_keys_in_outputs_caches_or_sessions": true
+  },
+  "artifact_checks_passed": true,
+  "execution_errors": {
+    "agent": [
+      {
+        "id": "DEV-062",
+        "err": "QUESTION_TIMEOUT",
+        "has_answer": false
+      }
+    ],
+    "judge": [
+      "DEV-062"
+    ],
+    "actual_agent_calls_without_usage": 1,
+    "actual_agent_calls_without_trace": 1,
+    "agent_call_errors": {}
+  },
+  "missing_agent_cache_responses": [
+    {
+      "question_id": "DEV-062",
+      "call_id": "e98760da-2ffa-45dc-a816-3cc3193b34ad"
+    }
+  ],
+  "incomplete_agent_calls": [
+    "e98760da-2ffa-45dc-a816-3cc3193b34ad"
+  ],
+  "proxy_matches_local_known_usage": true,
+  "budget_offset": {
+    "primary_R3_tokens": 114099,
+    "reserved_for_R3_tool_judge": 100000
+  },
+  "budget_snapshot": {
+    "spent": 1905159,
+    "unknown_reserved": 0,
+    "inflight": {
+      "e98760da-2ffa-45dc-a816-3cc3193b34ad": 34033
+    }
+  },
+  "combined_R3_known_tokens": 1815256,
+  "secret_scan": {
+    "both_keys_present_for_check": true,
+    "files_checked": 388,
+    "files_with_key": 0
+  },
+  "raw_sha256": {
+    "s30.jsonl": "fa716bd27f0e069edcbf2e67e1d10498024969d6cd9d62040a48f8762216e966",
+    "s30.judged.jsonl": "09f65f34c648aaf57fb1ad3f0276a13e734e67269f617231cbf6a6c841cf8d5b",
+    "agent-calls.jsonl": "c82045d114ae1eb923c4457c4d7ca755f6497af6f0cbebbd982c9040eb3c0073",
+    "qwen.calls.jsonl": "a36fe1639e05cf31155aed7718182777e97d302016c22911594a882f216400cf",
+    "kg.calls.jsonl": "8b71cd6d181f66c4d92449f4bfd6abfb15e1b01bf7bdfc024642b06f366fab86"
+  }
+}

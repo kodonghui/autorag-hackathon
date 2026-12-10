@@ -1,0 +1,18 @@
+{
+  "arm": "R3-tool",
+  "topK": 5,
+  "minSync": {
+    "maxChunkSize": 4096,
+    "embedder": {
+      "id": "none"
+    },
+    "sparse": {
+      "id": "native:nlpai-lab/KURE-Sparse-nano"
+    },
+    "bm25": {
+      "enabled": true,
+      "language": "multilingual"
+    }
+  },
+  "rerank": false
+}

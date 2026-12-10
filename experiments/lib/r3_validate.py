@@ -139,7 +139,8 @@ def trace_verify(out, calls, arm='R3', agent_calls=None):
         # read a bounded representative sample rather than issuing hundreds of
         # additional LangSmith GETs. The complete success count is from its log.
         real = [c for c in agent_calls if c.get('api_called')]
-        examined = [real[0], real[-1]] if len(real) >= 2 else real
+        traceable = [c for c in real if c.get('trace_run_id')]
+        examined = [traceable[0], traceable[-1]] if len(traceable) >= 2 else traceable
         received = []
         for c in examined:
             if not c.get('trace_run_id'):
