@@ -4,7 +4,7 @@ import { ApiError } from './api.js';
 export const example = (id, code='200', name='normal') => structuredClone(fixture[id]?.[code]?.[name]);
 const initial = () => ({
   case: {...example('api02'), status:'collecting', collectionClosed:false, latestVersion:null, searchableVersion:null},
-  files:[], draft:null, knowledge:[], versions:[], inquiries:[], notices:[], answers:[], audit:[], serial:0
+  files:[], draft:null, knowledge:[], versions:[], inquiries:[], notices:[], answers:[], audit:[], approvedReviews:{}, serial:0
 });
 let state = initial();
 export function resetMock() { state=initial(); }
@@ -109,6 +109,97 @@ async function handle(role,path,method,json,form,q){
     if(state.draft.botStatus!=='ok')fail(409,'INVALID_STATE','초안 생성을 먼저 완료해 주세요.');
     state.draft.status='pending';state.draft.reviewId='review-'+(++state.serial);state.case.status='pending';audit('A','submit',state.draft.reviewId);return updateDraft();
   }
+  if(path==='/approve'&&method==='POST'){
+    roleCheck(role,'C');
+    if(!json.reviewId)fail(400,'BAD_REQUEST','검토 ID가 필요합니다.');
+    if(state.approvedReviews[json.reviewId])return state.versions.find(v=>v.version===state.approvedReviews[json.reviewId]);
+    pendingReview(json.reviewId);
+    const version=createVersion(state.draft.items,'approval');
+    state.approvedReviews[json.reviewId]=version.version;state.draft.status='approved';updateDraft();audit('C','approve',json.reviewId);return version;
+  }
+  if(path==='/reject'&&method==='POST'){
+    roleCheck(role,'C');
+    if(!json.reason?.trim()||!json.reviewId)fail(400,'BAD_REQUEST','반려 사유와 검토 ID가 필요합니다.');
+    pendingReview(json.reviewId);
+    state.draft.status='draft';state.draft.rejectReason=json.reason.trim();state.draft.reviewId=null;state.case.status='draft';
+    audit('C','reject',json.reviewId);return updateDraft();
+  }
+  if(path==='/versions/latest'&&method==='GET'){
+    approved(role);return state.versions.at(-1);
+  }
+  if(path==='/versions'&&method==='GET'){
+    if(role==='B')approved(role);
+    return [...state.versions].reverse();
+  }
+  if(path==='/audit'&&method==='GET'){
+    roleCheck(role,'C');return [...state.audit].reverse();
+  }
+  if(path==='/inquiries'&&method==='GET'){
+    roleCheck(role,'BC');if(role==='B')approved(role);
+    return state.inquiries.filter(i=>!q.get('status')||q.get('status')===i.status);
+  }
+  if(path==='/ask'&&method==='POST'){
+    roleCheck(role,'B');approved(role);
+    if(typeof json.question!=='string'||!json.question.trim())fail(400,'BAD_REQUEST','질문을 입력해 주세요.');
+    const question=json.question.trim(),version=state.case.searchableVersion,latestVersion=state.case.latestVersion;
+    await pause(550);
+    const snap=state.versions.find(v=>v.version===version);
+    let a;
+    if(!snap){a=example('api16','200','index_building');if(state.versions.at(-1).indexStatus==='failed')a.reason='index_failed';}
+    else if(/날씨|주식|스포츠|음악/.test(question))a=example('api16','200','out_of_scope');
+    else if(/검색 실패|시간 초과/.test(question))a=example('api16','200','failed');
+    else{
+      const key=/유지보수|계약 체결/.test(question)?'extra_maintenance_contract':/정기 점검|점검 날짜/.test(question)?'extra_next_inspection':/발주/.test(question)?'po_number':/수량|몇 대|몇 식/.test(question)?'quantity':/매입 단가/.test(question)?'unit_cost':/납품일/.test(question)?'delivery_date':null;
+      const item=snap.items.find(i=>i.key===key&&i.state==='filled'&&i.value!=null&&i.value!=='모름')||snap.items.find(i=>i.label===question&&i.state==='filled');
+      if(item){
+        a=example('api16');a.text=item.value;
+        const e={id:'e-'+(++state.serial),sourceKind:item.source?.kind||'C',itemKey:item.key,snippet:item.value};
+        if(item.source?.file)e.file=item.source.file;if(item.source?.locator)e.locator=item.source.locator;
+        a.evidence=[e];a.trace.autorag.evidenceIds=[e.id];
+      }else a=example('api16','200','unknown');
+    }
+    a.id='answer-'+(++state.serial);a.version=version??latestVersion;a.latestVersion=latestVersion;
+    if(a.trace.autorag.called)a.trace.autorag.query=question;
+    a.trace.requestTraceId='mock-'+a.id;
+    state.answers.push({answer:a,question});
+    return a;
+  }
+  if(path==='/inquiries'&&method==='POST'){
+    roleCheck(role,'B');approved(role);
+    const old=state.inquiries.find(i=>i.answerId===json.answerId);if(old)return old;
+    const row=state.answers.find(x=>x.answer.id===json.answerId);
+    if(!row)fail(404,'NOT_FOUND','답변을 찾지 못했습니다.');
+    if(row.answer.status!=='unknown')fail(400,'BAD_REQUEST','모름 답변만 문의할 수 있습니다.');
+    if(row.question.includes('문의 실패'))return example('api17','200','failed');
+    const i={...example('api17'),id:'inquiry-'+(++state.serial),question:row.question,draft:row.question+' 내용을 확인해 주세요.',answerId:row.answer.id};
+    state.inquiries.push(i);return i;
+  }
+  if(path==='/notifications'&&method==='GET'){
+    roleCheck(role,'B');approved(role);return state.notices;
+  }
+  const readNotice=path.match(/^\/notifications\/([^/]+)\/read$/);
+  if(readNotice&&method==='POST'){
+    roleCheck(role,'B');approved(role);
+    const n=state.notices.find(x=>x.id===decodeURIComponent(readNotice[1]));if(!n)fail(404,'NOT_FOUND','알림을 찾지 못했습니다.');n.read=true;return {ok:true};
+  }
+  const inquiryAnswer=path.match(/^\/inquiries\/([^/]+)\/answer$/);
+  if(inquiryAnswer&&method==='POST'){
+    roleCheck(role,'C');
+    const i=state.inquiries.find(x=>x.id===decodeURIComponent(inquiryAnswer[1]));
+    if(!i)fail(404,'NOT_FOUND','문의를 찾지 못했습니다.');
+    if(i.status==='answered')return {inquiry:i,version:state.versions.find(v=>v.version===i.version)};
+    if(!json.answer?.trim())fail(400,'BAD_REQUEST','답변을 입력해 주세요.');
+    if(json.itemKey&&!json.reason?.trim())fail(400,'BAD_REQUEST','기존 항목의 변경 이유를 입력해 주세요.');
+    const items=copy(state.versions.at(-1).items);
+    let item=items.find(x=>x.key===json.itemKey);
+    if(json.itemKey&&!item)fail(404,'NOT_FOUND','항목을 찾지 못했습니다.');
+    if(!item){item={key:'extra_inquiry_'+i.id,label:i.question,value:null,source:null,state:'empty'};items.push(item);}
+    item.value=json.answer.trim();item.source={kind:'C'};item.state='filled';
+    const version=createVersion(items,'inquiry');
+    Object.assign(i,{status:'answered',answer:item.value,answeredAt:new Date().toISOString(),version:version.version});
+    state.notices.push({id:'notice-'+version.version,type:'knowledge_updated',version:version.version,read:false});
+    audit('C','answer_inquiry',i.id);return {inquiry:i,version};
+  }
   fail(404,'NOT_FOUND','아직 자료가 없습니다.');
 }
 async function processFiles(files,retry=false){
@@ -160,3 +251,17 @@ function updateDraft(){
   return d;
 }
 function audit(role,action,targetId){state.audit.push({at:new Date().toISOString(),role,action,targetId});}
+function pendingReview(id){
+  if(state.draft?.status!=='pending'||state.draft.reviewId!==id)fail(409,'INVALID_STATE','최신 검토 요청을 다시 확인해 주세요.');
+}
+function createVersion(items,cause){
+  const version=(state.case.latestVersion||0)+1;
+  const v={...example('api12'),version,approvedAt:new Date().toISOString(),cause,items:copy(items),markdown:'# PJ-018 인수인계서\n\n'+items.map(i=>'## '+i.label+'\n'+(i.value??'미확인')+'\n').join('\n'),indexStatus:'building',packageStatus:'building',packageUrl:null};
+  state.versions.push(v);
+  state.case.status='approved';state.case.latestVersion=version;
+  scheduleBuild(v,'index');scheduleBuild(v,'package');return v;
+}
+function scheduleBuild(v,kind){
+  const run=state,ms=kind==='index'?(v.version===1?3000:9000):4500;
+  setTimeout(()=>{if(run!==state)return;v[kind+'Status']='ready';delete v[kind+'Error'];if(kind==='index'){state.case.searchableVersion=Math.max(state.case.searchableVersion||0,v.version);}else v.packageUrl='/api/cases/case-1/package?version='+v.version;},ms);
+}

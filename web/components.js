@@ -10,3 +10,13 @@ export function itemTable(items,{editable=false,missing=[]}={}){
   return rows.length?table(['항목','값','출처',...(editable?['작업']:[])],rows):empty('표시할 항목이 없습니다.');
 }
 export const buildBadge=(state)=>state==='ready'?badge('준비 완료','green'):state==='failed'?badge('실패','red'):badge('준비 중','blue');
+// Render server Markdown as text-only structural HTML; no embedded HTML or remote resources.
+export function documentHTML(md){
+  return '<div class="markdown-doc">'+String(md||'').split(/\r?\n/).map(line=>{
+    const h=line.match(/^(#{1,6})\s+(.+)$/);
+    if(h){const size=Math.min(h[1].length+1,6);return '<h'+size+'>'+esc(h[2])+'</h'+size+'>';}
+    if(/^\s*[-*]\s+/.test(line))return '<div class="md-bullet">• '+esc(line.replace(/^\s*[-*]\s+/,''))+'</div>';
+    if(!line.trim())return '';
+    return '<p>'+esc(line)+'</p>';
+  }).join('')+'</div>';
+}

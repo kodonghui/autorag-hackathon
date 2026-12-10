@@ -42,15 +42,17 @@ function frame(body){
   main.innerHTML='<div class="workspace"><aside class="sidebar"><div class="side-caption">업무 인수인계</div><div class="side-case"><b>PJ-018</b><small>'+esc(roleNames[role])+' 워크스페이스</small></div><nav aria-label="역할별 메뉴">'+nav+'</nav><div class="side-footer"><span class="dot"></span> '+esc(roleNames[role])+' · '+role+'</div></aside><div class="content"><div class="breadcrumb">프로젝트 <span>›</span> PJ-018 <span>›</span> '+esc(routes[path]?.[1]||'화면')+'</div><div id="notice">'+noticeHTML()+'</div><div id="screen">'+body+'</div></div></div>';
 }
 function noticeHTML(){return message?'<div role="alert" class="notice '+esc(message.tone||'error')+'">'+esc(message.text)+' '+(message.items?.length?'('+esc(message.items.join(', '))+')':'')+' <button data-act="dismiss" aria-label="안내 닫기">×</button></div>':'';}
-function setMessage(m){message=m; const n=document.querySelector('#notice');if(n)n.innerHTML=noticeHTML(); if(m)live.textContent=m.text;}
-const ctx=()=>({role,path,info,data,ui,busy,api,go: navigate,refresh,mutate,setMessage,openDialog,closeDialog:()=>dialog.close()});
+function setMessage(m){message=m; const n=document.querySelector('#notice');if(n)n.innerHTML=noticeHTML(); const dn=dialog.querySelector('.dialog-notice');if(dn)dn.innerHTML=m?'<div class="notice '+esc(m.tone||'error')+'" role="alert">'+esc(m.text)+'</div>':''; if(m)live.textContent=m.text;}
+const ctx=()=>({role,path,info,data,ui,busy,api,go: navigate,refresh,mutate,setMessage,openDialog,paint:render,closeDialog:()=>dialog.close()});
 function render(){
   renderShell();
   if(!routes[path]||routes[path][0]!==role){frame(empty('접근 권한이 없습니다.','현재 역할의 메뉴에서 업무를 진행해 주세요.',button('내 화면으로 이동','home','primary')));return;}
   const screen=screens[path];
   if(!screen){frame(empty('준비 중인 화면'));return;}
   if(loading && data===null){frame('<div role="status" class="loading"><span class="spinner"></span> 불러오는 중…</div>');return;}
+  const oldScroll=main.querySelector('.chat-history')?.scrollTop;
   frame(screen.render(ctx()));
+  screen.afterRender?.(ctx(),oldScroll);
 }
 async function refresh({quiet=false}={}){
   const token=epoch, revision=++serial, r=role, p=path, s=controller.signal;
@@ -72,10 +74,11 @@ async function refresh({quiet=false}={}){
     if(!quiet||!data){setMessage({text:e.message,tone:e.status===403?'permission':'error',items:e.items});render();}
   }finally{if(token===epoch&&revision===serial)loading=false;}
 }
-async function mutate(fn,{success,after,refreshAfter=true}={}){
+async function mutate(fn,{success,after,start,onError,refreshAfter=true}={}){
   if(busy)return;
   const token=epoch, r=role;
   busy=true; setMessage(null);
+  start?.();
   document.querySelectorAll('#screen button,#screen input,#screen select,#screen textarea,#edit-dialog button,#edit-dialog input,#edit-dialog textarea,#edit-dialog select').forEach(el=>{if(!el.disabled){el.dataset.busy='1';el.disabled=true;}});
   live.textContent='처리 중입니다.';
   try{
@@ -88,18 +91,20 @@ async function mutate(fn,{success,after,refreshAfter=true}={}){
   }catch(e){
     if(token!==epoch)return;
     setMessage({text:e.message,tone:e.status===403?'permission':e.status===409?'warning':'error',items:e.items});
+    busy=false;onError?.(e);
     if(e.status===409){dialog.close();await refresh();}
   }finally{
     if(token===epoch){busy=false;document.querySelectorAll('[data-busy]').forEach(el=>{el.disabled=false;delete el.dataset.busy;});}
   }
 }
 function openDialog(title,body){
-  dialog.innerHTML='<div class="dialog-head"><h2 id="edit-title">'+esc(title)+'</h2><button class="icon-button" data-act="close-dialog" aria-label="닫기">×</button></div>'+body;
+  dialog.innerHTML='<div class="dialog-head"><h2 id="edit-title">'+esc(title)+'</h2><button class="icon-button" data-act="close-dialog" aria-label="닫기">×</button></div><div class="dialog-notice"></div>'+body;
   dialog.showModal();
 }
 function navigate(next,{replace=false,keepRole=true}={}){
   clearInterval(timer);controller?.abort();controller=new AbortController();epoch++;
   if(dialog.open)dialog.close();
+  if(path==='/chat')ui.chatPending=null;
   path=next; if(!keepRole&&routes[path])role=routes[path][0];
   sessionStorage.setItem('autorag.role',role);
   info=null;data=null;busy=false;message=null;loading=true;
