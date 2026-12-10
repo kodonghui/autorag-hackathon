@@ -43,7 +43,9 @@ CALL_LOG = ROOT/'GEN-calls.jsonl'
 EVENT_LOG = ROOT/'GEN-events.jsonl'
 SLOTS = Path('/home/orca/work/qwen-exp/agent-demo-slots')
 LEASE_TOTAL=100
-WORKERS=100
+WORKERS=60
+LEASE_CONTROL=READY/'lease-control.json'
+GEN_LEASE_LOCK=READY/'lease-GEN.lock'
 CELLS={1:('bm25',),2:('embedding',),3:('kure',),4:('bm25','embedding'),
        5:('bm25','embedding','rerank'),6:('bm25-kiwi',),
        14:('bm25','kg-table'),15:('bm25','kg-graph')}
@@ -55,21 +57,58 @@ def check_budget():
     # Exact same price calculation as report.py, restricted to the assigned callers.
     with BUDGET_LOCK:
         if time.monotonic()-BUDGET_SNAPSHOT[0]>=1:
-            cost=0.; jc=jt=0
+            cost=0.; jc=jt=0; rate_errors=0
+            cutoff=now()-dt.timedelta(minutes=1)
             with (USAGE/'usage.jsonl').open() as f:
                 for line in f:
                     try: r=json.loads(line)
                     except ValueError: continue
+                    if r.get('http_status')==429:
+                        try:rate_errors+=dt.datetime.fromisoformat(r['time'])>=cutoff
+                        except (ValueError,KeyError):pass
                     if r.get('caller') not in CALLERS: continue
                     c,_=calculate_cost(r,PRICES)
                     cost+=float(c or 0)
                     if r.get('model')==JUDGE_MODEL and type(r.get('input_tokens')) is int:
                         jc+=1; jt+=r['input_tokens']
             BUDGET_SNAPSHOT=(time.monotonic(),cost,jc,jt)
+            maybe_reduce_shared(rate_errors)
         _,cost,jc,jt=BUDGET_SNAPSHOT
     if cost>=LIMIT: raise RuntimeError('assigned caller cost cap')
     if jc>=10 and jt/jc>1000: raise RuntimeError('JUDGE-v2 average input exceeds 1000')
     return cost
+
+def lease_control():
+    if LEASE_CONTROL.exists(): return json.loads(LEASE_CONTROL.read_text())
+    return {'total':100,'recording_reserved':2,'worker_max':60,'limit429_per_minute':10}
+
+def send_status(subject,body):
+    target=ROOT/'GEN-status-target.json'
+    if target.exists():
+        ident=json.loads(target.read_text())
+        subprocess.run(['orca','orchestration','send','--from',ident['session'],
+            '--type','status','--subject',subject,'--body',body,
+            '--task-id',ident['task'],'--dispatch-id',ident['dispatch']],check=False)
+
+def maybe_reduce_shared(rate_errors):
+    if not LEASE_CONTROL.exists() or rate_errors<=10:return
+    change=None
+    with (READY/'lease-control.lock').open('a') as f:
+        fcntl.flock(f,fcntl.LOCK_EX)
+        d=lease_control()
+        if rate_errors<=d.get('limit429_per_minute',10):return
+        last=d.get('last_reduced_kst') or d.get('updated_kst')
+        if last and (now()-dt.datetime.fromisoformat(last)).total_seconds()<60:return
+        old=int(d['total']); new=max(int(d['recording_reserved'])+1,old//2)
+        if new>=old:return
+        stamp=kst(now())
+        d.update(total=new,updated_kst=stamp,last_reduced_kst=stamp,
+                 reason=f'GEN shared relay 429 count={rate_errors}/minute')
+        atomic_json(LEASE_CONTROL,d)
+        change=(stamp,old,new)
+    if change:
+        stamp,old,new=change
+        send_status('V2 공용 429 감속',f'{stamp} 429 {rate_errors}건/분, total {old}→{new}. 녹화 2개, 성공 캐시 유지.')
 
 def lease_active():
     return not (READY/'lease-released').exists()
@@ -106,16 +145,26 @@ def lease():
     slot=None
     while slot is None and lease_active():
         if STOP.exists(): raise RuntimeError('Qwen quota stop')
-        for i in range(LEASE_TOTAL):
-            path=SLOTS/str(i)
-            try:
-                fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
-            except FileExistsError: continue
-            with os.fdopen(fd,'w') as f: json.dump({'pid':os.getpid(),'at':kst(now())},f)
-            slot=path
-            with LOCK,(ROOT/'agent-demo-slot-events.jsonl').open('a') as f:
-                f.write(canonical({'event':'acquire','slot':i,'pid':os.getpid(),'caller':'exp:v2-gen','at':kst(now())})+'\n')
-            break
+        with GEN_LEASE_LOCK.open('a') as gate:
+            fcntl.flock(gate,fcntl.LOCK_EX)
+            control=lease_control()
+            current=0
+            for p in SLOTS.iterdir():
+                try:
+                    meta=json.loads(p.read_text())
+                    current+=meta.get('worker')=='GEN'
+                except (ValueError,OSError): pass
+            if current<int(control['worker_max']):
+                for i in range(int(control['recording_reserved']),int(control['total'])):
+                    path=SLOTS/str(i)
+                    try:
+                        fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+                    except FileExistsError: continue
+                    with os.fdopen(fd,'w') as f: json.dump({'pid':os.getpid(),'at':kst(now()),'worker':'GEN','caller':'exp:v2-gen'},f)
+                    slot=path
+                    with LOCK,(ROOT/'agent-demo-slot-events.jsonl').open('a') as f:
+                        f.write(canonical({'event':'acquire','slot':i,'pid':os.getpid(),'caller':'exp:v2-gen','at':kst(now())})+'\n')
+                    break
         if slot is None: time.sleep(.3)
     try: yield slot
     finally:
@@ -320,13 +369,7 @@ def append_phase(cell,phase,questions,fun,workers):
                 refill()
         missing=failures
     if missing: raise RuntimeError(f'{len(missing)} IDs remain after four passes')
-    target=ROOT/'GEN-status-target.json'
-    if target.exists():
-        ident=json.loads(target.read_text())
-        subprocess.run(['orca','orchestration','send','--from',ident['session'],
-            '--type','status','--subject',f'V2 GEN #{cell} {phase}',
-            '--body',f'V2 GEN #{cell} {phase}: {len(seen)}/300 저장',
-            '--task-id',ident['task'],'--dispatch-id',ident['dispatch']],check=False)
+    send_status(f'V2 GEN #{cell} {phase}',f'V2 GEN #{cell} {phase}: {len(seen)}/300 저장')
     with EVENT_LOG.open('a') as event:
         event.write(canonical({'timestamp':kst(now()),'activity':'progress_recorded','actor':'worker',
             'target_id':f'V2-GEN-{cell}','evidence':str(path),'result':f'{phase}: {len(seen)}/300 IDs stored',
@@ -419,7 +462,7 @@ def main():
         append_phase(cell,'generated',qs,lambda q:generate(cell,q,rows[q['id']],chunks),a.workers)
     elif a.phase=='judge':
         os.environ['JUDGE_PROXY_CALLER']='exp:V2-GEN-judge'
-        os.environ['JUDGE_DEMO_TOTAL']=str(LEASE_TOTAL)
+        os.environ['JUDGE_DEMO_TOTAL']=str(lease_control()['total'])
         os.environ['JUDGE_MAX_WORKERS']=str(WORKERS)
         import judge_v2
         if hasattr(judge_v2,'ADAPT'):judge_v2.ADAPT.limit=WORKERS
