@@ -4,7 +4,7 @@ import {type Route,fail,bad,missing} from './http.ts';
 import {sha256} from './qwen.ts';
 import {redact} from './privacy.ts';
 export const LABELS:Record<string,string>={
- customer:'고객사',po_number:'발주 번호',spec:'장비·규격',quantity:'장비 수량',delivery_date:'납품일',delivery_site:'납품 장소',unit_cost:'매입 단가',open_issues:'남은 이슈',
+ customer:'고객사',po_number:'발주 번호',spec:'장비 사양',quantity:'장비 수량',delivery_date:'납품일',delivery_site:'납품 장소',unit_cost:'매입 단가',open_issues:'남은 이슈',
  extra_next_inspection:'다음 정기 점검 날짜와 담당',extra_maintenance_contract:'유지보수 계약 체결 여부'
 };
 export const REQUIRED=Object.keys(LABELS).slice(0,8);
@@ -20,7 +20,8 @@ export function candidates(rows:Row[]){
  if(confirmed.length)return {latest:confirmed[0],conflict:false,candidates:system};
  if(!system.length)return {latest:null,conflict:false,candidates:system};
  const values=new Set(system.map(r=>norm(r.value)));
- const sorted=[...system].sort((a,b)=>String(b.decided_date??'').localeCompare(String(a.decided_date??''))||Number(!!b.previous_value)-Number(!!a.previous_value)||String(a.id).localeCompare(String(b.id)));
+ const preferred=(r:Row)=>Number(/최종|v2/i.test(r.source_file??''));
+ const sorted=[...system].sort((a,b)=>String(b.decided_date??'').localeCompare(String(a.decided_date??''))||Number(!!b.previous_value)-Number(!!a.previous_value)||preferred(b)-preferred(a)||String(a.id).localeCompare(String(b.id)));
  const newest=sorted[0];
  // Repeated undated references to the *same* latest value are not a
  // conflicting decision. An undated different value still requires A.
@@ -102,20 +103,25 @@ export async function extractKnowledge(db:Store,ai:AIRuntime,file:Row,text:strin
   validate:validateExtraction
  });
  const documentNorm=norm(input);
+ let unsupported=0;
  const valid=reply.value.flatMap(r=>{
   const locator=locateEvidence(input,r);
   if(!locator)return [];
-  if(r.key==='unit_cost'&&!/(총판|발주|매입)/.test(file.name)&&!/(매입\s*단가)/.test(r.quote))return [];
+  if(r.key==='unit_cost'&&!/(총판|발주|매입)/.test(file.name)&&!/(매입\s*단가)/.test(r.quote)){unsupported++;return [];}
+  // Technical specification is distinct from a product/model name.
+  if(r.key==='spec'&&!/(CPU|RAM|SSD|HDD|코어|메모리|스토리지|규격|사양)/i.test(r.value)){unsupported++;return [];}
   if(unknownValue(r.value))return [];
   return [{...r,locator}];
  });
- if(reply.value.length&&valid.length===0)throw Error('no evidence verified');
+ if(reply.value.length>unsupported&&valid.length===0)throw Error('no evidence verified');
  db.tx(()=>{
   // Retry replaces this source's extraction atomically, not duplicate rows.
   db.run("DELETE FROM knowledge_items WHERE case_id=? AND version=0 AND author_role='system' AND id LIKE ?",CASE,file.id+':%');
   for(const r of valid){
    const id=file.id+':'+sha256(JSON.stringify([r.key,r.value,r.quote,r.date])).slice(0,20);
-   const date=r.date&&documentNorm.includes(norm(r.date))?r.date:null;
+   const explicitRecordDate=/문서일\s*[:：]\s*(\d{4}-\d{2}-\d{2})/.exec(input)?.[1]??null;
+   const datedRecord=/(총판견적|발주서|검수확인|구축계획|납품요청|납품확인|매출견적|정기점검|유지보수견적_최종)/.test(file.name);
+   const date=r.date&&documentNorm.includes(norm(r.date))?r.date:(datedRecord?explicitRecordDate:null);
    const previous=r.previousValue&&documentNorm.includes(norm(r.previousValue))?r.previousValue:null;
    const reason=r.reason&&documentNorm.includes(norm(r.reason))?r.reason:null;
    const locator=r.locator;

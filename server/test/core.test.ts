@@ -1,3 +1,4 @@
+import {contractFetch} from './contract.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -12,7 +13,7 @@ test('API-01/02: blank store, role and case boundary',async()=>{
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
   const address=server.address(); assert(address&&typeof address!=='string');
   const url='http://127.0.0.1:'+address.port+'/api';
-  const call=(path:string,role?:string)=>fetch(url+path,{headers:role?{'X-Role':role}:{}});
+  const call=(path:string,role?:string)=>contractFetch(url+path,{headers:role?{'X-Role':role}:{}});
   const absent=await call('/cases/case-1');assert.equal(absent.status,400);assert.equal((await absent.json()).error.code,'BAD_REQUEST');
   const invalid=await call('/cases/case-1','Z');assert.equal(invalid.status,400);assert.equal((await invalid.json()).error.code,'BAD_REQUEST');
   const forbidden=await call('/cases/case-1/files','B');assert.equal(forbidden.status,403);assert.equal((await forbidden.json()).error.code,'FORBIDDEN_ROLE');

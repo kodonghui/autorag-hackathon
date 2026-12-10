@@ -45,7 +45,7 @@ export class AIRuntime {
     const start=Date.now();
     let attempts=0;
     try{const r=await this.librarian.search(scope,redact(q),meta.traceId,m=>{
-      attempts++;this.telemetry(meta,'autorag_agent',Date.now()-m.ms,m.result,{toolCalls:m.toolCalls,evidenceIds:m.evidenceIds,retry:m.attempt,stopReason:m.stopReason});
+      attempts++;this.telemetry(meta,'autorag_agent',Date.now()-m.ms,m.result,{toolCalls:m.toolCalls,toolNames:m.toolNames,evidenceIds:m.evidenceIds,retry:m.attempt,stopReason:m.stopReason});
     });this.status.autorag='ok';return r;}
     catch(e){this.status.autorag='failed';if(!attempts)this.telemetry(meta,'autorag_agent',start,modelReason(e),{called:false});throw e;}
   }

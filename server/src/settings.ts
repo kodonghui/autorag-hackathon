@@ -23,6 +23,8 @@ export function settings(env: NodeJS.ProcessEnv = process.env) {
     agentTimeoutMs: Number(env.RAG_AGENT_TIMEOUT_MS ?? 45_000),
     indexTimeoutMs: Number(env.INDEX_TIMEOUT_MS ?? 120_000),
     maxToolCalls: Math.max(1,Number(env.RAG_MAX_TOOL_CALLS ?? 3)),
+    topK: Math.max(1,Math.min(12,Number(env.RAG_TOP_K ?? 6))),
+    agentMaxTokens: Math.max(512,Math.min(8192,Number(env.RAG_AGENT_MAX_TOKENS ?? 2048))),
     retrievalMethod: env.RAG_RETRIEVAL_METHOD === 'bm25_only' ? 'bm25_only' : 'sparse_bm25',
     sparseModel: env.RAG_SPARSE_MODEL || 'native:nlpai-lab/KURE-Sparse-nano',
     reranker: env.RAG_RERANKER_ENABLED === 'true',

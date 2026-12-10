@@ -1,3 +1,4 @@
+import {contractFetch} from './contract.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
@@ -15,14 +16,14 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {ModelError} from '../src/errors.ts';
 
 class TestAI extends AIRuntime {
- nodes:string[]=[]; concurrent=0; max=0; failSearch=false;
+ nodes:string[]=[]; concurrent=0; max=0; failSearch:'timeout'|'error'|false=false;
  constructor(cfg:Settings,db:Store){super(cfg,db);}
  override async node<T>(meta:TraceContext,fn:()=>T|Promise<T>){this.nodes.push(meta.node);return fn();}
  override async model<T>(_meta:TraceContext,req:QwenRequest<T>):Promise<ModelReply<T>>{
   const v=JSON.parse(req.input);
   let response:unknown;
   if(req.task==='draft')response={items:v,markdown:'# handoff'};
-  else if(req.task==='alpha-questions')response={results:v.map((x:any)=>({key:x.key,value:x.key==='po_number'?'PJ-018-PO':null,evidenceId:x.key==='po_number'?x.evidence[0]?.id??null:null,question:x.label+'은 무엇입니까?'}))};
+  else if(req.task==='alpha-questions')response={value:v.key==='po_number'?'PJ-018-PO':null,evidenceId:v.key==='po_number'?v.evidence[0]?.id??null:null,question:v.label+'은 무엇입니까?'};
   else throw Error('unexpected task');
   return {value:req.validate(response),called:true,ms:1};
  }
@@ -30,7 +31,7 @@ class TestAI extends AIRuntime {
   this.concurrent++;this.max=Math.max(this.max,this.concurrent);
   try{
    await delay(25);
-   if(this.failSearch)throw new ModelError('timeout','test');
+   if(this.failSearch)throw new ModelError(this.failSearch,'test');
    const isPO=question.includes('발주 번호');
    return {hits:isPO?[{id:'fixture',file:'발주서.xlsx',snippet:'발주 번호: PJ-018-PO',locator:'sheet1'}]:[],answer:isPO?'PJ-018-PO':'근거 없음',ms:25,query:question,sessionId:'test',diagnosticCodes:[],toolCalls:1};
   }finally{this.concurrent--;}
@@ -60,7 +61,7 @@ test('alpha six real graph nodes and API-07/08/09/10 preserve A values',async()=
   assert.equal(ai.max,3);
   await new Promise<void>(r=>app.server.listen(0,'127.0.0.1',r));const addr=app.server.address();assert(addr&&typeof addr!=='string');
   const base='http://127.0.0.1:'+addr.port+'/api/cases/case-1';
-  const call=(path:string,method='GET',body?:unknown,role='A')=>fetch(base+path,{method,headers:{'X-Role':role,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const call=(path:string,method='GET',body?:unknown,role='A')=>contractFetch(base+path,{method,headers:{'X-Role':role,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   const question=d.questions.find(q=>q.itemKey==='open_issues')!;
   assert.equal((await call('/questions/'+question.id+'/answer','POST',{answer:''})).status,400);
   const reply=await call('/questions/'+question.id+'/answer','POST',{answer:'없음'});
@@ -71,7 +72,9 @@ test('alpha six real graph nodes and API-07/08/09/10 preserve A values',async()=
   assert.equal((await call('/draft/items/quantity','PATCH',{candidateId:'invalid'})).status,404);
   assert.equal((await call('/draft/items/quantity','PATCH',{value:'7'})).status,200);
   assert.equal(draftDTO(db).items.find(i=>i.key==='quantity')?.value,'7');
-  ai.failSearch=true;
+  ai.failSearch='error';
+  db.run("DELETE FROM questions WHERE case_id=? AND item_key='extra_maintenance_contract'",CASE);
+  app.alpha.successfulSearches.delete('extra_maintenance_contract');
   let again=await call('/draft','POST');
   assert.equal(again.status,200);assert.equal((await again.json()).botStatus,'running');
   await app.alpha.running;
@@ -82,6 +85,12 @@ test('alpha six real graph nodes and API-07/08/09/10 preserve A values',async()=
   await app.alpha.running;
   assert.equal(draftDTO(db).botStatus,'ok');
   assert.equal(draftDTO(db).items.find(i=>i.key==='quantity')?.value,'7');
+  ai.failSearch='timeout';
+  db.run("DELETE FROM questions WHERE case_id=? AND item_key='extra_maintenance_contract'",CASE);
+  app.alpha.successfulSearches.delete('extra_maintenance_contract');
+  const timed=await call('/draft','POST');assert.equal(timed.status,200);await app.alpha.running;
+  assert.equal(draftDTO(db).botStatus,'ok');
+  assert(draftDTO(db).questions.some(q=>q.itemKey==='extra_maintenance_contract'&&q.state==='open'));
   assert.deepEqual(new Set(ai.nodes),new Set(['read_knowledge','compare_candidates','write_draft','search_materials','make_question','apply_reply']));
   db.run("UPDATE drafts SET status='pending' WHERE case_id=?",CASE);
   assert.equal((await call('/draft/items/quantity','PATCH',{value:'8'})).status,409);

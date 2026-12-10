@@ -1,3 +1,4 @@
+import {contractFetch} from './contract.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {makeApplication} from '../src/app.ts';import {settings,type Settings} from '../src/settings.ts';
@@ -50,7 +51,7 @@ test('API-16 all answer states, H7 unknown, pinned ready version when v2 buildin
  try{
   await new Promise<void>(r=>app.server.listen(0,'127.0.0.1',r));const addr=app.server.address();assert(addr&&typeof addr!=='string');
   const base='http://127.0.0.1:'+addr.port+'/api/cases/case-1/ask';
-  const call=(question:string,role='B')=>fetch(base,{method:'POST',headers:{'X-Role':role,'Content-Type':'application/json'},body:JSON.stringify({question})});
+  const call=(question:string,role='B')=>contractFetch(base,{method:'POST',headers:{'X-Role':role,'Content-Type':'application/json'},body:JSON.stringify({question})});
   assert.equal((await call('수량')).status,403);
   db.tx(()=>commitVersion(db,'review','approval',v1,rows(v1),markdown(v1)));
   assert.equal((await call('수량','A')).status,403);

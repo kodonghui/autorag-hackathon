@@ -27,7 +27,7 @@ export class BetaService {
  readonly db:Store;readonly ai:AIRuntime;readonly versions:VersionService;
  readonly graph:ReturnType<typeof buildBetaGraph>;
  constructor(db:Store,ai:AIRuntime,versions:VersionService){this.db=db;this.ai=ai;this.versions=versions;this.graph=buildBetaGraph(this);}
- meta(s:BetaState,node:string):TraceContext{return {traceId:s.traceId,graph:s.mode==='inquiry'?'inquiry_draft':'beta',node,version:s.version,scope:'approved',answerId:s.id};}
+ meta(s:BetaState,node:string):TraceContext{return {traceId:s.traceId,graph:'beta',node,version:s.version,scope:'approved',answerId:s.id};}
  async node(s:BetaState,name:string,fn:()=>BetaState|Promise<BetaState>):Promise<BetaState>{
   const path=[...s.path,name];
   try{const r=await this.ai.node(this.meta(s,name),fn);return {...r,path};}
@@ -160,11 +160,11 @@ export function buildBetaGraph(service:BetaService){
   .addNode('decide_unknown',async s=>({data:await service.node(s.data,'decide_unknown',()=>service.decide(s.data))}))
   .addNode('compose_answer',async s=>({data:await service.node(s.data,'compose_answer',()=>service.compose(s.data))}))
   .addNode('compose_inquiry',async s=>({data:await service.node(s.data,'compose_inquiry',()=>service.composeInquiry(s.data))}))
-  .addConditionalEdges(START,s=>s.data.mode==='inquiry'?'compose_inquiry':'classify_scope',['compose_inquiry','classify_scope'])
-  .addConditionalEdges('classify_scope',s=>s.data.status?END:'search_approved',[END,'search_approved'])
-  .addConditionalEdges('search_approved',s=>s.data.status=== 'failed'?END:'read_knowledge',[END,'read_knowledge'])
-  .addConditionalEdges('read_knowledge',s=>s.data.status==='failed'?END:'decide_unknown',[END,'decide_unknown'])
-  .addConditionalEdges('decide_unknown',s=>s.data.status?END:'compose_answer',[END,'compose_answer'])
+  .addConditionalEdges(START,s=>s.data.mode==='inquiry'?'inquiry_selected':'ask',{inquiry_selected:'compose_inquiry',ask:'classify_scope'})
+  .addConditionalEdges('classify_scope',s=>s.data.status?'outside_or_failed':'in_scope',{outside_or_failed:END,in_scope:'search_approved'})
+  .addConditionalEdges('search_approved',s=>s.data.status=== 'failed'?'failed':'retrieved',{failed:END,retrieved:'read_knowledge'})
+  .addConditionalEdges('read_knowledge',s=>s.data.status==='failed'?'failed':'valid_scope',{failed:END,valid_scope:'decide_unknown'})
+  .addConditionalEdges('decide_unknown',s=>s.data.status?'unknown_or_failed':'answerable',{unknown_or_failed:END,answerable:'compose_answer'})
   .addEdge('compose_answer',END)
   .addEdge('compose_inquiry',END)
   .compile({name:'beta'});

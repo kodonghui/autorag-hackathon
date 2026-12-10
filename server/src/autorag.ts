@@ -12,7 +12,8 @@ export type CorpusDocument = { id: string; file: string; text: string; itemKey?:
 export type SearchHit = { id: string; file: string; snippet: string; locator?: string; itemKey?: string };
 export type Scope = { root: string; documents: CorpusDocument[]; files: Record<string, CorpusDocument> };
 export type AgentReply = { hits: SearchHit[]; answer: string; ms: number; query: string; sessionId: string; diagnosticCodes: string[]; toolCalls:number; stopReason?:string };
-export type AgentAttempt={attempt:number;ms:number;result:'ok'|'timeout'|'error'|'limit';toolCalls:number;stopReason:string;evidenceIds:string[]};
+export type AgentAttempt={attempt:number;ms:number;result:'ok'|'timeout'|'error'|'limit';toolCalls:number;stopReason:string;evidenceIds:string[];toolNames:string[]};
+const COUNTED_TOOLS=new Set(['read','grep','find','ls','semantic_search_local_docs','search_all_documents','check_memory','jev','calculator','revise_answer']);
 const INDEX_VERSION = 'masked-rag-v2';
 const SAFE_FILE = /[^\p{L}\p{N}_.()-]+/gu;
 const nameOf = (d: CorpusDocument) => `${d.id.replace(SAFE_FILE, '_')}__${d.file.replace(SAFE_FILE, '_').slice(0, 140)}.md`;
@@ -30,7 +31,7 @@ export class Librarian {
     const cfg = this.config;
     const model: NonNullable<AutoRAGAgentOptions['model']> = {
       id: QWEN_MODEL, name: QWEN_MODEL, api: 'openai-completions', provider: 'qwen-hackathon', baseUrl: cfg.qwenBaseUrl,
-      reasoning: false, input: ['text'], contextWindow: 114_688, maxTokens: 8192,
+      reasoning: false, input: ['text'], contextWindow: 114_688, maxTokens: cfg.agentMaxTokens,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       compat: { supportsDeveloperRole: false, supportsStore: false, supportsReasoningEffort: false,
         maxTokensField: 'max_tokens', thinkingFormat: 'qwen' },
@@ -47,8 +48,8 @@ export class Librarian {
       memoryEmbedder: false, jikji: false, everything: false, fsearch: false, webSearch: false,
       dupey: false, filee: false, rerank: false, rankingLog: false, excludeExactDuplicates: false,
       visualParse: false, permissionMode: 'readonly', routeMode: 'local', thinking: { fast: 'off', final: 'off' },
-      parallelFastPhase: false, limits: { mergedEvidenceCeiling: 20, minSyncTopK: 12,
-        prefetch: { minSyncTopK: 10, sectionLimit: 10 } },
+      parallelFastPhase: false, limits: { mergedEvidenceCeiling: Math.max(8,cfg.topK), minSyncTopK: cfg.topK,
+        prefetch: { minSyncTopK: cfg.topK, sectionLimit: Math.min(6,cfg.topK) } },
       toolCallBurstGuard: false,
     };
   }
@@ -101,8 +102,9 @@ export class Librarian {
       const remaining = deadline - Date.now();
       if (remaining < 200) throw new ModelError('timeout', 'AutoRAG Agent 시간 초과');
       const attemptStart=Date.now(),beforeCalls=toolCalls;
+      const toolNames:string[]=[];
       const metric=(result:AgentAttempt['result'],stopReason:string,evidenceIds:string[]=[])=>{
-        try{onAttempt?.({attempt,ms:Date.now()-attemptStart,result,toolCalls:toolCalls-beforeCalls,stopReason,evidenceIds});}catch{/* observability is nonblocking */}
+        try{onAttempt?.({attempt,ms:Date.now()-attemptStart,result,toolCalls:toolCalls-beforeCalls,stopReason,evidenceIds,toolNames});}catch{/* observability is nonblocking */}
       };
       const runDir=join(scope.root,'.queries',randomUUID());
       const extensions=join(runDir,'pi-agent','extensions');
@@ -110,18 +112,58 @@ export class Librarian {
       const guard=await readFile(fileURLToPath(new URL('./agent-guard.js',import.meta.url)),'utf8');
       await writeFile(join(extensions,'scope-guard.js'),guard.replace('const RUN_DIR = null;', 'const RUN_DIR = '+JSON.stringify(runDir)+';'),{mode:0o600});
       const agent = new AutoRAGAgent(this.options(scope.root, true,runDir,traceId));
-      const signal = AbortSignal.timeout(remaining);
       await writeFile(join(runDir,'.tool-budget'),String(Math.max(0,this.config.maxToolCalls-toolCalls)));
       await writeFile(join(runDir,'.tool-count'),'0');
       await writeFile(join(runDir,'.scope-guard-active'),'inactive');
+      const callRemaining=Math.max(1,deadline-Date.now());
+      const signal = AbortSignal.timeout(callRemaining);
       const abort = () => agent.abort();
       signal.addEventListener('abort', abort, { once: true });
       let timer: ReturnType<typeof setTimeout> | undefined; let counted=false;
-      const work = agent.searchDocuments(query, { routeOverride: 'local', scope: join(scope.root, 'corpus'), topK: 12, signal });
+      // When the final permitted tool has completed, do not let the model
+      // repeatedly request a blocked fourth tool until the network deadline.
+      // These are results emitted by the real Agent's own retrieval tool,
+      // not an alternate retriever. Only successful, scoped retrievals can
+      // support this budget-stop path; transport failures remain failed.
+      const available=this.config.maxToolCalls-toolCalls;
+      let completed=0,successfulRetrieval=0;
+      const budgetHits:SearchHit[]=[];
+      let resolveBudget!:(value:{kind:'budget';hits:SearchHit[]})=>void;
+      const budgetStop=new Promise<{kind:'budget';hits:SearchHit[]}>(r=>resolveBudget=r);
+      const unsub=agent.subscribe(event=>{
+        if(event.type!=='tool_execution_end'||!COUNTED_TOOLS.has(event.toolName)||event.durationMs===undefined)return;
+        completed++;toolNames.push(event.toolName);
+        if(!event.isError&&['search_all_documents','semantic_search_local_docs','grep'].includes(event.toolName)){
+          const details=event.result?.details;
+          const diagnostics=Array.isArray(details?.diagnostics)?details.diagnostics:[];
+          if(!diagnostics.some((d:any)=>d?.severity==='error'||d?.code==='retrieval-method-failed')){
+            successfulRetrieval++;
+            if(Array.isArray(details?.results))for(const entry of details.results){
+              if(typeof entry?.source!=='string'||typeof entry?.excerpt!=='string'||!entry.excerpt.trim())continue;
+              const doc=scope.files[basename(entry.source)];
+              if(!doc)continue;
+              const snippet=redact(entry.excerpt);
+              const canonical=(x:string)=>x.replace(/\s+/g,' ').trim();
+              if(!canonical('# '+doc.file+'\n문서 ID: '+doc.id+'\n\n'+doc.text).includes(canonical(snippet)))continue;
+              if(!budgetHits.some(h=>h.id===doc.id&&h.snippet===snippet))budgetHits.push({id:doc.id,file:doc.file,itemKey:doc.itemKey,locator:doc.locator,snippet});
+            }
+          }
+        }
+        if(completed>=available&&successfulRetrieval>0)resolveBudget({kind:'budget',hits:budgetHits.slice(0,18)});
+      });
+      const work = agent.searchDocuments(query, { routeOverride: 'local', scope: join(scope.root, 'corpus'), topK: this.config.topK, signal });
       try {
-        const response = await Promise.race([work, new Promise<never>((_, reject) => {
-          timer = setTimeout(() => { abort(); reject(new ModelError('timeout', 'AutoRAG Agent 시간 초과')); }, remaining);
+        const outcome = await Promise.race([work.then(response=>({kind:'response' as const,response})),budgetStop, new Promise<never>((_, reject) => {
+          timer = setTimeout(() => { abort(); reject(new ModelError('timeout', 'AutoRAG Agent 시간 초과')); }, callRemaining);
         })]);
+        if(outcome.kind==='budget'){
+          toolCalls+=Number(await readFile(join(runDir,'.tool-count'),'utf8'));counted=true;
+          if((await readFile(join(runDir,'.scope-guard-active'),'utf8'))!=='active')throw new ModelError('error','AutoRAG 검색 범위 보호 확장 미적용',false);
+          abort();
+          metric('limit','limit',outcome.hits.map(h=>h.id));
+          return {answer:'',hits:outcome.hits,ms:Date.now()-start,query,sessionId:'budget-'+basename(runDir),diagnosticCodes:['tool-budget-limit'],toolCalls,stopReason:'limit'};
+        }
+        const response=outcome.response;
         const codes = (response.diagnostics ?? []).map(d => d.code);
         toolCalls+=Number(await readFile(join(runDir,'.tool-count'),'utf8')); counted=true;
         if ((await readFile(join(runDir, '.scope-guard-active'),'utf8'))!=='active') throw new ModelError('error', 'AutoRAG 검색 범위 보호 확장 미적용', false);
@@ -142,6 +184,7 @@ export class Librarian {
       } finally {
         if (timer) clearTimeout(timer);
         signal.removeEventListener('abort', abort);
+        unsub();
         void work.finally(()=>rm(runDir,{recursive:true,force:true})).catch(()=>{});
       }
     }

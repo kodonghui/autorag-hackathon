@@ -1,3 +1,4 @@
+import {contractFetch} from './contract.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,writeFileSync,readFileSync,mkdirSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -14,7 +15,7 @@ test('API-20/23/24/25: immutable seven-file zip, md, failure/retry and audit bou
  try{
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const addr=server.address();assert(addr&&typeof addr!=='string');
   const base='http://127.0.0.1:'+addr.port+'/api/cases/case-1';
-  const call=(p:string,role='B',method='GET')=>fetch(base+p,{method,headers:{'X-Role':role}});
+  const call=(p:string,role='B',method='GET')=>contractFetch(base+p,{method,headers:{'X-Role':role}});
   assert.equal((await call('/package?version=1','B')).status,403);assert.equal((await call('/handover.md?version=1','C')).status,403);
   db.tx(()=>commitVersion(db,'review','approval',entries,rows,body));
   app.packages.launch(1);
