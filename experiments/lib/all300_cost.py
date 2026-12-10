@@ -8,7 +8,7 @@ from usage_common import HERE,KST
 ROOT=Path('/home/orca/work/qwen-exp/results')
 OUT=ROOT/'ALL300'
 freeze=dt.datetime(2026,12,10,15,3,tzinfo=KST)
-arms=['R0','R1','R2','R3','R3-tool','R4','R4-X','R4-K','R5','R0-X','R0-K','G1','G2','G2-K']+[p.name for p in OUT.glob('*-Q4') if p.is_dir()]
+arms=['R0','R1','R2','R2-reference','R3','R3-tool','R4','R4-X','R4-K','R5','R0-X','R0-K','G1','G2','G2-K']+[p.name for p in OUT.glob('*-Q4') if (p/'selection.json').exists()]
 def read(path):
     if not path.exists():return []
     result=[]
@@ -35,7 +35,9 @@ for r in new:
 out={'as_of_kst':dt.datetime.now(KST).isoformat(timespec='seconds'),'freeze':freeze.isoformat(),'official_corrected_total':all_total.json(),'expansion_total_all_callers':total.json(),'by_arm':{},'warnings':warnings,'dedup':dups}
 for a in arms:
     path=OUT/a; old=ids(ROOT/a/'s30.jsonl')
-    if a in ('R3','G1','G2','G2-K') or a.endswith('-Q4'):
+    if a=='R2-reference':
+        d=ids(OUT/'R2'/'dev.reference.jsonl');t=ids(OUT/'R2'/'test.reference.jsonl');old=ids(ROOT/'R2'/'reference.s30.jsonl')
+    elif a in ('R3','G1','G2','G2-K') or a.endswith('-Q4'):
         d=ids(path/'dev.judged.jsonl'); t=ids(path/'test.judged.jsonl'); old=ids(ROOT/a/('f100.judged.jsonl' if a.startswith('G') else 's30.judged.jsonl'))
     else:
         d=ids(path/'dev.agent.jsonl'); t=ids(path/'test.agent.jsonl')

@@ -33,6 +33,31 @@ CELLS=[
  ('R0-X Agent','R0-X','agent',None,None),
  ('R0-K Agent','R0-K','agent',None,None),
 ]
+COMPONENTS={
+ 'A / R0-lite':'AutoRAG Lite: 희소 KURE + BM25, top5',
+ 'A / top50':'AutoRAG Lite: 희소 KURE + BM25, 후보 top50',
+ 'G1':'일반 RAG: text-embedding-v4 밀집 임베딩, cosine, 1000자 청크 top5',
+ 'G2':'일반 RAG: Okapi BM25, 단어 + 한글 음절 2-gram, 1000자 청크 top5',
+ 'G2-K':'일반 RAG: Okapi BM25 + Kiwi cong 형태소, 1000자 청크 top5',
+ 'R0 Agent':'Agent: BM25 + 희소 KURE',
+ 'R1 retrieval':'MinSync: BM25 + 희소 KURE + text-embedding-v4 밀집 임베딩',
+ 'R1 Agent':'Agent: BM25 + 희소 KURE + text-embedding-v4 밀집 임베딩',
+ 'R2 reference':'AutoRAG Lite 후보 top50 + Agent 밖 qwen3-rerank → top5',
+ 'R2-in Agent':'Agent: BM25 + 희소 KURE + qwen3-rerank(topN25, 로컬 프로토콜 어댑터)',
+ 'R3 RRF + GEN':'Agent(R0: BM25 + 희소 KURE) → Agent 밖 지식 그래프 후보 RRF(k=60) → GEN-v1 top5',
+ 'R3-tool Agent (S30 연결 검증)':'Agent: BM25 + 희소 KURE + kg_lookup 지식 그래프 도구(실제 호출 2/30)',
+ 'R4 Agent':'Agent: BM25 단독, 원본 색인',
+ 'R4-X retrieval':'MinSync: BM25 단독, 원문 미러 X',
+ 'R4-K retrieval':'MinSync: BM25 단독 + Kiwi cong, 미러 K',
+ 'R4-X Agent':'Agent: BM25 단독, 원문 미러 X',
+ 'R4-K Agent':'Agent: BM25 단독 + Kiwi cong, 미러 K 및 초기 질문',
+ 'R5 RRF + GEN':'Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), Agent topK25 → Agent 밖 지식 그래프 RRF(k=60) → GEN-v1 top5',
+ 'R5 raw Agent top25':'Agent: BM25 + 희소 KURE + text-embedding-v4 + qwen3-rerank(topN25), 원시 Agent topK25 답변(그래프 RRF 전)',
+ 'R0-X retrieval':'MinSync: BM25 + 희소 KURE, 원문 미러 X',
+ 'R0-K retrieval':'MinSync: BM25 + 희소 KURE + Kiwi cong, 미러 K',
+ 'R0-X Agent':'Agent: BM25 + 희소 KURE, 원문 미러 X',
+ 'R0-K Agent':'Agent: BM25 + 희소 KURE + Kiwi cong, 미러 K 및 초기 질문',
+}
 ANSWER_ARMS={'G1','G2','G2-K','R3 RRF + GEN','R5 RRF + GEN'}
 NO_ANSWER={'A / R0-lite','A / top50','R1 retrieval','R2 reference','R4-X retrieval','R4-K retrieval','R0-X retrieval','R0-K retrieval'}
 sources={}
@@ -153,10 +178,11 @@ def main():
                  'R3 RRF + GEN':'R0 Agent','R4 Agent':'R0 Agent','R5 RRF + GEN':'R0 Agent'}
     all_results={}
     for label,split_map in data_by.items():
-        all_results[label]={}
+        all_results[label]={'components':COMPONENTS[label]}
         for s,(r,j) in split_map.items():
             expected=(0 if s=='test' else 30) if label.startswith('R3-tool') else (300 if s=='all' else len(gold[s]))
             out=result(r,j,expected)
+            out['components']=COMPONENTS[label]
             if label not in NO_ANSWER:out['accuracy_target_n']=out['target_n']
             out['paired']={}
             for metric in ('hit_all','hit_any','accuracy'):
@@ -197,13 +223,14 @@ def main():
     for split in ('test','dev'):
         deck=[]
         for label,arm,*_ in CELLS:
-            x=all_results[label][split]; a=x['accuracy']; p=x['paired']['accuracy']
+            x=all_results[label][split]; acc=x['accuracy']; p=x['paired']['accuracy']
             target=x['target_n']; n=x['judge_n'] if label not in NO_ANSWER else x['n']
-            usage=(cost or {}).get('by_arm',{}).get(arm,{})
-            deck.append({'arm':arm,'label':label,'split':split,'target_n':target,
+            cost_arm='R2-reference' if label=='R2 reference' else arm
+            usage=(cost or {}).get('by_arm',{}).get(cost_arm,{})
+            deck.append({'arm':arm,'label':label,'components':COMPONENTS[label],'split':split,'target_n':target,
                          'status':'해당 없음' if not target else '완료' if n==target else '미완',
-                         'n':n,'correct':a['k'] if label not in NO_ANSWER else None,
-                         'accuracy':a['rate'],'wilson95':a['ci95'],
+                         'n':n,'correct':acc['k'] if label not in NO_ANSWER else None,
+                         'accuracy':acc['rate'],'wilson95':acc['ci95'],
                          'baseline':p['baseline'],'paired_n':p.get('paired_n'),
                          'delta_pp':p.get('delta_pp'),'mcnemar_p':p.get('p_exact'),
                          'hit_all':x['hit_all'],'hit_any':x['hit_any'],
@@ -240,7 +267,7 @@ def main():
     q4=[]
     for d in sorted(O.glob('*-Q4')):
         m=d/'prepare.json'
-        if not m.exists():continue
+        if not m.exists() or not (d/'selection.json').exists():continue
         manifest=json.loads(m.read_text())
         winner=manifest['winner']
         label={'R3':'R3 RRF + GEN','R5':'R5 RRF + GEN'}.get(winner,winner)
